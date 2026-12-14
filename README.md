@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD033 MD041 -->
+<!-- MD033 and MD041 are off: the masthead and title are centered with HTML, which Markdown can't do, so the file starts with a <div>, not a heading. -->
 <div align="center">
 
 <!-- masthead: Gildframe's first self-portrait, once it can paint one -->
@@ -82,6 +84,11 @@ Inspects existing art and themes against the palette: off-palette colours, too m
 ## Planting
 
 Not yet published. When it is: macOS (Apple silicon) and static Linux (x86-64, arm64) binaries, Homebrew, and `cargo install gildframe`. No curl-pipe-to-shell installer.
+
+## Contributing
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+[AGENTS.md](AGENTS.md) has the full rules and the checks, and the decision records in [docs/decisions/](docs/decisions/) say why Gildframe works the way it does.
 
 ## Part of the estate
 

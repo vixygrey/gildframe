@@ -15,7 +15,7 @@ All of them share one palette, one type system, and one voice, set in the estate
 
 **Motif.** An ornate, empty portrait frame in Bone line-work, with a petal caught on its lower edge.
 
-**Why.** _To be decided: why this room and motif fit what Gildframe does._
+**Why.** *To be decided: why this room and motif fit what Gildframe does.*
 
 ## Assets
 
