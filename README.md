@@ -19,7 +19,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
 > **Status: seedling.**
-> `gildframe check`, `gildframe frame` and `gildframe render` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> `gildframe check`, `frame`, `render` and `brief` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -48,7 +48,7 @@ palette "estate" {
 Bring your own: the file format is open and nothing about Estate is hard-coded.
 [docs/palette.md](docs/palette.md) is the format's reference.
 
-## The three brushes
+## The brushes
 
 ### `gildframe paint` — themes
 
@@ -98,6 +98,21 @@ Text set in anything but Liberation Serif (regular or italic), Liberation Sans (
 An SVG with `<image>` elements is refused too, so rendering never reads another file ([ADR-0007](docs/decisions/0007-banner-and-png.md)).
 The fonts and their licence are in [fonts/](fonts/).
 
+### `gildframe brief` — the commission
+
+Prints a ready-to-paste prompt for a room's image-model art, so its masthead and social preview can be as rich as an image model paints them ([ADR-0005](docs/decisions/0005-image-model-art.md), [ADR-0008](docs/decisions/0008-brief.md)).
+It works offline and needs no key:
+
+```sh
+gildframe brief --guide ../vixygrey/.assets/BRAND.md                 # the masthead, 2400 × 600
+gildframe brief --guide ../vixygrey/.assets/BRAND.md --size social   # the social preview, 1280 × 640
+```
+
+- **The room** comes from its `.assets/BRAND.md` (or `--brand FILE`): the name, the room and the motif.
+- **The rules** come from the master guide (`--guide FILE`, a local copy of vixygrey/vixygrey's `.assets/BRAND.md`): its Layout and Don't sections, quoted as written, so the rules live only there. Make the prompt from an up-to-date copy of its `main`.
+- **The colours** come from the palette's art roles and rules: the gradient, the one saturated colour, and the petal count.
+- It asks for **art only, with the text area left empty**, and names the profile's art beside the guide as the style reference. Gildframe sets the text afterwards ([#25](https://github.com/vixygrey/gildframe/issues/25)).
+
 ### `gildframe check` — likeness
 
 Inspects existing art and themes against the palette: off-palette colours, too many petals, crimson used as a fill, text that fails contrast.
@@ -122,7 +137,7 @@ Its limits are in [ADR-0004](docs/decisions/0004-check.md): SVGs with CSS `<styl
 | :--- | :--- |
 | 0 | The command did what was asked; for `check`, every file passes. |
 | 1 | `check` found something: a finding in at least one file. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; and for `frame --png` and `render`, standard output on a terminal. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; for `frame --png` and `render`, standard output on a terminal; and for `brief`, a guide it can't read or that lacks what it needs, or a palette missing an art role. |
 
 Each brush documents any other status it uses as it joins.
 

@@ -91,6 +91,16 @@ pub enum Size {
 }
 
 impl Size {
+    /// The art's size in px as the master guide gives it, which is its PNG's size.
+    pub fn pixels(self) -> (u32, u32) {
+        let layout = self.layout();
+        let scale = f64::from(layout.png_scale);
+        (
+            (layout.width * scale).round() as u32,
+            (layout.height * scale).round() as u32,
+        )
+    }
+
     fn layout(self) -> &'static Layout {
         match self {
             Self::Masthead => &MASTHEAD,

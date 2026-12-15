@@ -39,6 +39,41 @@ pub enum Command {
     /// Render an SVG to PNG with the bundled Liberation fonts, to standard output.
     #[command(after_help = RENDER_HELP)]
     Render(RenderArgs),
+
+    /// Print a ready-to-paste image-model prompt for a room's art, built from its brand
+    /// guide, the estate's master guide and the palette. Works offline; needs no key.
+    #[command(after_help = BRIEF_HELP)]
+    Brief(BriefArgs),
+}
+
+const BRIEF_HELP: &str = "\
+Example, in a room's checkout with vixygrey/vixygrey cloned beside it:
+  gildframe brief --guide ../vixygrey/.assets/BRAND.md
+
+The prompt asks for art only, with the text area empty: Gildframe sets the text later.
+
+Exit status: 0 when the prompt is printed, 2 for a usage error, a file that can't be read,
+a brand guide or master guide missing what brief needs, or an invalid palette or one
+missing an art role.";
+
+/// `gildframe brief`'s arguments.
+#[derive(Debug, Args)]
+pub struct BriefArgs {
+    /// The room's brand guide.
+    #[arg(long, value_name = "FILE", default_value = ".assets/BRAND.md")]
+    pub brand: PathBuf,
+
+    /// A local copy of the estate's master guide, vixygrey/vixygrey's .assets/BRAND.md.
+    #[arg(long, value_name = "FILE")]
+    pub guide: PathBuf,
+
+    /// Which piece of art the prompt is for.
+    #[arg(long, value_enum, default_value_t = SizeArg::Masthead)]
+    pub size: SizeArg,
+
+    /// Describe the colours of the palette in this KDL file, instead of the built-in Estate.
+    #[arg(long, value_name = "FILE")]
+    pub palette: Option<PathBuf>,
 }
 
 const RENDER_HELP: &str = "\
@@ -264,6 +299,19 @@ mod tests {
                 .expect_err("a bad scale");
             assert_eq!(error.exit_code(), 2, "{bad}");
         }
+    }
+
+    #[test]
+    fn brief_needs_the_master_guide_and_defaults_the_brand_guide() {
+        let error = Cli::try_parse_from(["gildframe", "brief"]).expect_err("no --guide");
+        assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
+        let cli = Cli::try_parse_from(["gildframe", "brief", "--guide", "g.md"])
+            .expect("valid arguments");
+        let Command::Brief(args) = cli.command else {
+            panic!("expected brief");
+        };
+        assert_eq!(args.brand, PathBuf::from(".assets/BRAND.md"));
+        assert_eq!(args.size, SizeArg::Masthead);
     }
 
     #[test]

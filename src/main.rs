@@ -5,14 +5,16 @@
 //! also uses 1 for findings, and 2 for a file it can't check or an invalid palette;
 //! `frame` uses 2 for an invalid palette, a missing role, text that doesn't fit, or art
 //! that would fail `check`; `frame --png` and `render` also use 2 for standard output on a
-//! terminal, and `render` for SVG it can't read or render.
+//! terminal, and `render` for SVG it can't read or render; `brief` uses 2 for a guide it
+//! can't read or that lacks what it needs, or a palette missing an art role.
 
 use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use clap::Parser;
+use gildframe::brief;
 use gildframe::check;
-use gildframe::cli::{CheckArgs, Cli, Command, FrameArgs, RenderArgs, SizeArg};
+use gildframe::cli::{BriefArgs, CheckArgs, Cli, Command, FrameArgs, RenderArgs, SizeArg};
 use gildframe::frame::{self, Masthead, Size};
 use gildframe::palette::Palette;
 use gildframe::render;
@@ -22,6 +24,61 @@ fn main() -> ExitCode {
         Command::Check(args) => run_check(&args),
         Command::Frame(args) => run_frame(&args),
         Command::Render(args) => run_render(&args),
+        Command::Brief(args) => run_brief(&args),
+    }
+}
+
+fn size(arg: SizeArg) -> Size {
+    match arg {
+        SizeArg::Masthead => Size::Masthead,
+        SizeArg::Social => Size::Social,
+    }
+}
+
+/// A text file, or the error printed and exit status 2.
+fn read_text(path: &std::path::Path, what: &str) -> Result<String, ExitCode> {
+    std::fs::read_to_string(path).map_err(|error| {
+        eprintln!(
+            "{}: can't read {what}: {error}\n  check the path, and that it is a readable text file",
+            path.display()
+        );
+        ExitCode::from(2)
+    })
+}
+
+fn run_brief(args: &BriefArgs) -> ExitCode {
+    let palette = match palette(args.palette.as_deref()) {
+        Ok(palette) => palette,
+        Err(status) => return status,
+    };
+    let (brand, guide) = match (
+        read_text(&args.brand, "the room's brand guide"),
+        read_text(&args.guide, "the master guide"),
+    ) {
+        (Ok(brand), Ok(guide)) => (brand, guide),
+        (Err(status), _) | (_, Err(status)) => return status,
+    };
+    let size = size(args.size);
+    let reference = brief::reference(&args.guide, size);
+    let result = brief::read_room(&brand, &args.brand.display().to_string())
+        .and_then(|room| {
+            brief::read_guide(&guide, &args.guide.display().to_string()).map(|g| (room, g))
+        })
+        .and_then(|(room, guide)| brief::prompt(&palette, &room, &guide, size, &reference));
+    match result {
+        Ok(prompt) => {
+            if !reference.is_file() {
+                eprintln!(
+                    "note: the style reference {} isn't there; attach the profile's art from vixygrey/vixygrey's .assets/ instead",
+                    reference.display()
+                );
+            }
+            print_bytes(prompt.as_bytes())
+        }
+        Err(error) => {
+            eprintln!("brief: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -94,10 +151,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
         room: &args.room,
         tagline: &args.tagline,
         seed: args.seed,
-        size: match args.size {
-            SizeArg::Masthead => Size::Masthead,
-            SizeArg::Social => Size::Social,
-        },
+        size: size(args.size),
     };
     if args.png {
         if let Err(status) = png_allowed() {

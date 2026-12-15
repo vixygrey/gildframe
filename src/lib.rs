@@ -5,6 +5,7 @@
 //! The library holds everything the `gildframe` binary does, so the brushes and their
 //! tests use it directly; the binary only parses the command line and reports the result.
 
+pub mod brief;
 pub mod check;
 pub mod cli;
 pub mod frame;
