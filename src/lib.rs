@@ -6,3 +6,4 @@
 //! tests use it directly; the binary only parses the command line and reports the result.
 
 pub mod cli;
+pub mod palette;

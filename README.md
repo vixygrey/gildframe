@@ -47,6 +47,7 @@ palette "estate" {
 ```
 
 Bring your own: the file format is open and nothing about Estate is hard-coded.
+[docs/palette.md](docs/palette.md) is the format's reference.
 
 ## The three brushes
 
