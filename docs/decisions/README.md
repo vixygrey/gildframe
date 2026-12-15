@@ -16,3 +16,4 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0007](0007-banner-and-png.md) | `frame` draws the social banner too, and `render` turns SVG into PNG with the bundled faces only | Accepted |
 | [0008](0008-brief.md) | `gildframe brief` builds a room's image-model prompt from its brand guide, the master guide and the palette | Accepted |
 | [0009](0009-raster-check.md) | `check` judges raster art's colours against the art roles, with blends allowed | Accepted |
+| [0010](0010-text-over-art.md) | `frame --art` sets the text over a room's art, refusing art of the wrong shape or text it can't make readable | Accepted |
