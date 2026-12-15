@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title">
+<!-- Drawn by gildframe frame with the `estate` palette and seed 4989805533409062534. -->
+<title id="title">Gildframe, the gallery</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060B"/><stop offset="1" stop-color="#3D0716"/></linearGradient>
+<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F6ECE4"/><stop offset=".7" stop-color="#F6ECE4"/><stop offset="1" stop-color="#F6ECE4" stop-opacity="0"/></radialGradient>
+<path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#F4B6C2"/>
+</defs>
+<rect width="1280" height="640" fill="url(#sky)"/>
+<circle cx="1010" cy="290" r="160" fill="url(#moon)"/>
+<rect y="590" width="1280" height="50" fill="#0B0306"/>
+<use href="#petal" transform="translate(705.2 317.9) rotate(16.6) scale(1.9)" opacity="0.9"/>
+<use href="#petal" transform="translate(642.9 505) rotate(111.4) scale(2.3)"/>
+<use href="#petal" transform="translate(702.9 482.1) rotate(25.7) scale(1.8)"/>
+<use href="#petal" transform="translate(644.7 214.7) rotate(111.4) scale(2)"/>
+<use href="#petal" transform="translate(777 197.2) rotate(49.7) scale(2.2)" opacity="0.8"/>
+<use href="#petal" transform="translate(726.2 391) rotate(231.7) scale(2.4)" opacity="0.9"/>
+<text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" letter-spacing="3" fill="#F6ECE4">Gildframe</text>
+<text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" letter-spacing="4" fill="#F4B6C2">the gallery</text>
+<line x1="96" y1="395" x2="474.7" y2="395" stroke="#C2185B" stroke-width="3"/>
+<text x="96" y="445" font-family="Liberation Sans, sans-serif" font-size="26" fill="#D9C3C8">One palette, hung in every room.</text>
+</svg>

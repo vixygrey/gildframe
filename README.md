@@ -2,8 +2,7 @@
 <!-- MD033 and MD041 are off: the masthead and title are centered with HTML, which Markdown can't do, so the file starts with a <div>, not a heading. -->
 <div align="center">
 
-<!-- masthead: Gildframe's first self-portrait, once it can paint one -->
-<!-- <img src=".assets/masthead.svg" alt="Gildframe — the gallery" width="100%" /> -->
+<img src=".assets/gildframe-masthead.png" alt="Gildframe, the gallery: a placeholder masthead Gildframe drew itself, with a full moon in a deep wine-red night sky, petals drifting between, and the tagline: One palette, hung in every room." width="100%" />
 
 # 🖼️ Gildframe
 
