@@ -25,6 +25,7 @@ Update this section as soon as that stops being true.
 | Mastheads, banners or other art, `brief`, the image-model engine, its API key, or the bundled fonts | [ADR-0005](docs/decisions/0005-image-model-art.md) |
 | `gildframe frame`, the placeholder masthead, its seed, or text metrics | [ADR-0006](docs/decisions/0006-placeholder-masthead.md) |
 | The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [ADR-0007](docs/decisions/0007-banner-and-png.md) |
+| `gildframe brief`, or what it reads from the brand guides | [ADR-0008](docs/decisions/0008-brief.md) |
 
 Add a row whenever a decision record governs a specific area of the code.
 
