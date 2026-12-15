@@ -1,0 +1,43 @@
+// The Estate palette: every colour the estate's rooms use, for art and interface alike.
+// It is the single source of the estate's colours (ADR-0002); change a colour here first.
+// The format is in docs/palette.md (ADR-0003).
+palette "estate" {
+    // The art: mastheads and social previews, as the master guide describes them.
+    colour "nightshade" "#14060B" role="sky-top background"
+    colour "wine"       "#3D0716" role="sky-bottom"
+    colour "ink"        "#0B0306" role="silhouette ground"
+    colour "crimson"    "#C2185B" role="accent"
+    colour "blossom"    "#F4B6C2" role="petal room-title blush"
+    colour "bone"       "#F6ECE4" role="title moon foreground"
+    colour "mist"       "#D9C3C8" role="tagline muted"
+
+    // The interface: themes for terminals, editors, desktops and pages.
+    colour "panel"      "#241018" role="panel"
+    colour "panel-soft" "#1D0A12" role="panel-soft"
+    colour "current"    "#361420" role="current-line"
+    colour "selection"  "#4A1A2C" role="selection"
+    colour "dim"        "#AB8E97" role="dim"
+    colour "comment"    "#8F6B78" role="comment"
+    colour "cyan"       "#7FC4C0" role="hue"
+    colour "mint"       "#8FB573" role="hue"
+    colour "peach"      "#E3B36A" role="hue"
+    colour "rose"       "#E85D8F" role="hue"
+    colour "lilac"      "#A99BD8" role="hue"
+    colour "red"        "#E0445E" role="hue"
+    colour "yellow"     "#F2D49B" role="hue"
+
+    // Used outside the designed palette, each for one job.
+    colour "white"        "#FFFFFF" role="bright-white"
+    colour "black"        "#000000" role="shadow"
+    colour "tint-pending" "#2C1420" role="tool-pending-background"
+    colour "tint-success" "#1E2A18" role="tool-success-background"
+    colour "tint-error"   "#3D1424" role="tool-error-background"
+    colour "tint-page"    "#1A0910" role="page-background"
+    colour "tint-info"    "#2C1A33" role="info-background"
+
+    rules {
+        background "gradient" from="nightshade" to="wine" direction="vertical"
+        saturated only="crimson" use="small-accents"
+        petals min=5 max=6
+    }
+}

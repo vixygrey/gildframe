@@ -26,17 +26,17 @@ Gildframe keeps that likeness across everything you make. You describe your pale
 ## The palette
 
 A palette is colours **with jobs**, plus the rules for using them.
-This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is in [ADR-0002](docs/decisions/0002-one-estate-palette.md):
+This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is [`palettes/estate.kdl`](palettes/estate.kdl) ([ADR-0002](docs/decisions/0002-one-estate-palette.md)):
 
 ```kdl
 palette "estate" {
-    colour "nightshade" "#14060B" role="sky-top"
+    colour "nightshade" "#14060B" role="sky-top background"
     colour "wine"       "#3D0716" role="sky-bottom"
-    colour "ink"        "#0B0306" role="silhouette"
+    colour "ink"        "#0B0306" role="silhouette ground"
     colour "crimson"    "#C2185B" role="accent"
-    colour "blossom"    "#F4B6C2" role="petal subtitle"
-    colour "bone"       "#F6ECE4" role="title"
-    colour "mist"       "#D9C3C8" role="body"
+    colour "blossom"    "#F4B6C2" role="petal room-title blush"
+    colour "bone"       "#F6ECE4" role="title moon foreground"
+    colour "mist"       "#D9C3C8" role="tagline muted"
 
     rules {
         background "gradient" from="nightshade" to="wine" direction="vertical"
