@@ -13,3 +13,4 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0004](0004-check.md) | `gildframe check` judges SVG art and theme files against a palette, Estate by default | Accepted |
 | [0005](0005-image-model-art.md) | Each room's motif art comes from an image model once, and everything repeated stays code-drawn | Accepted |
 | [0006](0006-placeholder-masthead.md) | `gildframe frame` draws a placeholder masthead: sky, moon, ground, petals and text, and nothing borrowed | Accepted |
+| [0007](0007-banner-and-png.md) | `frame` draws the social banner too, and `render` turns SVG into PNG with the bundled faces only | Accepted |
