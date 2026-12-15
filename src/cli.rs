@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 /// What `--help` says after the commands, while some brushes are still to come.
 const MORE_BRUSHES_TO_COME: &str = "\
@@ -35,6 +35,55 @@ pub enum Command {
     /// the room's name, room title and tagline. It prints to standard output.
     #[command(after_help = FRAME_HELP)]
     Frame(FrameArgs),
+
+    /// Render an SVG to PNG with the bundled Liberation fonts, to standard output.
+    #[command(after_help = RENDER_HELP)]
+    Render(RenderArgs),
+}
+
+const RENDER_HELP: &str = "\
+Example: gildframe render --scale 2 .assets/masthead.svg > .assets/masthead.png
+
+Only the bundled faces are used: Liberation Serif (regular and italic) and Liberation Sans
+(regular), also as serif and sans-serif. Text they can't set, and SVG with <image>
+elements, are refused. PNG is never written to a terminal.
+
+Exit status: 0 when the PNG is printed, 2 for a usage error, a file that can't be read,
+SVG that doesn't parse or can't be rendered, or standard output on a terminal.";
+
+/// `gildframe render`'s arguments.
+#[derive(Debug, Args)]
+pub struct RenderArgs {
+    /// Render at this many times the SVG's own size.
+    #[arg(long, default_value_t = 1.0, value_parser = positive_scale)]
+    pub scale: f32,
+
+    /// The SVG to render.
+    #[arg(value_name = "FILE")]
+    pub file: PathBuf,
+}
+
+/// A `--scale` above 0 and at most 16.
+fn positive_scale(text: &str) -> Result<f32, String> {
+    let scale: f32 = text
+        .parse()
+        .map_err(|_| format!("`{text}` isn't a number"))?;
+    if scale > 0.0 && scale <= 16.0 {
+        Ok(scale)
+    } else {
+        Err(format!(
+            "the scale must be above 0 and at most 16, not {scale}"
+        ))
+    }
+}
+
+/// Which piece of art `frame` draws.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum SizeArg {
+    /// The README masthead, 1200 by 300 (PNG at 2400 by 600).
+    Masthead,
+    /// The social preview, 1280 by 640.
+    Social,
 }
 
 const FRAME_HELP: &str = "\
@@ -44,8 +93,12 @@ Example: gildframe frame --name Gildframe --room \"the gallery\" \\
 The same input always draws the same SVG. Every masthead passes gildframe check against
 its palette, or isn't printed.
 
-Exit status: 0 when the SVG is printed, 2 for a usage error, an invalid palette, a palette
-missing a role frame needs, text that doesn't fit, or art that would fail check.";
+--size social draws the social preview; --png prints PNG at the master guide's sizes
+(2400 by 600, and 1280 by 640) with the bundled fonts, and never to a terminal.
+
+Exit status: 0 when the art is printed, 2 for a usage error, an invalid palette, a palette
+missing a role frame needs, text that doesn't fit, art that would fail check, or PNG asked
+for with standard output on a terminal.";
 
 /// `gildframe frame`'s arguments.
 #[derive(Debug, Args)]
@@ -65,6 +118,14 @@ pub struct FrameArgs {
     /// Arrange the petals with this seed, instead of one derived from the name.
     #[arg(long)]
     pub seed: Option<u64>,
+
+    /// Which piece of art to draw.
+    #[arg(long, value_enum, default_value_t = SizeArg::Masthead)]
+    pub size: SizeArg,
+
+    /// Print PNG instead of SVG (never to a terminal).
+    #[arg(long)]
+    pub png: bool,
 
     /// Draw with the palette in this KDL file, instead of the built-in Estate palette.
     #[arg(long, value_name = "FILE")]
@@ -165,6 +226,44 @@ mod tests {
             panic!("expected frame");
         };
         assert_eq!((args.name.as_str(), args.seed), ("A", Some(9)));
+        assert_eq!((args.size, args.png), (SizeArg::Masthead, false));
+    }
+
+    #[test]
+    fn frame_takes_a_size_and_png() {
+        let cli = Cli::try_parse_from([
+            "gildframe",
+            "frame",
+            "--name",
+            "A",
+            "--room",
+            "b",
+            "--tagline",
+            "c",
+            "--size",
+            "social",
+            "--png",
+        ])
+        .expect("valid arguments");
+        let Command::Frame(args) = cli.command else {
+            panic!("expected frame");
+        };
+        assert_eq!((args.size, args.png), (SizeArg::Social, true));
+    }
+
+    #[test]
+    fn render_takes_a_file_and_a_sane_scale() {
+        let cli = Cli::try_parse_from(["gildframe", "render", "--scale", "2", "a.svg"])
+            .expect("valid arguments");
+        let Command::Render(args) = cli.command else {
+            panic!("expected render");
+        };
+        assert_eq!((args.scale, args.file), (2.0, PathBuf::from("a.svg")));
+        for bad in ["0", "-1", "17", "x"] {
+            let error = Cli::try_parse_from(["gildframe", "render", "--scale", bad, "a.svg"])
+                .expect_err("a bad scale");
+            assert_eq!(error.exit_code(), 2, "{bad}");
+        }
     }
 
     #[test]

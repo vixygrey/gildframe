@@ -4,7 +4,8 @@
 //! SHA-256 `7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0`) with fontTools
 //! 4.60.1, reading each face's `hmtx` width for the glyph its `cmap` maps U+0020 to U+007E
 //! to. They are identical to Arial, Times New Roman and Times New Roman Italic, which
-//! Liberation is metric-compatible with. Every face has 2048 units per em.
+//! Liberation is metric-compatible with. Every face has 2048 units per em. The faces are
+//! bundled in `fonts/`, and a test holds these tables equal to them (ADR-0007).
 
 /// Font units per em, for every face here.
 const UNITS_PER_EM: f64 = 2048.0;
@@ -78,6 +79,26 @@ mod tests {
         // "a" is 1139 units in Liberation Sans: 11.12 px at 20 px.
         assert!((SANS.width("a", 20.0, 0.0) - 1139.0 / 2048.0 * 20.0).abs() < 1e-9);
         assert!((SANS.width("aa", 20.0, 3.0) - (2.0 * 1139.0 / 2048.0 * 20.0 + 6.0)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_tables_are_the_bundled_faces_own_widths() {
+        for ((name, data), face) in crate::render::FACES
+            .iter()
+            .zip([&SERIF, &SERIF_ITALIC, &SANS])
+        {
+            let font = ttf_parser::Face::parse(data, 0).expect("a bundled face parses");
+            assert_eq!(font.units_per_em(), 2048, "{name}");
+            for (i, &width) in face.ascii.iter().enumerate() {
+                let c = char::from(32 + i as u8);
+                let glyph = font.glyph_index(c).expect("ASCII is in every face");
+                assert_eq!(font.glyph_hor_advance(glyph), Some(width), "{name} {c:?}");
+            }
+            let widest = (0..font.number_of_glyphs())
+                .filter_map(|id| font.glyph_hor_advance(ttf_parser::GlyphId(id)))
+                .max();
+            assert_eq!(widest, Some(face.widest), "{name}");
+        }
     }
 
     #[test]

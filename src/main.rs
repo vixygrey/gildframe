@@ -3,20 +3,72 @@
 //! Exit statuses: 0 when the command did what was asked, and 2 for a usage error, such as
 //! an unknown option or no arguments at all, which clap reports with the help. `check`
 //! also uses 1 for findings, and 2 for a file it can't check or an invalid palette;
-//! `frame` uses 2 for an invalid palette, a missing role, or text that doesn't fit.
+//! `frame` uses 2 for an invalid palette, a missing role, text that doesn't fit, or art
+//! that would fail `check`; `frame --png` and `render` also use 2 for standard output on a
+//! terminal, and `render` for SVG it can't read or render.
 
+use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use clap::Parser;
 use gildframe::check;
-use gildframe::cli::{CheckArgs, Cli, Command, FrameArgs};
-use gildframe::frame::{self, Masthead};
+use gildframe::cli::{CheckArgs, Cli, Command, FrameArgs, RenderArgs, SizeArg};
+use gildframe::frame::{self, Masthead, Size};
 use gildframe::palette::Palette;
+use gildframe::render;
 
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Check(args) => run_check(&args),
         Command::Frame(args) => run_frame(&args),
+        Command::Render(args) => run_render(&args),
+    }
+}
+
+/// Refuses to write PNG to a terminal (ADR-0007).
+fn png_allowed() -> Result<(), ExitCode> {
+    if std::io::stdout().is_terminal() {
+        eprintln!(
+            "won't print PNG to a terminal\n  redirect it to a file, for example `> masthead.png`"
+        );
+        Err(ExitCode::from(2))
+    } else {
+        Ok(())
+    }
+}
+
+/// Writes bytes to standard output; a failed write (such as a closed pipe) is reported.
+fn print_bytes(bytes: &[u8]) -> ExitCode {
+    let mut out = std::io::stdout().lock();
+    match out.write_all(bytes).and_then(|()| out.flush()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("couldn't write the output: {error}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run_render(args: &RenderArgs) -> ExitCode {
+    if let Err(status) = png_allowed() {
+        return status;
+    }
+    let svg = match std::fs::read_to_string(&args.file) {
+        Ok(svg) => svg,
+        Err(error) => {
+            eprintln!(
+                "{}: can't read it: {error}\n  check the path, and that it is a readable SVG file",
+                args.file.display()
+            );
+            return ExitCode::from(2);
+        }
+    };
+    match render::png(&svg, args.scale) {
+        Ok(png) => print_bytes(&png),
+        Err(error) => {
+            eprintln!("{}: {error}", args.file.display());
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -42,12 +94,25 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
         room: &args.room,
         tagline: &args.tagline,
         seed: args.seed,
+        size: match args.size {
+            SizeArg::Masthead => Size::Masthead,
+            SizeArg::Social => Size::Social,
+        },
     };
-    match frame::masthead(&palette, &text) {
-        Ok(svg) => {
-            print!("{svg}");
-            ExitCode::SUCCESS
+    if args.png {
+        if let Err(status) = png_allowed() {
+            return status;
         }
+        return match frame::png(&palette, &text) {
+            Ok(png) => print_bytes(&png),
+            Err(error) => {
+                eprintln!("frame: {error}");
+                ExitCode::from(2)
+            }
+        };
+    }
+    match frame::masthead(&palette, &text) {
+        Ok(svg) => print_bytes(svg.as_bytes()),
         Err(error) => {
             eprintln!("frame: {error}");
             ExitCode::from(2)

@@ -9,3 +9,4 @@ pub mod check;
 pub mod cli;
 pub mod frame;
 pub mod palette;
+pub mod render;

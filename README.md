@@ -20,7 +20,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
 > **Status: seedling.**
-> `gildframe check` and `gildframe frame` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> `gildframe check`, `gildframe frame` and `gildframe render` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -79,8 +79,25 @@ A placeholder draws the sky, a moon with its halo, the ground band, the petals a
 - **Every masthead passes `gildframe check`** against its palette, or isn't printed.
 - **Text that would reach the moon or the outer 40 px is refused**, saying by how much; widths come from Liberation's metrics.
 - The glyph isn't drawn: emoji are full-colour, off the palette, and look different on every system.
+- **`--size social`** draws the social preview at 1280 × 640; the masthead, 1200 × 300, is the default.
+- **`--png`** prints PNG instead, at the master guide's sizes (the masthead at 2400 × 600, the social banner at 1280 × 640), rendered with the bundled fonts. PNG is never written to a terminal.
 
-The social banner and PNG export are still to come ([#9](https://github.com/vixygrey/gildframe/issues/9)).
+```sh
+gildframe frame --size social --png --name Hedgewitch --room "the grounds" \
+  --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-social-preview.png
+```
+
+### `gildframe render` — any SVG to PNG
+
+Renders an SVG to PNG on standard output, `--scale` times its own size, with the bundled Liberation fonts only, so the same SVG renders the same everywhere:
+
+```sh
+gildframe render --scale 2 .assets/masthead.svg > .assets/masthead.png
+```
+
+Text set in anything but Liberation Serif (regular or italic), Liberation Sans (regular), `serif` or `sans-serif`, bold text, and characters the faces don't have are refused, naming each problem, rather than quietly set in another font.
+An SVG with `<image>` elements is refused too, so rendering never reads another file ([ADR-0007](docs/decisions/0007-banner-and-png.md)).
+The fonts and their licence are in [fonts/](fonts/).
 
 ### `gildframe check` — likeness
 
@@ -106,7 +123,7 @@ Its limits are in [ADR-0004](docs/decisions/0004-check.md): SVGs with CSS `<styl
 | :--- | :--- |
 | 0 | The command did what was asked; for `check`, every file passes. |
 | 1 | `check` found something: a finding in at least one file. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; and for `frame --png` and `render`, standard output on a terminal. |
 
 Each brush documents any other status it uses as it joins.
 

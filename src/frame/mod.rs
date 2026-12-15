@@ -24,6 +24,8 @@ pub struct Masthead<'a> {
     pub tagline: &'a str,
     /// The seed for the petals; `None` derives one from the name.
     pub seed: Option<u64>,
+    /// Which piece of art to draw.
+    pub size: Size,
 }
 
 /// Why a masthead couldn't be drawn.
@@ -37,6 +39,8 @@ pub enum Error {
     TooLong { over: Vec<(&'static str, f64)> },
     /// The drawing fails `gildframe check` against its own palette.
     FailsCheck { findings: Vec<Finding> },
+    /// The drawing couldn't be rendered to PNG.
+    Render(crate::render::Error),
 }
 
 impl fmt::Display for Error {
@@ -69,51 +73,137 @@ impl fmt::Display for Error {
                 }
                 write!(f, "\n  change the palette's colours so the art passes")
             }
+            Self::Render(error) => write!(f, "{error}"),
         }
     }
 }
 
 impl std::error::Error for Error {}
 
-/// The canvas, in px: the master guide's 4:1 masthead.
-const WIDTH: f64 = 1200.0;
-const HEIGHT: f64 = 300.0;
+/// Which piece of art to draw (ADR-0007).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Size {
+    /// The README masthead, 1200 by 300 (PNG at 2400 by 600).
+    #[default]
+    Masthead,
+    /// The social preview, 1280 by 640 (PNG at the same size).
+    Social,
+}
+
+impl Size {
+    fn layout(self) -> &'static Layout {
+        match self {
+            Self::Masthead => &MASTHEAD,
+            Self::Social => &SOCIAL,
+        }
+    }
+}
+
 /// Nothing that matters goes in the outer 40 px.
 const MARGIN: f64 = 40.0;
 
-/// The moon, with its halo fading out to its full radius.
-const MOON_X: f64 = 1000.0;
-const MOON_Y: f64 = 150.0;
-const MOON_R: f64 = 105.0;
-
-/// The ground band along the bottom.
-const GROUND_TOP: f64 = 268.0;
-
-/// The text block, as the estate's mastheads set it.
-const NAME: TextStyle = TextStyle {
-    x: 70.0,
-    y: 135.0,
-    size: 76.0,
-    spacing: 2.0,
-};
-const ROOM: TextStyle = TextStyle {
-    x: 74.0,
-    y: 178.0,
-    size: 24.0,
-    spacing: 3.0,
-};
-const RULE_Y: f64 = 198.0;
-const TAGLINE: TextStyle = TextStyle {
-    x: 74.0,
-    y: 232.0,
-    size: 19.0,
-    spacing: 0.0,
-};
-
 /// A petal: a teardrop about 18 px long before it is scaled.
 const PETAL_PATH: &str = "M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z";
-/// How close two petals' centres may be, in px.
-const PETAL_GAP: f64 = 36.0;
+
+/// Where everything goes on one size of art, in px.
+struct Layout {
+    width: f64,
+    height: f64,
+    /// How much larger the PNG is than the SVG's own size (ADR-0007).
+    png_scale: f32,
+    /// The moon, with its halo fading out to its full radius.
+    moon_x: f64,
+    moon_y: f64,
+    moon_r: f64,
+    /// The top of the ground band along the bottom.
+    ground_top: f64,
+    name: TextStyle,
+    room: TextStyle,
+    rule_y: f64,
+    rule_width: f64,
+    tagline: TextStyle,
+    /// The range petals are scaled by, and how close their centres may be.
+    petal_scale: (f64, f64),
+    petal_gap: f64,
+    /// Padding around the petals' open sky, scaled to the art's size.
+    padding: f64,
+    /// The top of the open sky between the text and the moon.
+    sky_top: f64,
+    /// The band above the name petals may also use, from top to bottom.
+    above_name: (f64, f64),
+}
+
+/// The masthead, as the estate's mastheads set their text.
+const MASTHEAD: Layout = Layout {
+    width: 1200.0,
+    height: 300.0,
+    png_scale: 2.0,
+    moon_x: 1000.0,
+    moon_y: 150.0,
+    moon_r: 105.0,
+    ground_top: 268.0,
+    name: TextStyle {
+        x: 70.0,
+        y: 135.0,
+        size: 76.0,
+        spacing: 2.0,
+    },
+    room: TextStyle {
+        x: 74.0,
+        y: 178.0,
+        size: 24.0,
+        spacing: 3.0,
+    },
+    rule_y: 198.0,
+    rule_width: 2.0,
+    tagline: TextStyle {
+        x: 74.0,
+        y: 232.0,
+        size: 19.0,
+        spacing: 0.0,
+    },
+    petal_scale: (1.2, 1.8),
+    petal_gap: 36.0,
+    padding: 1.0,
+    sky_top: 50.0,
+    above_name: (50.0, 72.0),
+};
+
+/// The social preview, as the estate's social previews set their text.
+const SOCIAL: Layout = Layout {
+    width: 1280.0,
+    height: 640.0,
+    png_scale: 1.0,
+    moon_x: 1010.0,
+    moon_y: 290.0,
+    moon_r: 160.0,
+    ground_top: 590.0,
+    name: TextStyle {
+        x: 90.0,
+        y: 300.0,
+        size: 112.0,
+        spacing: 3.0,
+    },
+    room: TextStyle {
+        x: 96.0,
+        y: 362.0,
+        size: 34.0,
+        spacing: 4.0,
+    },
+    rule_y: 395.0,
+    rule_width: 3.0,
+    tagline: TextStyle {
+        x: 96.0,
+        y: 445.0,
+        size: 26.0,
+        spacing: 0.0,
+    },
+    petal_scale: (1.8, 2.6),
+    petal_gap: 54.0,
+    padding: 1.5,
+    sky_top: 60.0,
+    above_name: (60.0, 180.0),
+};
 
 struct TextStyle {
     x: f64,
@@ -142,8 +232,15 @@ pub fn seed_for(name: &str) -> u64 {
     })
 }
 
+/// Draws the art as PNG at its size's scale (ADR-0007): the SVG is drawn and checked first.
+pub fn png(palette: &Palette, text: &Masthead) -> Result<Vec<u8>, Error> {
+    let svg = masthead(palette, text)?;
+    crate::render::png(&svg, text.size.layout().png_scale).map_err(Error::Render)
+}
+
 /// Draws the masthead as SVG, and checks it against the palette before returning it.
 pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
+    let layout = text.size.layout();
     for (what, value) in [
         ("name", text.name),
         ("room", text.room),
@@ -170,11 +267,12 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             .unwrap_or_else(|| unreachable!("role {role} was checked"))
     };
 
-    let name_end = NAME.x + SERIF.width(text.name, NAME.size, NAME.spacing);
-    let room_end = ROOM.x + SERIF_ITALIC.width(text.room, ROOM.size, ROOM.spacing);
-    let tagline_width = SANS.width(text.tagline, TAGLINE.size, TAGLINE.spacing);
-    let tagline_end = TAGLINE.x + tagline_width;
-    let limit = MOON_X - MOON_R - MARGIN;
+    let name_end = layout.name.x + SERIF.width(text.name, layout.name.size, layout.name.spacing);
+    let room_end =
+        layout.room.x + SERIF_ITALIC.width(text.room, layout.room.size, layout.room.spacing);
+    let tagline_width = SANS.width(text.tagline, layout.tagline.size, layout.tagline.spacing);
+    let tagline_end = layout.tagline.x + tagline_width;
+    let limit = layout.moon_x - layout.moon_r - MARGIN;
     let over: Vec<(&'static str, f64)> = [
         ("name", name_end),
         ("room", room_end),
@@ -195,7 +293,7 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         .rules()
         .petals
         .map_or(5, |p| p.min + random.below(p.max - p.min + 1));
-    let petals = place_petals(&mut random, petal_count, text_end);
+    let petals = place_petals(layout, &mut random, petal_count, text_end);
 
     let mut svg = String::new();
     // Each line of the SVG, ended with a newline.
@@ -208,8 +306,8 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         &mut svg,
         format_args!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="title">"#,
-            w = WIDTH,
-            h = HEIGHT
+            w = layout.width,
+            h = layout.height
         ),
     );
     line(
@@ -253,17 +351,25 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
     line(&mut svg, format_args!("</defs>"));
     line(
         &mut svg,
-        format_args!(r#"<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#sky)"/>"#),
-    );
-    line(
-        &mut svg,
-        format_args!(r#"<circle cx="{MOON_X}" cy="{MOON_Y}" r="{MOON_R}" fill="url(#moon)"/>"#),
+        format_args!(
+            r#"<rect width="{}" height="{}" fill="url(#sky)"/>"#,
+            layout.width, layout.height
+        ),
     );
     line(
         &mut svg,
         format_args!(
-            r#"<rect y="{GROUND_TOP}" width="{WIDTH}" height="{}" fill="{}"/>"#,
-            HEIGHT - GROUND_TOP,
+            r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
+            layout.moon_x, layout.moon_y, layout.moon_r
+        ),
+    );
+    line(
+        &mut svg,
+        format_args!(
+            r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#,
+            layout.ground_top,
+            layout.width,
+            layout.height - layout.ground_top,
             colour("ground")
         ),
     );
@@ -288,10 +394,10 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         &mut svg,
         format_args!(
             r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" letter-spacing="{}" fill="{}">{}</text>"#,
-            NAME.x,
-            NAME.y,
-            NAME.size,
-            NAME.spacing,
+            layout.name.x,
+            layout.name.y,
+            layout.name.size,
+            layout.name.spacing,
             colour("title"),
             escape(text.name)
         ),
@@ -300,10 +406,10 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         &mut svg,
         format_args!(
             r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" font-style="italic" letter-spacing="{}" fill="{}">{}</text>"#,
-            ROOM.x,
-            ROOM.y,
-            ROOM.size,
-            ROOM.spacing,
+            layout.room.x,
+            layout.room.y,
+            layout.room.size,
+            layout.room.spacing,
             colour("room-title"),
             escape(text.room)
         ),
@@ -311,19 +417,21 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
     line(
         &mut svg,
         format_args!(
-            r#"<line x1="{}" y1="{RULE_Y}" x2="{}" y2="{RULE_Y}" stroke="{}" stroke-width="2"/>"#,
-            TAGLINE.x,
+            r#"<line x1="{}" y1="{y}" x2="{}" y2="{y}" stroke="{}" stroke-width="{}"/>"#,
+            layout.tagline.x,
             num(tagline_end),
-            colour("accent")
+            colour("accent"),
+            layout.rule_width,
+            y = layout.rule_y
         ),
     );
     line(
         &mut svg,
         format_args!(
             r#"<text x="{}" y="{}" font-family="Liberation Sans, sans-serif" font-size="{}" fill="{}">{}</text>"#,
-            TAGLINE.x,
-            TAGLINE.y,
-            TAGLINE.size,
+            layout.tagline.x,
+            layout.tagline.y,
+            layout.tagline.size,
             colour("tagline"),
             escape(text.tagline)
         ),
@@ -353,15 +461,22 @@ struct Petal {
 /// Places petals in the open sky between the text and the moon, and, when that gap is
 /// narrow, in the band above the name too; never in the outer 40 px, the moon, the
 /// ground band, or the text block.
-fn place_petals(random: &mut SplitMix64, count: u32, text_end: f64) -> Vec<Petal> {
+fn place_petals(layout: &Layout, random: &mut SplitMix64, count: u32, text_end: f64) -> Vec<Petal> {
+    let pad = layout.padding;
+    let moon_left = layout.moon_x - layout.moon_r;
     let between = (
-        text_end + 30.0,
-        MOON_X - MOON_R - 25.0,
-        50.0,
-        GROUND_TOP - 25.0,
+        text_end + 30.0 * pad,
+        moon_left - 25.0 * pad,
+        layout.sky_top,
+        layout.ground_top - 25.0 * pad,
     );
-    let above = (MARGIN + 20.0, MOON_X - MOON_R - 25.0, MARGIN + 10.0, 72.0);
-    let zones: Vec<(f64, f64, f64, f64)> = if between.1 - between.0 >= 120.0 {
+    let above = (
+        MARGIN + 20.0 * pad,
+        moon_left - 25.0 * pad,
+        layout.above_name.0,
+        layout.above_name.1,
+    );
+    let zones: Vec<(f64, f64, f64, f64)> = if between.1 - between.0 >= 120.0 * pad {
         vec![between]
     } else if between.1 > between.0 {
         vec![between, above]
@@ -381,7 +496,7 @@ fn place_petals(random: &mut SplitMix64, count: u32, text_end: f64) -> Vec<Petal
             );
             if petals
                 .iter()
-                .all(|p| (p.x - spot.0).hypot(p.y - spot.1) >= PETAL_GAP)
+                .all(|p| (p.x - spot.0).hypot(p.y - spot.1) >= layout.petal_gap)
             {
                 break;
             }
@@ -390,7 +505,7 @@ fn place_petals(random: &mut SplitMix64, count: u32, text_end: f64) -> Vec<Petal
             x: round(spot.0),
             y: round(spot.1),
             angle: round(random.between(0.0, 360.0)),
-            scale: round(random.between(1.2, 1.8)),
+            scale: round(random.between(layout.petal_scale.0, layout.petal_scale.1)),
             opacity: round(random.between(0.75, 1.0).min(1.0)),
         });
     }

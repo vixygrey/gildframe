@@ -7,6 +7,7 @@ fn gildframe() -> Masthead<'static> {
         room: "the gallery",
         tagline: "One palette, hung in every room.",
         seed: None,
+        size: Size::Masthead,
     }
 }
 
@@ -71,14 +72,17 @@ fn petals_follow_the_rule_and_stay_in_open_sky() {
         let mut random = SplitMix64(seed);
         let count = 5 + random.below(2);
         let text_end = 70.0 + SERIF.width("Gildframe", 76.0, 2.0);
-        let petals = place_petals(&mut random, count, text_end);
+        let petals = place_petals(&MASTHEAD, &mut random, count, text_end);
         assert!((5..=6).contains(&petals.len()));
         for p in petals {
             assert!(
-                p.x >= MARGIN && p.x <= MOON_X - MOON_R,
+                p.x >= MARGIN && p.x <= MASTHEAD.moon_x - MASTHEAD.moon_r,
                 "seed {seed}: {p:?}"
             );
-            assert!(p.y >= MARGIN && p.y <= GROUND_TOP, "seed {seed}: {p:?}");
+            assert!(
+                p.y >= MARGIN && p.y <= MASTHEAD.ground_top,
+                "seed {seed}: {p:?}"
+            );
             let in_text_block = p.x < text_end + 20.0 && p.y > 80.0;
             assert!(!in_text_block, "seed {seed}: a petal over the text: {p:?}");
         }
@@ -102,6 +106,7 @@ fn text_is_escaped_and_titled() {
         room: "the <hall>",
         tagline: "\"Quoted\" & 'single'",
         seed: Some(1),
+        size: Size::Masthead,
     });
     assert!(svg.contains("<title id=\"title\">A&amp;B, the &lt;hall&gt;</title>"));
     assert!(svg.contains("&quot;Quoted&quot; &amp; &apos;single&apos;"));
