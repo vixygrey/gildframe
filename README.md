@@ -19,7 +19,9 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
-> **Status: seedling.** Nothing here runs yet. This README is the sketch; the issues are the canvases.
+> **Status: seedling.**
+> Only `gildframe --help` and `gildframe --version` run so far; each brush (command) joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> This README is the sketch; the issues are the canvases.
 
 ## The palette
 
@@ -74,6 +76,15 @@ The palette's rules are followed automatically: the night-sky gradient, crimson 
 ### `gildframe check` — likeness
 
 Inspects existing art and themes against the palette: off-palette colours, too many petals, crimson used as a fill, text that fails contrast. Built to run in CI, and called by [Hedgewitch](https://github.com/vixygrey/hedgewitch) when it walks the grounds.
+
+## Exit status
+
+| Status | Meaning |
+| :--- | :--- |
+| 0 | The command did what was asked. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help. |
+
+Each brush documents any other status it uses as it joins.
 
 ## Principles
 
