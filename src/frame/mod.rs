@@ -251,51 +251,10 @@ pub fn png(palette: &Palette, text: &Masthead) -> Result<Vec<u8>, Error> {
 /// Draws the masthead as SVG, and checks it against the palette before returning it.
 pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
     let layout = text.size.layout();
-    for (what, value) in [
-        ("name", text.name),
-        ("room", text.room),
-        ("tagline", text.tagline),
-    ] {
-        if value.trim().is_empty() {
-            return Err(Error::Empty { what });
-        }
-    }
-
-    let missing: Vec<&'static str> = ROLES
-        .into_iter()
-        .filter(|role| palette.with_role(role).next().is_none())
-        .collect();
-    if !missing.is_empty() {
-        return Err(Error::MissingRoles { roles: missing });
-    }
-    let colour = |role: &str| {
-        palette
-            .with_role(role)
-            .next()
-            .map(|c| c.value())
-            // Invariant: every role in ROLES was found above.
-            .unwrap_or_else(|| unreachable!("role {role} was checked"))
-    };
-
-    let name_end = layout.name.x + SERIF.width(text.name, layout.name.size, layout.name.spacing);
-    let room_end =
-        layout.room.x + SERIF_ITALIC.width(text.room, layout.room.size, layout.room.spacing);
-    let tagline_width = SANS.width(text.tagline, layout.tagline.size, layout.tagline.spacing);
-    let tagline_end = layout.tagline.x + tagline_width;
-    let limit = layout.moon_x - layout.moon_r - MARGIN;
-    let over: Vec<(&'static str, f64)> = [
-        ("name", name_end),
-        ("room", room_end),
-        ("tagline", tagline_end),
-    ]
-    .into_iter()
-    .filter(|(_, end)| *end > limit)
-    .map(|(what, end)| (what, end - limit))
-    .collect();
-    if !over.is_empty() {
-        return Err(Error::TooLong { over });
-    }
-    let text_end = name_end.max(room_end).max(tagline_end);
+    not_empty(text)?;
+    require(palette, &ROLES)?;
+    let colour = |role: &str| colour(palette, role);
+    let measured = measure(layout, text)?;
 
     let seed = text.seed.unwrap_or_else(|| seed_for(text.name));
     let mut random = SplitMix64(seed);
@@ -303,40 +262,20 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         .rules()
         .petals
         .map_or(5, |p| p.min + random.below(p.max - p.min + 1));
-    let petals = place_petals(layout, &mut random, petal_count, text_end);
+    let petals = place_petals(layout, &mut random, petal_count, measured.text_end());
 
     let mut svg = String::new();
-    // Each line of the SVG, ended with a newline.
-    let line = |svg: &mut String, args: fmt::Arguments| {
-        svg.write_fmt(args)
-            .unwrap_or_else(|_| unreachable!("writing to a String can't fail"));
-        svg.push('\n');
-    };
-    line(
+    header(
         &mut svg,
-        format_args!(
-            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="title">"#,
-            w = layout.width,
-            h = layout.height
-        ),
-    );
-    line(
-        &mut svg,
-        format_args!(
-            "<!-- Drawn by gildframe frame with the `{}` palette and seed {seed}. -->",
+        layout,
+        text,
+        &format!(
+            "Drawn by gildframe frame with the `{}` palette and seed {seed}.",
             escape(palette.name().as_str())
         ),
     );
-    line(
-        &mut svg,
-        format_args!(
-            r#"<title id="title">{}, {}</title>"#,
-            escape(text.name),
-            escape(text.room)
-        ),
-    );
-    line(&mut svg, format_args!("<defs>"));
-    line(
+    push_line(&mut svg, format_args!("<defs>"));
+    push_line(
         &mut svg,
         format_args!(
             r#"<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{}"/><stop offset="1" stop-color="{}"/></linearGradient>"#,
@@ -345,35 +284,35 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         ),
     );
     let moon = colour("moon");
-    line(
+    push_line(
         &mut svg,
         format_args!(
             r#"<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="{moon}"/><stop offset=".7" stop-color="{moon}"/><stop offset="1" stop-color="{moon}" stop-opacity="0"/></radialGradient>"#
         ),
     );
-    line(
+    push_line(
         &mut svg,
         format_args!(
             r#"<path id="petal" d="{PETAL_PATH}" fill="{}"/>"#,
             colour("petal")
         ),
     );
-    line(&mut svg, format_args!("</defs>"));
-    line(
+    push_line(&mut svg, format_args!("</defs>"));
+    push_line(
         &mut svg,
         format_args!(
             r#"<rect width="{}" height="{}" fill="url(#sky)"/>"#,
             layout.width, layout.height
         ),
     );
-    line(
+    push_line(
         &mut svg,
         format_args!(
             r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
             layout.moon_x, layout.moon_y, layout.moon_r
         ),
     );
-    line(
+    push_line(
         &mut svg,
         format_args!(
             r#"<rect y="{}" width="{}" height="{}" fill="{}"/>"#,
@@ -389,7 +328,7 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         } else {
             String::new()
         };
-        line(
+        push_line(
             &mut svg,
             format_args!(
                 r##"<use href="#petal" transform="translate({} {}) rotate({}) scale({})"{opacity}/>"##,
@@ -400,53 +339,8 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             ),
         );
     }
-    line(
-        &mut svg,
-        format_args!(
-            r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" letter-spacing="{}" fill="{}">{}</text>"#,
-            layout.name.x,
-            layout.name.y,
-            layout.name.size,
-            layout.name.spacing,
-            colour("title"),
-            escape(text.name)
-        ),
-    );
-    line(
-        &mut svg,
-        format_args!(
-            r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" font-style="italic" letter-spacing="{}" fill="{}">{}</text>"#,
-            layout.room.x,
-            layout.room.y,
-            layout.room.size,
-            layout.room.spacing,
-            colour("room-title"),
-            escape(text.room)
-        ),
-    );
-    line(
-        &mut svg,
-        format_args!(
-            r#"<line x1="{}" y1="{y}" x2="{}" y2="{y}" stroke="{}" stroke-width="{}"/>"#,
-            layout.tagline.x,
-            num(tagline_end),
-            colour("accent"),
-            layout.rule_width,
-            y = layout.rule_y
-        ),
-    );
-    line(
-        &mut svg,
-        format_args!(
-            r#"<text x="{}" y="{}" font-family="Liberation Sans, sans-serif" font-size="{}" fill="{}">{}</text>"#,
-            layout.tagline.x,
-            layout.tagline.y,
-            layout.tagline.size,
-            colour("tagline"),
-            escape(text.tagline)
-        ),
-    );
-    line(&mut svg, format_args!("</svg>"));
+    text_layer(&mut svg, layout, palette, text, &measured);
+    push_line(&mut svg, format_args!("</svg>"));
 
     // `frame` never prints art that `check` fails against the same palette.
     match check_svg(palette, &svg) {
@@ -456,6 +350,167 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         // which the tests hold.
         Err((message, _)) => unreachable!("frame wrote SVG check can't read: {message}"),
     }
+}
+
+/// Where each line of text ends, measured with the bundled faces' widths.
+struct Measured {
+    name_end: f64,
+    room_end: f64,
+    tagline_end: f64,
+}
+
+impl Measured {
+    fn text_end(&self) -> f64 {
+        self.name_end.max(self.room_end).max(self.tagline_end)
+    }
+}
+
+/// Refuses empty text.
+fn not_empty(text: &Masthead) -> Result<(), Error> {
+    for (what, value) in [
+        ("name", text.name),
+        ("room", text.room),
+        ("tagline", text.tagline),
+    ] {
+        if value.trim().is_empty() {
+            return Err(Error::Empty { what });
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a palette missing any of `roles`, naming them all.
+fn require(palette: &Palette, roles: &[&'static str]) -> Result<(), Error> {
+    let missing: Vec<&'static str> = roles
+        .iter()
+        .copied()
+        .filter(|role| palette.with_role(role).next().is_none())
+        .collect();
+    if missing.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::MissingRoles { roles: missing })
+    }
+}
+
+/// The colour for a role `require` has checked.
+fn colour(palette: &Palette, role: &str) -> crate::palette::Hex {
+    palette
+        .with_role(role)
+        .next()
+        .map(|c| c.value())
+        // Invariant: callers `require` every role before asking for its colour.
+        .unwrap_or_else(|| unreachable!("role {role} was checked"))
+}
+
+/// Measures the text, refusing any line that reaches the moon or the outer 40 px.
+fn measure(layout: &Layout, text: &Masthead) -> Result<Measured, Error> {
+    let measured = Measured {
+        name_end: layout.name.x + SERIF.width(text.name, layout.name.size, layout.name.spacing),
+        room_end: layout.room.x
+            + SERIF_ITALIC.width(text.room, layout.room.size, layout.room.spacing),
+        tagline_end: layout.tagline.x
+            + SANS.width(text.tagline, layout.tagline.size, layout.tagline.spacing),
+    };
+    let limit = layout.moon_x - layout.moon_r - MARGIN;
+    let over: Vec<(&'static str, f64)> = [
+        ("name", measured.name_end),
+        ("room", measured.room_end),
+        ("tagline", measured.tagline_end),
+    ]
+    .into_iter()
+    .filter(|(_, end)| *end > limit)
+    .map(|(what, end)| (what, end - limit))
+    .collect();
+    if over.is_empty() {
+        Ok(measured)
+    } else {
+        Err(Error::TooLong { over })
+    }
+}
+
+/// The `<svg>` element, a comment, and the title.
+fn header(svg: &mut String, layout: &Layout, text: &Masthead, comment: &str) {
+    push_line(
+        svg,
+        format_args!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="title">"#,
+            w = layout.width,
+            h = layout.height
+        ),
+    );
+    push_line(svg, format_args!("<!-- {comment} -->"));
+    push_line(
+        svg,
+        format_args!(
+            r#"<title id="title">{}, {}</title>"#,
+            escape(text.name),
+            escape(text.room)
+        ),
+    );
+}
+
+/// The name, room title, Crimson rule and tagline, as the estate's mastheads set them.
+fn text_layer(
+    svg: &mut String,
+    layout: &Layout,
+    palette: &Palette,
+    text: &Masthead,
+    measured: &Measured,
+) {
+    push_line(
+        svg,
+        format_args!(
+            r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" letter-spacing="{}" fill="{}">{}</text>"#,
+            layout.name.x,
+            layout.name.y,
+            layout.name.size,
+            layout.name.spacing,
+            colour(palette, "title"),
+            escape(text.name)
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<text x="{}" y="{}" font-family="Liberation Serif, serif" font-size="{}" font-style="italic" letter-spacing="{}" fill="{}">{}</text>"#,
+            layout.room.x,
+            layout.room.y,
+            layout.room.size,
+            layout.room.spacing,
+            colour(palette, "room-title"),
+            escape(text.room)
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<line x1="{}" y1="{y}" x2="{}" y2="{y}" stroke="{}" stroke-width="{}"/>"#,
+            layout.tagline.x,
+            num(measured.tagline_end),
+            colour(palette, "accent"),
+            layout.rule_width,
+            y = layout.rule_y
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<text x="{}" y="{}" font-family="Liberation Sans, sans-serif" font-size="{}" fill="{}">{}</text>"#,
+            layout.tagline.x,
+            layout.tagline.y,
+            layout.tagline.size,
+            colour(palette, "tagline"),
+            escape(text.tagline)
+        ),
+    );
+}
+
+/// Writes one line of SVG, ended with a newline.
+fn push_line(svg: &mut String, args: fmt::Arguments) {
+    svg.write_fmt(args)
+        .unwrap_or_else(|_| unreachable!("writing to a String can't fail"));
+    svg.push('\n');
 }
 
 /// One petal's placement.
