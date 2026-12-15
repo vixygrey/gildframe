@@ -9,3 +9,4 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | :--- | :--- | :--- |
 | [0001](0001-record-decisions.md) | Gildframe records its design decisions as numbered ADRs | Accepted |
 | [0002](0002-one-estate-palette.md) | `estate.kdl` is the single Estate palette, for art and interface alike | Accepted |
+| [0003](0003-palette-format.md) | A palette is a strict KDL v2 file of named colours, their roles, and a fixed set of rules | Accepted |
