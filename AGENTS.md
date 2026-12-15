@@ -8,7 +8,7 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 Gildframe is a Rust command-line tool that reads a colour palette and its usage rules from one KDL file, and writes matching theme files for terminals, shells, desktops, editors, and games, along with repository mastheads and banners. It also checks existing themes and artwork against the palette, including contrast.
 
 **Current status: early implementation.**
-`gildframe check`, `frame`, `render` and `brief` work; the other brushes (commands) join the command line in the pull request that makes each one work.
+`gildframe check`, `frame`, `render`, `brief` and `paint json` work; more paint targets join in the pull request that makes each one work.
 The accepted decisions are in [docs/decisions/](docs/decisions/).
 Update this section as soon as that stops being true.
 

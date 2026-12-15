@@ -35,6 +35,14 @@ palette "estate" {
     colour "tint-page"    "#1A0910" role="page-background"
     colour "tint-info"    "#2C1A33" role="info-background"
 
+    // Hallow's theme/palette.json keys four colours by their job (ADR-0011).
+    paint "json" {
+        key "bg"    colour="nightshade"
+        key "fg"    colour="bone"
+        key "muted" colour="mist"
+        key "blush" colour="blossom"
+    }
+
     rules {
         background "gradient" from="nightshade" to="wine" direction="vertical"
         saturated only="crimson" use="small-accents"

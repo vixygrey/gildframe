@@ -9,5 +9,6 @@ pub mod brief;
 pub mod check;
 pub mod cli;
 pub mod frame;
+pub mod paint;
 pub mod palette;
 pub mod render;

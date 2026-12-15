@@ -6,7 +6,8 @@
 //! `frame` uses 2 for an invalid palette, a missing role, text that doesn't fit, or art
 //! that would fail `check`; `frame --png` and `render` also use 2 for standard output on a
 //! terminal, and `render` for SVG it can't read or render; `brief` uses 2 for a guide it
-//! can't read or that lacks what it needs, or a palette missing an art role.
+//! can't read or that lacks what it needs, or a palette missing an art role; `paint` uses 1
+//! when `--check` finds drift, and 2 for colours with the same key or a file it can't read.
 
 use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
@@ -15,8 +16,11 @@ use clap::Parser;
 use gildframe::brief;
 use gildframe::check;
 use gildframe::check::RasterFormat;
-use gildframe::cli::{BriefArgs, CheckArgs, Cli, Command, FrameArgs, RenderArgs, SizeArg};
+use gildframe::cli::{
+    BriefArgs, CheckArgs, Cli, Command, FrameArgs, PaintArgs, RenderArgs, SizeArg, TargetArg,
+};
 use gildframe::frame::{self, Masthead, Size};
+use gildframe::paint::{self, Target};
 use gildframe::palette::Palette;
 use gildframe::render;
 
@@ -26,6 +30,55 @@ fn main() -> ExitCode {
         Command::Frame(args) => run_frame(&args),
         Command::Render(args) => run_render(&args),
         Command::Brief(args) => run_brief(&args),
+        Command::Paint(args) => run_paint(&args),
+    }
+}
+
+fn run_paint(args: &PaintArgs) -> ExitCode {
+    let palette = match palette(args.palette.as_deref()) {
+        Ok(palette) => palette,
+        Err(status) => return status,
+    };
+    let target = match args.target {
+        TargetArg::Json => Target::Json,
+    };
+    let Some(path) = &args.check else {
+        return match paint::paint(&palette, target) {
+            Ok(file) => print_bytes(file.as_bytes()),
+            Err(error) => {
+                eprintln!("paint: {error}");
+                ExitCode::from(2)
+            }
+        };
+    };
+    let committed = match read_text(path, "the file to check") {
+        Ok(text) => text,
+        Err(status) => return status,
+    };
+    match paint::check(&palette, target, &committed) {
+        Ok(None) => {
+            eprintln!(
+                "{}: matches the `{}` palette's {} target",
+                path.display(),
+                palette.name(),
+                target.name()
+            );
+            ExitCode::SUCCESS
+        }
+        Ok(Some(drift)) => {
+            eprintln!(
+                "{}: has drifted from the `{}` palette: {drift}\n  regenerate it with `gildframe paint {} > {}`",
+                path.display(),
+                palette.name(),
+                target.name(),
+                path.display()
+            );
+            ExitCode::from(1)
+        }
+        Err(error) => {
+            eprintln!("paint: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 

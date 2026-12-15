@@ -258,3 +258,37 @@ fn the_schema_rejects_a_finding_with_fields_from_another_kind() {
     });
     assert!(!validator.is_valid(&report));
 }
+
+#[test]
+fn paint_json_round_trips_through_check() {
+    let folder = Folder::new("paint");
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "json"])
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(status(&output), 0);
+    let painted = String::from_utf8(output.stdout).expect("UTF-8");
+    let file = folder.file("palette.json", &painted);
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "json", "--check"])
+        .arg(&file)
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(
+        status(&output),
+        0,
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let drifted = folder.file("drifted.json", &painted.replace("#14060b", "#000000"));
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "json", "--check"])
+        .arg(&drifted)
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(status(&output), 1);
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #14060b")
+    );
+}

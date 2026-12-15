@@ -10,7 +10,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 
 /// What `--help` says after the commands, while some brushes are still to come.
 const MORE_BRUSHES_TO_COME: &str = "\
-More brushes (commands), such as paint, join as they are built. The order is tracked at
+More paint targets join as they are built. The order is tracked at
 https://github.com/vixygrey/gildframe/issues/29.";
 
 /// Write one colour palette into theme files, repository mastheads and banners, and check
@@ -44,6 +44,46 @@ pub enum Command {
     /// guide, the estate's master guide and the palette. Works offline; needs no key.
     #[command(after_help = BRIEF_HELP)]
     Brief(BriefArgs),
+
+    /// Print a target's file for the palette, such as Hallow's palette.json, or check that a
+    /// committed one hasn't drifted.
+    #[command(after_help = PAINT_HELP)]
+    Paint(PaintArgs),
+}
+
+const PAINT_HELP: &str = "\
+Example: gildframe paint json > theme/palette.json
+         gildframe paint json --check theme/palette.json
+
+Keys are colour names in snake_case, unless the palette's `paint \"json\"` block renames
+them.
+
+Exit status: 0 when the file is printed or matches, 1 when --check finds drift, 2 for a
+usage error, an invalid palette, two colours with the same key, or a file --check can't
+read.";
+
+/// A paint target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum TargetArg {
+    /// `{"name": ..., "colors": {key: "#rrggbb"}}`, as Hallow's theme/palette.json.
+    Json,
+}
+
+/// `gildframe paint`'s arguments.
+#[derive(Debug, Args)]
+pub struct PaintArgs {
+    /// What to paint.
+    #[arg(value_enum)]
+    pub target: TargetArg,
+
+    /// Check this committed file instead of printing: exit 1, saying what differs, if it
+    /// isn't exactly what paint would print.
+    #[arg(long, value_name = "FILE")]
+    pub check: Option<PathBuf>,
+
+    /// Paint the palette in this KDL file, instead of the built-in Estate palette.
+    #[arg(long, value_name = "FILE")]
+    pub palette: Option<PathBuf>,
 }
 
 const BRIEF_HELP: &str = "\
@@ -223,13 +263,13 @@ mod tests {
     }
 
     #[test]
-    fn help_lists_check_and_says_more_brushes_are_coming() {
+    fn help_lists_check_and_says_more_targets_are_coming() {
         let error = Cli::try_parse_from(["gildframe", "--help"])
             .expect_err("--help stops parsing to print the help");
         assert_eq!(error.kind(), ErrorKind::DisplayHelp);
         let help = error.to_string();
         assert!(help.contains("check"), "{help}");
-        assert!(help.contains("More brushes (commands)"), "{help}");
+        assert!(help.contains("More paint targets"), "{help}");
     }
 
     #[test]
@@ -244,9 +284,22 @@ mod tests {
     }
 
     #[test]
-    fn a_brush_still_to_come_is_a_usage_error() {
-        let error = Cli::try_parse_from(["gildframe", "paint"]).expect_err("paint isn't built yet");
+    fn an_unknown_brush_is_a_usage_error() {
+        let error = Cli::try_parse_from(["gildframe", "sketch"]).expect_err("no such brush");
         assert_eq!(error.kind(), ErrorKind::InvalidSubcommand);
+        assert_eq!(error.exit_code(), 2);
+    }
+
+    #[test]
+    fn paint_takes_a_target_and_a_check() {
+        let cli = Cli::try_parse_from(["gildframe", "paint", "json", "--check", "p.json"])
+            .expect("valid arguments");
+        let Command::Paint(args) = cli.command else {
+            panic!("expected paint");
+        };
+        assert_eq!(args.target, TargetArg::Json);
+        assert_eq!(args.check, Some(PathBuf::from("p.json")));
+        let error = Cli::try_parse_from(["gildframe", "paint", "toml"]).expect_err("no target");
         assert_eq!(error.exit_code(), 2);
     }
 

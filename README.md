@@ -19,7 +19,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
 > **Status: seedling.**
-> `gildframe check`, `frame`, `render` and `brief` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> `gildframe check`, `frame`, `render`, `brief` and `paint json` work; more paint targets join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -52,8 +52,19 @@ Bring your own: the file format is open and nothing about Estate is hard-coded.
 
 ### `gildframe paint` — themes
 
-Generates theme files for each target you enable:
+Prints a target's file for the palette, and checks that a committed one hasn't drifted ([ADR-0011](docs/decisions/0011-paint-and-json.md)):
 
+```sh
+gildframe paint json > theme/palette.json            # Hallow's palette
+gildframe paint json --check theme/palette.json      # exit 1, saying what differs, if it has drifted
+```
+
+- **`json`** prints `{"name": ..., "colors": {key: "#rrggbb"}}` with every palette colour. Keys are colour names in snake_case, unless the palette's `paint "json"` block renames them; Estate's keeps Hallow's `bg`, `fg`, `muted` and `blush`.
+- `--check` compares byte for byte, so a generated file is never hand-edited or reformatted: regenerate it instead.
+
+More targets are planned, each in its own issue:
+
+- **Web:** CSS custom properties, for vixentec-site
 - **Terminal:** kitty
 - **Shell:** zsh prompt colours
 - **Desktop:** Hyprland
@@ -148,8 +159,8 @@ Its limits are in [ADR-0004](docs/decisions/0004-check.md) and [ADR-0009](docs/d
 | Status | Meaning |
 | :--- | :--- |
 | 0 | The command did what was asked; for `check`, every file passes. |
-| 1 | `check` found something: a finding in at least one file. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; for `frame --png` and `render`, standard output on a terminal; and for `brief`, a guide it can't read or that lacks what it needs, or a palette missing an art role. |
+| 1 | `check` found something: a finding in at least one file; or `paint --check` found the committed file has drifted. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; for `frame --png` and `render`, standard output on a terminal; for `brief`, a guide it can't read or that lacks what it needs, or a palette missing an art role; and for `paint`, two colours with the same key, or a file `--check` can't read. |
 
 Each brush documents any other status it uses as it joins.
 
