@@ -96,4 +96,4 @@ Gildframe keeps the gallery. Elsewhere on the estate: [Hedgewitch](https://githu
 
 ## Licence
 
-TBD.
+[MIT](LICENSE).
