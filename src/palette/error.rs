@@ -187,6 +187,11 @@ pub enum ProblemKind {
         /// The colour named.
         name: String,
     },
+    /// A paint target's key breaks the key rule.
+    InvalidKey {
+        /// The key.
+        key: String,
+    },
     /// The `petals` rule's numbers are out of order or below 1.
     PetalRange {
         /// The fewest.
@@ -309,6 +314,17 @@ impl ProblemKind {
                 format!("{rule} names `{name}`, which isn't a colour in this palette"),
                 None,
                 "name one of the palette's colours, or add the colour".to_owned(),
+            ),
+            Self::InvalidKey { key } => (
+                format!("`{key}` isn't a valid key"),
+                Some(
+                    "lowercase snake_case: a letter, then letters, digits and single underscores"
+                        .to_owned(),
+                ),
+                format!(
+                    "rename it, for example `{}`",
+                    suggest(key).replace('-', "_")
+                ),
             ),
             Self::PetalRange { min, max } => (
                 format!("`petals` has min={min} and max={max}"),

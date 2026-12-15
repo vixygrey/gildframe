@@ -54,6 +54,21 @@ A rule that names a colour must name one in the palette.
 | `saturated only=COLOUR use="small-accents"` | `COLOUR` is the only saturated colour, used only for small accents: rules, lit windows, sigils, glows; never fills or text. |
 | `petals min=N max=N` | Art carries between `min` and `max` petals, with `1 <= min <= max`. |
 
+## `paint`
+
+A palette may hold one `paint` block per paint target, renaming the keys that target writes ([ADR-0011](decisions/0011-paint-and-json.md)):
+
+```text
+paint "json" {
+    key "bg" colour="nightshade"
+}
+```
+
+- The argument is a target Gildframe knows: `json`.
+- Each `key` names a key, in lowercase snake_case, and the colour it stands for.
+- A colour without a `key` is written under its name in snake_case, so `panel-soft` becomes `panel_soft`.
+- Each key and each colour may appear once in a block, and a rename may not clash with another colour's key.
+
 ## Strictness
 
 Gildframe refuses a palette with anything it doesn't know, so a typo never silently drops a colour or a rule.
@@ -67,7 +82,7 @@ Gildframe lists every problem in the file, in order, each as plain text:
 
 ```text
 palettes/estate.kdl:12:5: unknown node `colur` in `palette`
-  expected one of: colour, rules
+  expected one of: colour, rules, paint
   fix the spelling, or remove the node
 ```
 

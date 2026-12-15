@@ -17,6 +17,19 @@ pub struct Palette {
     name: Name,
     colours: Vec<Colour>,
     rules: Rules,
+    paint: Vec<PaintBlock>,
+}
+
+/// The paint targets a palette's `paint` node may name ([ADR-0011](../../docs/decisions/0011-paint-and-json.md)).
+pub const PAINT_TARGETS: &[&str] = &["json"];
+
+/// A `paint` block: one target's renames of the palette's colours.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaintBlock {
+    /// The target, one of `PAINT_TARGETS`.
+    pub target: String,
+    /// Each rename: the key the target writes, and the colour it names.
+    pub keys: Vec<(String, Name)>,
 }
 
 /// The Estate palette's source, compiled in from `palettes/estate.kdl` (ADR-0002).
@@ -74,6 +87,11 @@ impl Palette {
     /// The palette's rules.
     pub fn rules(&self) -> &Rules {
         &self.rules
+    }
+
+    /// The palette's renames for a paint target, if it has a `paint` block for it.
+    pub fn paint_block(&self, target: &str) -> Option<&PaintBlock> {
+        self.paint.iter().find(|block| block.target == target)
     }
 }
 
@@ -170,6 +188,12 @@ impl Hex {
     pub fn rgb(self) -> [u8; 3] {
         [self.red, self.green, self.blue]
     }
+}
+
+/// A paint target's key: lowercase snake_case, a letter first, then letters, digits and
+/// single underscores, ending in a letter or digit (ADR-0011).
+pub fn is_key(text: &str) -> bool {
+    Name::new(&text.replace('_', "-")).is_some() && !text.contains('-')
 }
 
 /// Uppercase `#RRGGBB`; each brush writes the case its target expects.

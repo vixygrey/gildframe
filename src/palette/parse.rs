@@ -9,7 +9,8 @@ use kdl::{KdlDocument, KdlEntry, KdlNode, KdlValue};
 
 use super::error::{Error, Problem, ProblemKind};
 use super::{
-    Background, Colour, Direction, Hex, Name, Palette, Petals, Rules, Saturated, SaturatedUse,
+    Background, Colour, Direction, Hex, Name, PAINT_TARGETS, PaintBlock, Palette, Petals, Rules,
+    Saturated, SaturatedUse, is_key,
 };
 
 pub(super) fn parse(source: &str, origin: &str) -> Result<Palette, Error> {
@@ -140,6 +141,9 @@ impl Reader<'_> {
         let mut colour_lines: HashMap<String, usize> = HashMap::new();
         let mut rules: Option<(Rules, Vec<Reference>)> = None;
         let mut rules_line = 0;
+        let mut paint: Vec<PaintBlock> = Vec::new();
+        let mut paint_lines: HashMap<String, usize> = HashMap::new();
+        let mut paint_references: Vec<Reference> = Vec::new();
         let children = node.children().map(KdlDocument::nodes).unwrap_or_default();
         for child in children {
             match child.name().value() {
@@ -175,12 +179,29 @@ impl Reader<'_> {
                         rules = Some(self.rules(child));
                     }
                 }
+                "paint" => {
+                    if let Some(block) = self.paint(child, &mut paint_references) {
+                        if let Some(&first_line) = paint_lines.get(&block.target) {
+                            self.report(
+                                child.span().offset(),
+                                ProblemKind::Duplicate {
+                                    what: format!("the `paint \"{}\"` block", block.target),
+                                    first_line,
+                                },
+                            );
+                        } else {
+                            paint_lines
+                                .insert(block.target.clone(), self.line(child.span().offset()));
+                            paint.push(block);
+                        }
+                    }
+                }
                 other => self.report(
                     child.span().offset(),
                     ProblemKind::UnknownNode {
                         name: other.to_owned(),
                         within: "`palette`",
-                        allowed: &["colour", "rules"],
+                        allowed: &["colour", "rules", "paint"],
                     },
                 ),
             }
@@ -189,7 +210,8 @@ impl Reader<'_> {
             self.report(node.span().offset(), ProblemKind::NoColours);
         }
 
-        let (rules, references) = rules.unwrap_or_default();
+        let (rules, mut references) = rules.unwrap_or_default();
+        references.append(&mut paint_references);
         for reference in references {
             if !colour_lines.contains_key(&reference.name) {
                 self.report(
@@ -206,6 +228,7 @@ impl Reader<'_> {
             name: name?,
             colours,
             rules,
+            paint,
         })
     }
 
@@ -316,6 +339,111 @@ impl Reader<'_> {
             valid = false;
         }
         valid.then_some(roles)
+    }
+
+    /// `paint "TARGET" { key "KEY" colour="COLOUR" ... }` (ADR-0011).
+    fn paint(&mut self, node: &KdlNode, references: &mut Vec<Reference>) -> Option<PaintBlock> {
+        self.no_annotations(node);
+        let (arguments, properties) = split(node);
+        self.properties("paint", &properties, &[]);
+        let target = if arguments.len() == 1 {
+            self.word(arguments[0], "the `paint` target", PAINT_TARGETS, |word| {
+                PAINT_TARGETS.contains(&word).then(|| word.to_owned())
+            })
+        } else {
+            self.report(
+                node.span().offset(),
+                ProblemKind::WrongArguments {
+                    node: "paint",
+                    expected: "one argument: the target, such as `paint \"json\"`",
+                    found: arguments.len(),
+                },
+            );
+            None
+        };
+
+        let mut keys: Vec<(String, Name)> = Vec::new();
+        let mut key_lines: HashMap<String, usize> = HashMap::new();
+        let mut colour_lines: HashMap<String, usize> = HashMap::new();
+        let label = target.clone().unwrap_or_default();
+        let children = node.children().map(KdlDocument::nodes).unwrap_or_default();
+        for child in children {
+            if child.name().value() != "key" {
+                self.report(
+                    child.span().offset(),
+                    ProblemKind::UnknownNode {
+                        name: child.name().value().to_owned(),
+                        within: "`paint`",
+                        allowed: &["key"],
+                    },
+                );
+                continue;
+            }
+            self.no_annotations(child);
+            self.no_children(child, "key");
+            let (arguments, properties) = split(child);
+            let properties = self.properties("key", &properties, &["colour"]);
+            let line = self.line(child.span().offset());
+            let key = if arguments.len() == 1 {
+                self.string(arguments[0], "a key").and_then(|text| {
+                    if is_key(text) {
+                        Some(text.to_owned())
+                    } else {
+                        self.report(
+                            arguments[0].span().offset(),
+                            ProblemKind::InvalidKey {
+                                key: text.to_owned(),
+                            },
+                        );
+                        None
+                    }
+                })
+            } else {
+                self.report(
+                    child.span().offset(),
+                    ProblemKind::WrongArguments {
+                        node: "key",
+                        expected: "one argument: the key, such as `key \"bg\" colour=\"nightshade\"`",
+                        found: arguments.len(),
+                    },
+                );
+                None
+            };
+            let recorded = references.len();
+            let colour = self.reference(child, &properties, "key", "colour", references);
+            // Name the reference this key recorded, if it recorded one, by its block.
+            if let Some(reference) = references.get_mut(recorded) {
+                reference.rule = format!("`paint \"{label}\"`'s `key`");
+            }
+            let (Some(key), Some(colour)) = (key, colour) else {
+                continue;
+            };
+            if let Some(&first_line) = key_lines.get(&key) {
+                self.report(
+                    child.span().offset(),
+                    ProblemKind::Duplicate {
+                        what: format!("the key `{key}`"),
+                        first_line,
+                    },
+                );
+            } else if let Some(&first_line) = colour_lines.get(colour.as_str()) {
+                self.report(
+                    child.span().offset(),
+                    ProblemKind::Duplicate {
+                        what: format!("a rename of colour `{colour}`"),
+                        first_line,
+                    },
+                );
+            } else {
+                key_lines.insert(key.clone(), line);
+                colour_lines.insert(colour.as_str().to_owned(), line);
+                keys.push((key, colour));
+            }
+        }
+        Some(PaintBlock {
+            target: target?,
+            keys,
+        })
     }
 
     fn rules(&mut self, node: &KdlNode) -> (Rules, Vec<Reference>) {

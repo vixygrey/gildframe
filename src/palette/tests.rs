@@ -155,7 +155,7 @@ fn an_error_prints_position_what_expected_and_next_step() {
     assert_eq!(
         error.to_string(),
         "palettes/estate.kdl:3:5: unknown node `colur` in `palette`\n  \
-         expected one of: colour, rules\n  \
+         expected one of: colour, rules, paint\n  \
          fix the spelling, or remove the node"
     );
 }
@@ -423,5 +423,66 @@ fn every_kdl_example_in_the_readme_and_format_docs_parses() {
                 panic!("{error}");
             }
         }
+    }
+}
+
+#[test]
+fn a_paint_block_renames_keys_for_its_target() {
+    let palette = Palette::parse(
+        &with("    paint \"json\" {\n        key \"bg\" colour=\"wine\"\n    }"),
+        ORIGIN,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let block = palette.paint_block("json").expect("a json block");
+    assert_eq!(
+        block.keys,
+        [("bg".to_owned(), Name::new("wine").expect("name"))]
+    );
+    assert!(palette.paint_block("css").is_none());
+}
+
+#[test]
+fn paint_blocks_are_checked() {
+    let paint = |body: &str| with(&format!("    paint \"json\" {{\n{body}\n    }}"));
+    assert!(matches!(
+        only_problem(&with("    paint \"svg\" {}")).2,
+        ProblemKind::NotAllowed { ref value, .. } if value == "svg"
+    ));
+    assert!(matches!(
+        only_problem(&paint("        key \"Bg\" colour=\"wine\"")).2,
+        ProblemKind::InvalidKey { ref key } if key == "Bg"
+    ));
+    assert!(matches!(
+        only_problem(&paint("        key \"bg\" colour=\"ink\"")).2,
+        ProblemKind::UnknownColour { ref rule, ref name } if name == "ink" && rule == "`paint \"json\"`'s `key`"
+    ));
+    assert!(matches!(
+        only_problem(&paint("        key \"bg\" colour=\"wine\"\n        key \"bg2\" colour=\"wine\"")).2,
+        ProblemKind::Duplicate { ref what, first_line: 4 } if what == "a rename of colour `wine`"
+    ));
+    assert!(matches!(
+        only_problem(&paint("        key \"bg\" colour=\"wine\"\n        key \"bg\" colour=\"wine\"")).2,
+        ProblemKind::Duplicate { ref what, .. } if what == "the key `bg`"
+    ));
+    assert!(matches!(
+        only_problem(&paint("        name \"bg\" colour=\"wine\"")).2,
+        ProblemKind::UnknownNode {
+            within: "`paint`",
+            ..
+        }
+    ));
+    assert!(matches!(
+        only_problem(&with("    paint \"json\" {}\n    paint \"json\" {}")).2,
+        ProblemKind::Duplicate { ref what, .. } if what == "the `paint \"json\"` block"
+    ));
+}
+
+#[test]
+fn keys_are_lowercase_snake_case() {
+    for good in ["bg", "panel_soft", "tint_2"] {
+        assert!(is_key(good), "{good}");
+    }
+    for bad in ["", "Bg", "panel-soft", "_bg", "bg_", "bg__x", "2bg"] {
+        assert!(!is_key(bad), "{bad:?}");
     }
 }
