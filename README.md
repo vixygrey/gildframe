@@ -23,7 +23,8 @@ Gildframe keeps that likeness across everything you make. You describe your pale
 
 ## The palette
 
-A palette is colours **with jobs**, plus the rules for using them. This is the Estate palette, which Gildframe was built for:
+A palette is colours **with jobs**, plus the rules for using them.
+This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is in [ADR-0002](docs/decisions/0002-one-estate-palette.md):
 
 ```kdl
 palette "estate" {
