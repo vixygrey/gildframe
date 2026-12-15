@@ -22,6 +22,7 @@ Update this section as soon as that stops being true.
 | The Estate palette's colours, names or roles, or `palettes/estate.kdl` | [ADR-0002](docs/decisions/0002-one-estate-palette.md) |
 | The palette file format, its parser, or `docs/palette.md` | [ADR-0003](docs/decisions/0003-palette-format.md) |
 | `gildframe check`, what it judges, or `docs/check.schema.json` | [ADR-0004](docs/decisions/0004-check.md) |
+| Mastheads, banners or other art, `brief`, the image-model engine, its API key, or the bundled fonts | [ADR-0005](docs/decisions/0005-image-model-art.md) |
 
 Add a row whenever a decision record governs a specific area of the code.
 
