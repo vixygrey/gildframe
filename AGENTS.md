@@ -21,6 +21,7 @@ Update this section as soon as that stops being true.
 | Any user-facing text, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
 | The Estate palette's colours, names or roles, or `palettes/estate.kdl` | [ADR-0002](docs/decisions/0002-one-estate-palette.md) |
 | The palette file format, its parser, or `docs/palette.md` | [ADR-0003](docs/decisions/0003-palette-format.md) |
+| `gildframe check`, what it judges, or `docs/check.schema.json` | [ADR-0004](docs/decisions/0004-check.md) |
 
 Add a row whenever a decision record governs a specific area of the code.
 
