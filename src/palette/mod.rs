@@ -19,7 +19,19 @@ pub struct Palette {
     rules: Rules,
 }
 
+/// The Estate palette's source, compiled in from `palettes/estate.kdl` (ADR-0002).
+pub const ESTATE_SOURCE: &str = include_str!("../../palettes/estate.kdl");
+
 impl Palette {
+    /// The Estate palette, compiled in, which `check` uses unless given another
+    /// ([ADR-0004](../../docs/decisions/0004-check.md)).
+    pub fn estate() -> Self {
+        // Invariant: `palettes/estate.kdl` parses; the `estate_parses` test fails the build's
+        // tests otherwise, so this can't fail in a tested binary.
+        Self::parse(ESTATE_SOURCE, "palettes/estate.kdl")
+            .unwrap_or_else(|error| panic!("the built-in Estate palette doesn't parse:\n{error}"))
+    }
+
     /// Reads and parses the palette file at `path`.
     pub fn load(path: &Path) -> Result<Self, Error> {
         let source = std::fs::read_to_string(path).map_err(|source| Error::Read {
@@ -147,6 +159,11 @@ impl Hex {
             green: channel(2)?,
             blue: channel(4)?,
         })
+    }
+
+    /// A colour from its red, green and blue channels.
+    pub fn from_rgb([red, green, blue]: [u8; 3]) -> Self {
+        Self { red, green, blue }
     }
 
     /// The red, green and blue channels.

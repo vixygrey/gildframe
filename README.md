@@ -20,7 +20,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
 > **Status: seedling.**
-> Only `gildframe --help` and `gildframe --version` run so far; each brush (command) joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> `gildframe check` works; `paint` and `frame` join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -76,14 +76,29 @@ The palette's rules are followed automatically: the night-sky gradient, crimson 
 
 ### `gildframe check` — likeness
 
-Inspects existing art and themes against the palette: off-palette colours, too many petals, crimson used as a fill, text that fails contrast. Built to run in CI, and called by [Hedgewitch](https://github.com/vixygrey/hedgewitch) when it walks the grounds.
+Inspects existing art and themes against the palette: off-palette colours, too many petals, crimson used as a fill, text that fails contrast.
+Built to run in CI, and called by [Hedgewitch](https://github.com/vixygrey/hedgewitch) when it walks the grounds.
+
+```sh
+gildframe check .assets/masthead.svg ~/.config/kitty/theme.conf
+gildframe check --palette my-palette.kdl --json art.svg
+```
+
+- **The palette** is Estate, built in, unless `--palette FILE` names another.
+- **A `.svg` file is art**: every colour must be in the palette; petals marked with `id="petal"`, an id starting `petal-`, or `class="petal"` are counted against the `petals` rule; the saturated colour may fill only small accents, up to 1% of the canvas, and never text; and text must reach WCAG AA contrast on both ends of the background gradient.
+- **Any other text file is a theme**: every `#RRGGBB` or `#RRGGBBAA` in it must be in the palette. Contrast isn't judged in themes, because a theme file doesn't say which colour sits on which.
+- **Each finding** prints as `FILE:LINE:COLUMN: what`, then what to do. Notes say what couldn't be judged, and why.
+- **`--json`** prints one report instead, described by [docs/check.schema.json](docs/check.schema.json).
+
+Its limits are in [ADR-0004](docs/decisions/0004-check.md): SVGs with CSS `<style>` sheets are refused, a path's size counts its curves' control points, and raster art (PNG, JPEG) isn't checked yet ([#26](https://github.com/vixygrey/gildframe/issues/26)).
 
 ## Exit status
 
 | Status | Meaning |
 | :--- | :--- |
-| 0 | The command did what was asked. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help. |
+| 0 | The command did what was asked; for `check`, every file passes. |
+| 1 | `check` found something: a finding in at least one file. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette. |
 
 Each brush documents any other status it uses as it joins.
 

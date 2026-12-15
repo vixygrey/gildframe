@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vixygrey/gildframe/blob/main/docs/check.schema.json",
+  "title": "gildframe check --json",
+  "description": "The report `gildframe check --json` prints (ADR-0004). The exit status says the same thing: 0 when every file passes, 1 when there are findings, 2 when a file couldn't be checked.",
+  "type": "object",
+  "required": ["palette", "files", "errors"],
+  "additionalProperties": false,
+  "properties": {
+    "palette": {
+      "description": "The name of the palette the files were checked against.",
+      "type": "string"
+    },
+    "files": {
+      "description": "Every file that was checked, in the order given.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "errors": {
+      "description": "Every file that couldn't be checked at all, in the order given.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/error" }
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["path", "kind", "findings", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "kind": {
+          "description": "`svg`: judged as art. `theme`: any other text file, judged for off-palette colours only.",
+          "enum": ["svg", "theme"]
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "notes": {
+          "description": "What couldn't be judged in this file, and why. Notes don't fail the check.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["path", "message", "fix"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "message": { "type": "string" },
+        "fix": { "type": "string" }
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "finding": {
+      "description": "One rule break. Every finding has a position, a kind with its own fields, a message saying what is wrong, and a fix saying what to do.",
+      "type": "object",
+      "required": ["line", "column", "kind", "message", "fix"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "kind": {
+          "enum": [
+            "off_palette",
+            "petal_count",
+            "saturated_text_fill",
+            "saturated_large_fill",
+            "contrast"
+          ]
+        },
+        "message": { "type": "string" },
+        "fix": { "type": "string" }
+      },
+      "oneOf": [
+        {
+          "description": "A colour that isn't in the palette.",
+          "properties": {
+            "line": true,
+            "column": true,
+            "message": true,
+            "fix": true,
+            "kind": { "const": "off_palette" },
+            "colour": { "$ref": "#/$defs/hex" },
+            "written": {
+              "description": "The colour as the file writes it.",
+              "type": "string"
+            }
+          },
+          "required": ["colour", "written"],
+          "additionalProperties": false
+        },
+        {
+          "description": "More or fewer petals than the palette's `petals` rule allows.",
+          "properties": {
+            "line": true,
+            "column": true,
+            "message": true,
+            "fix": true,
+            "kind": { "const": "petal_count" },
+            "found": { "type": "integer", "minimum": 0 },
+            "min": { "type": "integer", "minimum": 1 },
+            "max": { "type": "integer", "minimum": 1 }
+          },
+          "required": ["found", "min", "max"],
+          "additionalProperties": false
+        },
+        {
+          "description": "The saturated colour as the fill of text.",
+          "properties": {
+            "line": true,
+            "column": true,
+            "message": true,
+            "fix": true,
+            "kind": { "const": "saturated_text_fill" },
+            "colour": { "$ref": "#/$defs/hex" }
+          },
+          "required": ["colour"],
+          "additionalProperties": false
+        },
+        {
+          "description": "The saturated colour as the fill of a shape covering more than 1% of the canvas.",
+          "properties": {
+            "line": true,
+            "column": true,
+            "message": true,
+            "fix": true,
+            "kind": { "const": "saturated_large_fill" },
+            "colour": { "$ref": "#/$defs/hex" },
+            "percent_of_canvas": { "type": "number", "exclusiveMinimum": 1 }
+          },
+          "required": ["colour", "percent_of_canvas"],
+          "additionalProperties": false
+        },
+        {
+          "description": "Text whose colour doesn't contrast enough with the worse of the background's colours, at WCAG AA.",
+          "properties": {
+            "line": true,
+            "column": true,
+            "message": true,
+            "fix": true,
+            "kind": { "const": "contrast" },
+            "text": { "$ref": "#/$defs/hex" },
+            "background": { "$ref": "#/$defs/hex" },
+            "ratio": { "type": "number", "minimum": 1 },
+            "required": { "enum": [3, 4.5] }
+          },
+          "required": ["text", "background", "ratio", "required"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
