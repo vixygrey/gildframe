@@ -1,6 +1,6 @@
 # ADR-0004: `gildframe check` judges SVG art and theme files against a palette, Estate by default
 
-**Status:** Accepted
+**Status:** Accepted; its refusal of raster art is superseded by [ADR-0009](0009-raster-check.md)
 **Date:** 2026-12-15, in UTC
 **Refs:** [#10](https://github.com/vixygrey/gildframe/issues/10), [ADR-0002](0002-one-estate-palette.md), [ADR-0003](0003-palette-format.md)
 
