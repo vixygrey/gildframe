@@ -17,3 +17,4 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0008](0008-brief.md) | `gildframe brief` builds a room's image-model prompt from its brand guide, the master guide and the palette | Accepted |
 | [0009](0009-raster-check.md) | `check` judges raster art's colours against the art roles, with blends allowed | Accepted |
 | [0010](0010-text-over-art.md) | `frame --art` sets the text over a room's art, refusing art of the wrong shape or text it can't make readable | Accepted |
+| [0011](0011-paint-and-json.md) | `gildframe paint` prints a target's file and checks a committed one; `json` is the first target, its keys renamed in the palette | Accepted |
