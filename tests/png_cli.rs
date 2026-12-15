@@ -1,6 +1,7 @@
 //! PNG from the command line: `frame --png` at the master guide's sizes, and `render`
 //! (ADR-0007). Tests run with standard output on a pipe, so PNG is allowed.
 
+use std::path::Path;
 use std::process::Command;
 
 fn gildframe(args: &[&str]) -> std::process::Output {
@@ -79,4 +80,24 @@ fn render_refuses_a_missing_file_and_unbundled_fonts_with_status_2() {
         output.stdout.is_empty(),
         "nothing is printed when render refuses"
     );
+}
+
+#[test]
+fn frame_sets_text_over_art_and_refuses_other_extensions() {
+    let art = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/art-night-4x1.jpg");
+    let mut args = vec!["frame", "--art", art.to_str().expect("a UTF-8 path")];
+    args.extend(TEXT);
+    let output = gildframe(&args);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(dimensions(&output.stdout), (2400, 600));
+
+    let mut args = vec!["frame", "--art", "art.gif"];
+    args.extend(TEXT);
+    let output = gildframe(&args);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains(".png, .jpg or .jpeg"));
 }

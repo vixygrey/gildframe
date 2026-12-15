@@ -131,9 +131,14 @@ its palette, or isn't printed.
 --size social draws the social preview; --png prints PNG at the master guide's sizes
 (2400 by 600, and 1280 by 640) with the bundled fonts, and never to a terminal.
 
+--art FILE sets the text over a room's art instead (always PNG): art of the size's shape
+is scaled to fit, other shapes are refused, and text that can't be read on the art, at
+WCAG AA against the worst pixel beneath it, is refused too.
+
 Exit status: 0 when the art is printed, 2 for a usage error, an invalid palette, a palette
-missing a role frame needs, text that doesn't fit, art that would fail check, or PNG asked
-for with standard output on a terminal.";
+missing a role frame needs, text that doesn't fit, art that would fail check, art that
+can't be read, is the wrong shape or makes the text unreadable, or PNG asked for with
+standard output on a terminal.";
 
 /// `gildframe frame`'s arguments.
 #[derive(Debug, Args)]
@@ -161,6 +166,11 @@ pub struct FrameArgs {
     /// Print PNG instead of SVG (never to a terminal).
     #[arg(long)]
     pub png: bool,
+
+    /// Set the text over this room's art (PNG or JPEG, text area empty) instead of drawing
+    /// the placeholder; always prints PNG.
+    #[arg(long, value_name = "FILE")]
+    pub art: Option<PathBuf>,
 
     /// Draw with the palette in this KDL file, instead of the built-in Estate palette.
     #[arg(long, value_name = "FILE")]

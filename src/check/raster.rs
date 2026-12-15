@@ -42,13 +42,34 @@ pub enum Format {
     Jpeg,
 }
 
-/// Decoded pixels: the width, and RGBA, row by row.
-struct Image {
-    width: u32,
-    rgba: Vec<[u8; 4]>,
+impl Format {
+    /// The format a path's extension names: `.png`, `.jpg` or `.jpeg`, in any case.
+    pub fn from_path(path: &std::path::Path) -> Option<Self> {
+        let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+        match extension.as_str() {
+            "png" => Some(Self::Png),
+            "jpg" | "jpeg" => Some(Self::Jpeg),
+            _ => None,
+        }
+    }
 }
 
-pub(super) fn check(
+/// Decoded pixels: the size, and straight (not premultiplied) RGBA, row by row.
+pub(crate) struct Image {
+    pub(crate) width: u32,
+    pub(crate) height: u32,
+    pub(crate) rgba: Vec<[u8; 4]>,
+}
+
+/// Decodes PNG or JPEG art, refusing an image over the pixel limit from its header.
+pub(crate) fn decode(bytes: &[u8], format: Format) -> Result<Image, Uncheckable> {
+    match format {
+        Format::Png => decode_png(bytes),
+        Format::Jpeg => decode_jpeg(bytes),
+    }
+}
+
+pub(crate) fn check(
     palette: &Palette,
     bytes: &[u8],
     format: Format,
@@ -74,10 +95,7 @@ pub(super) fn check(
         ));
     }
 
-    let image = match format {
-        Format::Png => decode_png(bytes)?,
-        Format::Jpeg => decode_jpeg(bytes)?,
-    };
+    let image = decode(bytes, format)?;
     let judge = Judge::new(&art);
 
     // Count pixels into bins, remembering each bin's first pixel.
@@ -302,7 +320,11 @@ fn decode_png(bytes: &[u8]) -> Result<Image, Uncheckable> {
             ));
         }
     };
-    Ok(Image { width, rgba })
+    Ok(Image {
+        width,
+        height,
+        rgba,
+    })
 }
 
 fn decode_jpeg(bytes: &[u8]) -> Result<Image, Uncheckable> {
@@ -341,7 +363,11 @@ fn decode_jpeg(bytes: &[u8]) -> Result<Image, Uncheckable> {
             ));
         }
     };
-    Ok(Image { width, rgba })
+    Ok(Image {
+        width,
+        height,
+        rgba,
+    })
 }
 
 #[cfg(test)]

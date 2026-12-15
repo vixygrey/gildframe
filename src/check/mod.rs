@@ -5,9 +5,11 @@
 //! couldn't be judged, and why). A file that can't be checked at all is an error.
 
 mod colour;
-mod contrast;
+pub(crate) mod contrast;
 mod geometry;
-mod raster;
+pub(crate) mod raster;
+
+pub use raster::Format as RasterFormat;
 mod svg;
 mod theme;
 
@@ -254,16 +256,7 @@ fn check_file(palette: &Palette, path: &Path, shown: &str) -> Result<FileReport,
             "check the path, and that it is a readable file".to_owned(),
         )
     })?;
-    let extension = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase);
-    let raster = match extension.as_deref() {
-        Some("png") => Some(raster::Format::Png),
-        Some("jpg" | "jpeg") => Some(raster::Format::Jpeg),
-        _ => None,
-    };
-    if let Some(format) = raster {
+    if let Some(format) = RasterFormat::from_path(path) {
         let (findings, notes) = raster::check(palette, &bytes, format)?;
         return Ok(FileReport {
             path: shown.to_owned(),

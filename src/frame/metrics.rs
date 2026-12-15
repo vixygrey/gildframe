@@ -15,6 +15,9 @@ const UNITS_PER_EM: f64 = 2048.0;
 pub struct Face {
     ascii: [u16; 95],
     widest: u16,
+    /// How far the face rises above and falls below the baseline, from its `hhea` table.
+    ascent: u16,
+    descent: u16,
 }
 
 pub const SANS: Face = Face {
@@ -27,6 +30,8 @@ pub const SANS: Face = Face {
         1139, 1139, 1139, 682, 1024, 569, 1139, 1024, 1479, 1024, 1024, 1024, 684, 532, 684, 1196,
     ],
     widest: 2740,
+    ascent: 1854,
+    descent: 434,
 };
 
 pub const SERIF: Face = Face {
@@ -39,6 +44,8 @@ pub const SERIF: Face = Face {
         1024, 1024, 1024, 682, 797, 569, 1024, 1024, 1479, 1024, 1024, 909, 983, 410, 983, 1108,
     ],
     widest: 2730,
+    ascent: 1825,
+    descent: 443,
 };
 
 pub const SERIF_ITALIC: Face = Face {
@@ -51,9 +58,19 @@ pub const SERIF_ITALIC: Face = Face {
         1024, 1024, 1024, 797, 797, 569, 1024, 909, 1366, 909, 909, 797, 819, 563, 819, 1108,
     ],
     widest: 2618,
+    ascent: 1825,
+    descent: 443,
 };
 
 impl Face {
+    /// How far text at `size` px rises above its baseline and falls below it, in px.
+    pub fn extent(&self, size: f64) -> (f64, f64) {
+        (
+            f64::from(self.ascent) / UNITS_PER_EM * size,
+            f64::from(self.descent) / UNITS_PER_EM * size,
+        )
+    }
+
     /// The width of `text` at `size` px, with `letter_spacing` px after every character, as
     /// SVG's `letter-spacing` adds it.
     pub fn width(&self, text: &str, size: f64, letter_spacing: f64) -> f64 {
@@ -98,6 +115,8 @@ mod tests {
                 .filter_map(|id| font.glyph_hor_advance(ttf_parser::GlyphId(id)))
                 .max();
             assert_eq!(widest, Some(face.widest), "{name}");
+            assert_eq!(font.ascender(), face.ascent as i16, "{name} ascent");
+            assert_eq!(font.descender(), -(face.descent as i16), "{name} descent");
         }
     }
 

@@ -76,6 +76,35 @@ impl std::error::Error for Error {}
 
 /// Renders `svg` to PNG at `scale` times its own size.
 pub fn png(svg: &str, scale: f32) -> Result<Vec<u8>, Error> {
+    let tree = tree(svg)?;
+    let size = tree.size();
+    let (width, height) = (size.width() * scale, size.height() * scale);
+    let mut pixmap = Pixmap::new(width.round() as u32, height.round() as u32)
+        .ok_or(Error::Size { width, height })?;
+    resvg::render(
+        &tree,
+        Transform::from_scale(scale, scale),
+        &mut pixmap.as_mut(),
+    );
+    pixmap
+        .encode_png()
+        .map_err(|e| Error::Encode(e.to_string()))
+}
+
+/// Renders `svg` over what `canvas` already holds, at `scale` times its own size
+/// ([ADR-0010](../../docs/decisions/0010-text-over-art.md)).
+pub fn over(svg: &str, scale: f32, canvas: &mut Pixmap) -> Result<(), Error> {
+    let tree = tree(svg)?;
+    resvg::render(
+        &tree,
+        Transform::from_scale(scale, scale),
+        &mut canvas.as_mut(),
+    );
+    Ok(())
+}
+
+/// Parses `svg` with the bundled faces only, refusing linked images and text they can't set.
+fn tree(svg: &str) -> Result<Tree, Error> {
     let document = roxmltree::Document::parse(svg).map_err(|e| Error::Svg(e.to_string()))?;
     if document
         .descendants()
@@ -96,22 +125,11 @@ pub fn png(svg: &str, scale: f32) -> Result<Vec<u8>, Error> {
     };
     let tree = Tree::from_str(svg, &options, &resolvers).map_err(|e| Error::Svg(e.to_string()))?;
     let problems = fonts.problems();
-    if !problems.is_empty() {
-        return Err(Error::Fonts(problems));
+    if problems.is_empty() {
+        Ok(tree)
+    } else {
+        Err(Error::Fonts(problems))
     }
-
-    let size = tree.size();
-    let (width, height) = (size.width() * scale, size.height() * scale);
-    let mut pixmap = Pixmap::new(width.round() as u32, height.round() as u32)
-        .ok_or(Error::Size { width, height })?;
-    resvg::render(
-        &tree,
-        Transform::from_scale(scale, scale),
-        &mut pixmap.as_mut(),
-    );
-    pixmap
-        .encode_png()
-        .map_err(|e| Error::Encode(e.to_string()))
 }
 
 /// Serves only the bundled faces, and records every request it can't serve.

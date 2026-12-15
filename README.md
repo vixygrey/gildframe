@@ -86,6 +86,17 @@ gildframe frame --size social --png --name Hedgewitch --room "the grounds" \
   --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-social-preview.png
 ```
 
+**Over a room's own art.** Once a room has its image-model art (made from `gildframe brief`'s prompt, with the text area left empty), `--art` sets the same text over it, and always prints PNG ([ADR-0010](docs/decisions/0010-text-over-art.md)):
+
+```sh
+gildframe frame --art .assets/hedgewitch-art.png --name Hedgewitch --room "the grounds" \
+  --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-masthead.png
+```
+
+- Art with the size's shape (4:1 for the masthead, 2:1 for the social preview, within 1%) is scaled to fit; any other shape is refused, never stretched or cropped.
+- Each line of text is measured against the art beneath it, at WCAG AA against the worst pixel; text that can't be read is refused, naming the line and its contrast.
+- The result passes `gildframe check`, or isn't printed. Keep the art-only image in the room, so a text change is the same command again.
+
 ### `gildframe render` — any SVG to PNG
 
 Renders an SVG to PNG on standard output, `--scale` times its own size, with the bundled Liberation fonts only, so the same SVG renders the same everywhere:

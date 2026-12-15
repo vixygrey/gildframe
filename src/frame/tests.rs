@@ -1,4 +1,5 @@
 use super::*;
+use crate::check::RasterFormat;
 use crate::palette::Palette;
 
 fn gildframe() -> Masthead<'static> {
@@ -194,4 +195,145 @@ fn a_palette_whose_art_fails_check_is_refused() {
     .unwrap_or_else(|error| panic!("{error}"));
     let error = masthead(&palette, &gildframe()).expect_err("unreadable tagline");
     assert!(matches!(error, Error::FailsCheck { .. }), "{error:?}");
+}
+
+/// Gildframe's placeholder masthead with its text taken out: art with an empty text area.
+fn art_only_png(scale: f32) -> Vec<u8> {
+    let svg = draw(&gildframe());
+    let art: String = svg
+        .lines()
+        .filter(|line| !line.starts_with("<text ") && !line.starts_with("<line "))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    crate::render::png(&art, scale).unwrap_or_else(|e| panic!("{e}"))
+}
+
+fn pixels(png: &[u8]) -> resvg::tiny_skia::Pixmap {
+    resvg::tiny_skia::Pixmap::decode_png(png).expect("a PNG")
+}
+
+#[test]
+fn text_over_the_placeholders_own_art_is_the_placeholder() {
+    let over = over_art(
+        &Palette::estate(),
+        &gildframe(),
+        &art_only_png(2.0),
+        RasterFormat::Png,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let placeholder = png(&Palette::estate(), &gildframe()).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(pixels(&over).data(), pixels(&placeholder).data());
+}
+
+#[test]
+fn art_of_the_right_shape_is_scaled_to_the_size() {
+    // 1200 by 300 art, the size's shape at half the pixels.
+    let over = over_art(
+        &Palette::estate(),
+        &gildframe(),
+        &art_only_png(1.0),
+        RasterFormat::Png,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let image = pixels(&over);
+    assert_eq!((image.width(), image.height()), (2400, 600));
+}
+
+#[test]
+fn jpeg_art_is_read() {
+    let art = include_bytes!("../../tests/fixtures/art-night-4x1.jpg");
+    let over = over_art(&Palette::estate(), &gildframe(), art, RasterFormat::Jpeg)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!((pixels(&over).width(), pixels(&over).height()), (2400, 600));
+}
+
+#[test]
+fn art_of_another_shape_is_refused() {
+    let social = Masthead {
+        size: Size::Social,
+        ..gildframe()
+    };
+    let error = over_art(
+        &Palette::estate(),
+        &social,
+        &art_only_png(1.0),
+        RasterFormat::Png,
+    )
+    .expect_err("4:1 art for a 2:1 banner");
+    assert_eq!(
+        error,
+        Error::ArtShape {
+            width: 1200,
+            height: 300,
+            needed: (1280, 640)
+        }
+    );
+    assert!(
+        error
+            .to_string()
+            .contains("4.00:1 shape, and this size needs 2.00:1")
+    );
+}
+
+/// A PNG of one colour, `width` by `height`, with `alpha`.
+fn flat(width: u32, height: u32, [r, g, b]: [u8; 3], alpha: u8) -> Vec<u8> {
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(width, height).expect("a pixmap");
+    pixmap.fill(resvg::tiny_skia::Color::from_rgba8(r, g, b, alpha));
+    pixmap.encode_png().expect("a PNG")
+}
+
+#[test]
+fn text_that_cant_be_read_on_the_art_is_refused_naming_each_line() {
+    // Bone art: Bone, Blossom and Mist text all vanish into it.
+    let error = over_art(
+        &Palette::estate(),
+        &gildframe(),
+        &flat(400, 100, [0xF6, 0xEC, 0xE4], 255),
+        RasterFormat::Png,
+    )
+    .expect_err("unreadable");
+    let Error::Unreadable { lines } = &error else {
+        panic!("expected Unreadable, got {error:?}");
+    };
+    let named: Vec<&str> = lines.iter().map(|(what, _, _)| *what).collect();
+    assert_eq!(named, ["name", "room", "tagline"]);
+    let (_, name_ratio, name_needs) = lines[0];
+    assert!((name_ratio - 1.0).abs() < 1e-9, "Bone on Bone is 1:1");
+    assert!((name_needs - 3.0).abs() < 1e-9, "the name is large text");
+    assert!(
+        (lines[2].2 - 4.5).abs() < 1e-9,
+        "the masthead tagline is normal text"
+    );
+}
+
+#[test]
+fn transparent_art_is_refused() {
+    let error = over_art(
+        &Palette::estate(),
+        &gildframe(),
+        &flat(400, 100, [0x14, 0x06, 0x0B], 200),
+        RasterFormat::Png,
+    )
+    .expect_err("transparent");
+    assert_eq!(error, Error::ArtTransparent);
+}
+
+#[test]
+fn text_over_art_needs_only_the_text_roles() {
+    let palette = Palette::parse(
+        "palette \"bare\" {\n    colour \"bone\" \"#F6ECE4\" role=\"title\"\n}\n",
+        "bare.kdl",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        over_art(
+            &palette,
+            &gildframe(),
+            &art_only_png(1.0),
+            RasterFormat::Png
+        ),
+        Err(Error::MissingRoles {
+            roles: vec!["room-title", "tagline", "accent"]
+        })
+    );
 }

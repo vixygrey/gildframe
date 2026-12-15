@@ -9,7 +9,8 @@ mod metrics;
 use std::fmt;
 use std::fmt::Write as _;
 
-use crate::check::{Finding, check_svg};
+use crate::check::raster;
+use crate::check::{Finding, RasterFormat, check_svg};
 use crate::palette::Palette;
 use metrics::{SANS, SERIF, SERIF_ITALIC};
 
@@ -41,6 +42,21 @@ pub enum Error {
     FailsCheck { findings: Vec<Finding> },
     /// The drawing couldn't be rendered to PNG.
     Render(crate::render::Error),
+    /// The art couldn't be read: what went wrong, and what to do.
+    Art { message: String, fix: String },
+    /// The art's shape isn't the size's (ADR-0010).
+    ArtShape {
+        width: u32,
+        height: u32,
+        needed: (u32, u32),
+    },
+    /// The art has transparent pixels, which text can't be judged against.
+    ArtTransparent,
+    /// These lines of text can't be read on the art: the line, its worst contrast, and the
+    /// contrast it needs.
+    Unreadable {
+        lines: Vec<(&'static str, f64, f64)>,
+    },
 }
 
 impl fmt::Display for Error {
@@ -74,6 +90,35 @@ impl fmt::Display for Error {
                 write!(f, "\n  change the palette's colours so the art passes")
             }
             Self::Render(error) => write!(f, "{error}"),
+            Self::Art { message, fix } => write!(f, "the art: {message}\n  {fix}"),
+            Self::ArtShape {
+                width,
+                height,
+                needed: (w, h),
+            } => write!(
+                f,
+                "the art is {width} x {height} px, a {:.2}:1 shape, and this size needs {:.2}:1 ({w} x {h})\n  make or crop the art to that shape; frame won't stretch or crop it",
+                f64::from(*width) / f64::from(*height),
+                f64::from(*w) / f64::from(*h)
+            ),
+            Self::ArtTransparent => write!(
+                f,
+                "the art has transparent pixels, so the text's contrast can't be judged\n  export the art fully opaque"
+            ),
+            Self::Unreadable { lines } => {
+                write!(f, "the text can't be read on the art:")?;
+                for (what, ratio, required) in lines {
+                    write!(
+                        f,
+                        "\n  the {what}: {:.2}:1 at its worst pixel, and it needs {required}:1 (WCAG AA)",
+                        (ratio * 100.0).floor() / 100.0
+                    )?;
+                }
+                write!(
+                    f,
+                    "\n  calm the art behind that text, or give the palette's text colours more contrast"
+                )
+            }
         }
     }
 }
@@ -240,6 +285,168 @@ pub fn seed_for(name: &str) -> u64 {
     name.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
     })
+}
+
+/// The roles text over art needs (ADR-0010).
+const TEXT_ROLES: [&str; 4] = ["title", "room-title", "tagline", "accent"];
+
+/// How far the art's shape may be from the size's, as a fraction (ADR-0010).
+const SHAPE_TOLERANCE: f64 = 0.01;
+
+/// Sets the text over a room's art and returns PNG (ADR-0010): the art is scaled to the
+/// size, each line's contrast is judged against the art beneath it, and the result must
+/// pass `check` as raster art.
+pub fn over_art(
+    palette: &Palette,
+    text: &Masthead,
+    art: &[u8],
+    format: RasterFormat,
+) -> Result<Vec<u8>, Error> {
+    use resvg::tiny_skia::{FilterQuality, IntSize, Pixmap, PixmapPaint, Transform};
+
+    let layout = text.size.layout();
+    not_empty(text)?;
+    require(palette, &TEXT_ROLES)?;
+    let measured = measure(layout, text)?;
+
+    let image =
+        raster::decode(art, format).map_err(|(message, fix)| Error::Art { message, fix })?;
+    let needed = text.size.pixels();
+    let shape = f64::from(image.width) / f64::from(image.height);
+    let wanted = f64::from(needed.0) / f64::from(needed.1);
+    if (shape / wanted - 1.0).abs() > SHAPE_TOLERANCE {
+        return Err(Error::ArtShape {
+            width: image.width,
+            height: image.height,
+            needed,
+        });
+    }
+    if image.rgba.iter().any(|p| p[3] < 255) {
+        return Err(Error::ArtTransparent);
+    }
+
+    // Opaque, so premultiplied RGBA is the same bytes.
+    let data: Vec<u8> = image.rgba.iter().flatten().copied().collect();
+    let size = IntSize::from_wh(image.width, image.height).ok_or_else(|| Error::Art {
+        message: "it has no pixels".to_owned(),
+        fix: "export the art again".to_owned(),
+    })?;
+    let source = Pixmap::from_vec(data, size).ok_or_else(|| Error::Art {
+        message: "its pixels don't fill its size".to_owned(),
+        fix: "export the art again".to_owned(),
+    })?;
+    let mut canvas = Pixmap::new(needed.0, needed.1).ok_or_else(|| Error::Art {
+        message: "the canvas can't be made".to_owned(),
+        fix: "check the size".to_owned(),
+    })?;
+    canvas.draw_pixmap(
+        0,
+        0,
+        source.as_ref(),
+        &PixmapPaint {
+            quality: FilterQuality::Bicubic,
+            ..PixmapPaint::default()
+        },
+        Transform::from_scale(
+            needed.0 as f32 / image.width as f32,
+            needed.1 as f32 / image.height as f32,
+        ),
+        None,
+    );
+
+    let scale = f64::from(layout.png_scale);
+    let lines = [
+        ("name", &layout.name, &SERIF, measured.name_end, "title"),
+        (
+            "room",
+            &layout.room,
+            &SERIF_ITALIC,
+            measured.room_end,
+            "room-title",
+        ),
+        (
+            "tagline",
+            &layout.tagline,
+            &SANS,
+            measured.tagline_end,
+            "tagline",
+        ),
+    ];
+    let unreadable: Vec<(&'static str, f64, f64)> = lines
+        .into_iter()
+        .filter_map(|(what, style, face, end, role)| {
+            let (ascent, descent) = face.extent(style.size);
+            let worst = worst_contrast(
+                &canvas,
+                colour(palette, role),
+                (style.x * scale, (style.y - ascent) * scale),
+                (end * scale, (style.y + descent) * scale),
+            );
+            let required = if style.size >= 24.0 {
+                crate::check::contrast::LARGE_TEXT
+            } else {
+                crate::check::contrast::NORMAL_TEXT
+            };
+            (worst < required).then_some((what, worst, required))
+        })
+        .collect();
+    if !unreadable.is_empty() {
+        return Err(Error::Unreadable { lines: unreadable });
+    }
+
+    let mut svg = String::new();
+    header(
+        &mut svg,
+        layout,
+        text,
+        "Text set by gildframe frame over a room's art.",
+    );
+    text_layer(&mut svg, layout, palette, text, &measured);
+    push_line(&mut svg, format_args!("</svg>"));
+    crate::render::over(&svg, layout.png_scale, &mut canvas).map_err(Error::Render)?;
+    let png = canvas
+        .encode_png()
+        .map_err(|e| Error::Render(crate::render::Error::Encode(e.to_string())))?;
+
+    // `frame` never prints art that `check` fails against the same palette.
+    let (findings, _) = raster::check(palette, &png, RasterFormat::Png)
+        .map_err(|(message, fix)| Error::Art { message, fix })?;
+    if findings.is_empty() {
+        Ok(png)
+    } else {
+        Err(Error::FailsCheck { findings })
+    }
+}
+
+/// The lowest contrast between `text` and any pixel of `canvas` in the box from `top_left`
+/// to `bottom_right`, clamped to the canvas.
+fn worst_contrast(
+    canvas: &resvg::tiny_skia::Pixmap,
+    text: crate::palette::Hex,
+    top_left: (f64, f64),
+    bottom_right: (f64, f64),
+) -> f64 {
+    let clamp = |v: f64, max: u32| (v.max(0.0) as u32).min(max);
+    let (x0, y0) = (
+        clamp(top_left.0.floor(), canvas.width()),
+        clamp(top_left.1.floor(), canvas.height()),
+    );
+    let (x1, y1) = (
+        clamp(bottom_right.0.ceil(), canvas.width()),
+        clamp(bottom_right.1.ceil(), canvas.height()),
+    );
+    // A box that falls wholly outside the canvas holds no art to judge against.
+    let mut worst = f64::INFINITY;
+    for y in y0..y1 {
+        for x in x0..x1 {
+            if let Some(pixel) = canvas.pixel(x, y) {
+                let p = pixel.demultiply();
+                let behind = crate::palette::Hex::from_rgb([p.red(), p.green(), p.blue()]);
+                worst = worst.min(crate::check::contrast::ratio(text, behind));
+            }
+        }
+    }
+    worst
 }
 
 /// Draws the art as PNG at its size's scale (ADR-0007): the SVG is drawn and checked first.
