@@ -323,7 +323,13 @@ fn check_judges_by_extension_and_refuses_what_it_cannot_read() {
         .map(|e| PathBuf::from(&e.path))
         .collect();
     assert_eq!(errors, [raster_path, missing]);
-    assert!(report.errors[0].fix.contains("#26"));
+    assert!(
+        report.errors[0]
+            .message
+            .starts_with("it isn't a PNG check can read"),
+        "{}",
+        report.errors[0].message
+    );
     assert_eq!(report.exit_status(), 2);
 }
 

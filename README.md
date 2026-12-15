@@ -125,11 +125,12 @@ gildframe check --palette my-palette.kdl --json art.svg
 
 - **The palette** is Estate, built in, unless `--palette FILE` names another.
 - **A `.svg` file is art**: every colour must be in the palette; petals marked with `id="petal"`, an id starting `petal-`, or `class="petal"` are counted against the `petals` rule; the saturated colour may fill only small accents, up to 1% of the canvas, and never text; and text must reach WCAG AA contrast on both ends of the background gradient.
+- **A `.png`, `.jpg` or `.jpeg` file is raster art**, such as an image model's painting, judged for colour only ([ADR-0009](docs/decisions/0009-raster-check.md)): a colour within ΔE 8 of an art colour, or of a blend of two, is on-palette, so glows and fades pass; a new hue covering 1% of the image or more is a finding, at the pixel `(x, y)` where it first appears. Its petals, and where its saturated colour is used, are for a person to review.
 - **Any other text file is a theme**: every `#RRGGBB` or `#RRGGBBAA` in it must be in the palette. Contrast isn't judged in themes, because a theme file doesn't say which colour sits on which.
 - **Each finding** prints as `FILE:LINE:COLUMN: what`, then what to do. Notes say what couldn't be judged, and why.
 - **`--json`** prints one report instead, described by [docs/check.schema.json](docs/check.schema.json).
 
-Its limits are in [ADR-0004](docs/decisions/0004-check.md): SVGs with CSS `<style>` sheets are refused, a path's size counts its curves' control points, and raster art (PNG, JPEG) isn't checked yet ([#26](https://github.com/vixygrey/gildframe/issues/26)).
+Its limits are in [ADR-0004](docs/decisions/0004-check.md) and [ADR-0009](docs/decisions/0009-raster-check.md): SVGs with CSS `<style>` sheets are refused, a path's size counts its curves' control points, and raster art is judged for colour, not shapes.
 
 ## Exit status
 

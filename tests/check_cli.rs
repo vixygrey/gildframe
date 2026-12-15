@@ -197,6 +197,51 @@ fn json_matches_the_schema_for_every_kind_of_finding_note_and_error() {
 }
 
 #[test]
+fn json_for_raster_art_matches_the_schema() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/raster-off-hue.jpg");
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["check", "--json"])
+        .arg(&fixture)
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(status(&output), 1);
+    let report: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("--json prints JSON");
+    let schema: serde_json::Value = serde_json::from_str(SCHEMA).expect("the schema is JSON");
+    let validator = jsonschema::validator_for(&schema).expect("a valid schema");
+    let problems: Vec<String> = validator
+        .iter_errors(&report)
+        .map(|e| e.to_string())
+        .collect();
+    assert!(problems.is_empty(), "{problems:#?}\n{report:#}");
+    assert_eq!(report["files"][0]["kind"], "raster");
+    let finding = &report["files"][0]["findings"][0];
+    assert_eq!(finding["kind"], "off_palette_area");
+    assert!(
+        finding.get("x").is_some() && finding.get("line").is_none(),
+        "{finding:#}"
+    );
+}
+
+#[test]
+fn the_schema_rejects_a_finding_with_both_kinds_of_position() {
+    let schema: serde_json::Value = serde_json::from_str(SCHEMA).expect("the schema is JSON");
+    let validator = jsonschema::validator_for(&schema).expect("a valid schema");
+    let report = serde_json::json!({
+        "palette": "estate",
+        "files": [{
+            "path": "a.svg", "kind": "svg", "notes": [],
+            "findings": [{
+                "line": 1, "column": 1, "x": 0, "y": 0, "kind": "off_palette",
+                "message": "m", "fix": "f", "colour": "#123456", "written": "#123456"
+            }]
+        }],
+        "errors": []
+    });
+    assert!(!validator.is_valid(&report));
+}
+
+#[test]
 fn the_schema_rejects_a_finding_with_fields_from_another_kind() {
     let schema: serde_json::Value = serde_json::from_str(SCHEMA).expect("the schema is JSON");
     let validator = jsonschema::validator_for(&schema).expect("a valid schema");

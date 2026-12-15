@@ -168,7 +168,8 @@ pub struct FrameArgs {
 }
 
 const CHECK_HELP: &str = "\
-A .svg file is checked as art; any other text file as a theme.
+A .svg file is checked as art; a .png, .jpg or .jpeg file as raster art, for colour only;
+any other text file as a theme.
 
 Exit status: 0 when every file passes, 1 when there are findings, 2 for a usage error, a
 file that can't be checked, or an invalid palette.";

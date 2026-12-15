@@ -4,8 +4,10 @@
 //! Each file gets its findings (rule breaks, with a position and a fix) and its notes (what
 //! couldn't be judged, and why). A file that can't be checked at all is an error.
 
+mod colour;
 mod contrast;
 mod geometry;
+mod raster;
 mod svg;
 mod theme;
 
@@ -24,6 +26,8 @@ pub enum FileKind {
     Svg,
     /// Any other UTF-8 text file, judged as a theme.
     Theme,
+    /// A `.png`, `.jpg` or `.jpeg` file, judged as raster art (ADR-0009).
+    Raster,
 }
 
 /// Where a finding is: a 1-based line and column in a text file, or a pixel, counting from
@@ -79,6 +83,18 @@ pub enum FindingKind {
         colour: String,
         /// The shape's share of the canvas, in percent.
         percent_of_canvas: f64,
+    },
+    /// A colour, and colours near it, covering part of raster art, that isn't an art colour
+    /// or a blend of two (ADR-0009).
+    OffPaletteArea {
+        /// The group's most common colour, as `#RRGGBB`.
+        colour: String,
+        /// How much of the judged image the group covers, in percent.
+        percent_of_image: f64,
+        /// The nearest art colour, as `#RRGGBB`.
+        nearest: String,
+        /// How far the colour is from it, in CIEDE2000 ΔE.
+        delta_e: f64,
     },
     /// Text whose colour doesn't contrast enough with the background.
     Contrast {
@@ -238,10 +254,28 @@ fn check_file(palette: &Palette, path: &Path, shown: &str) -> Result<FileReport,
             "check the path, and that it is a readable file".to_owned(),
         )
     })?;
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase);
+    let raster = match extension.as_deref() {
+        Some("png") => Some(raster::Format::Png),
+        Some("jpg" | "jpeg") => Some(raster::Format::Jpeg),
+        _ => None,
+    };
+    if let Some(format) = raster {
+        let (findings, notes) = raster::check(palette, &bytes, format)?;
+        return Ok(FileReport {
+            path: shown.to_owned(),
+            kind: FileKind::Raster,
+            findings,
+            notes,
+        });
+    }
     let text = String::from_utf8(bytes).map_err(|_| {
         (
             "it isn't UTF-8 text".to_owned(),
-            "check reads SVG art and text theme files; raster art (PNG, JPEG) isn't checked yet (#26)"
+            "check reads SVG and raster art (PNG, JPEG) and text theme files; give the file one of those extensions if it is one"
                 .to_owned(),
         )
     })?;
