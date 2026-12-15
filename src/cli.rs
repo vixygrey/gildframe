@@ -10,7 +10,7 @@ use clap::{Args, Parser, Subcommand};
 
 /// What `--help` says after the commands, while some brushes are still to come.
 const MORE_BRUSHES_TO_COME: &str = "\
-More brushes (commands), paint and frame, join as they are built. The order is tracked at
+More brushes (commands), such as paint, join as they are built. The order is tracked at
 https://github.com/vixygrey/gildframe/issues/29.";
 
 /// Write one colour palette into theme files, repository mastheads and banners, and check
@@ -30,6 +30,45 @@ pub enum Command {
     /// rules, and text contrast.
     #[command(after_help = CHECK_HELP)]
     Check(CheckArgs),
+
+    /// Draw a placeholder masthead as SVG: the palette's sky, moon, ground and petals, with
+    /// the room's name, room title and tagline. It prints to standard output.
+    #[command(after_help = FRAME_HELP)]
+    Frame(FrameArgs),
+}
+
+const FRAME_HELP: &str = "\
+Example: gildframe frame --name Gildframe --room \"the gallery\" \\
+           --tagline \"One palette, hung in every room.\" > .assets/gildframe-masthead.svg
+
+The same input always draws the same SVG. Every masthead passes gildframe check against
+its palette, or isn't printed.
+
+Exit status: 0 when the SVG is printed, 2 for a usage error, an invalid palette, a palette
+missing a role frame needs, text that doesn't fit, or art that would fail check.";
+
+/// `gildframe frame`'s arguments.
+#[derive(Debug, Args)]
+pub struct FrameArgs {
+    /// The room's name, such as Gildframe.
+    #[arg(long)]
+    pub name: String,
+
+    /// The room, such as "the gallery".
+    #[arg(long)]
+    pub room: String,
+
+    /// One line about the room.
+    #[arg(long)]
+    pub tagline: String,
+
+    /// Arrange the petals with this seed, instead of one derived from the name.
+    #[arg(long)]
+    pub seed: Option<u64>,
+
+    /// Draw with the palette in this KDL file, instead of the built-in Estate palette.
+    #[arg(long, value_name = "FILE")]
+    pub palette: Option<PathBuf>,
 }
 
 const CHECK_HELP: &str = "\
@@ -105,6 +144,30 @@ mod tests {
     }
 
     #[test]
+    fn frame_needs_name_room_and_tagline() {
+        let error = Cli::try_parse_from(["gildframe", "frame", "--name", "A"])
+            .expect_err("room and tagline are missing");
+        assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
+        let cli = Cli::try_parse_from([
+            "gildframe",
+            "frame",
+            "--name",
+            "A",
+            "--room",
+            "b",
+            "--tagline",
+            "c",
+            "--seed",
+            "9",
+        ])
+        .expect("valid arguments");
+        let Command::Frame(args) = cli.command else {
+            panic!("expected frame");
+        };
+        assert_eq!((args.name.as_str(), args.seed), ("A", Some(9)));
+    }
+
+    #[test]
     fn check_needs_at_least_one_file() {
         let error = Cli::try_parse_from(["gildframe", "check"]).expect_err("no files");
         assert_eq!(error.exit_code(), 2);
@@ -122,7 +185,9 @@ mod tests {
             "b.conf",
         ])
         .expect("valid arguments");
-        let Command::Check(args) = cli.command;
+        let Command::Check(args) = cli.command else {
+            panic!("expected check");
+        };
         assert_eq!(args.palette, Some(PathBuf::from("p.kdl")));
         assert!(args.json);
         assert_eq!(

@@ -20,7 +20,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
 > **Status: seedling.**
-> `gildframe check` works; `paint` and `frame` join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> `gildframe check` and `gildframe frame` work; `paint` joins as it is built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -65,14 +65,22 @@ Generates theme files for each target you enable:
 
 ### `gildframe frame` — portraits
 
-Paints a repository's masthead and social banner as SVG (and PNG for sites that need one), from a few lines of input:
+Paints a repository's placeholder masthead as SVG, from a few lines of input, to standard output:
 
 ```sh
 gildframe frame --name Hedgewitch --room "the grounds" \
-  --glyph 🌿 --tagline "Tend what grows. Prune what's dead. Press what mattered."
+  --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-masthead.svg
 ```
 
 The palette's rules are followed automatically: the night-sky gradient, crimson only in small accents, five or six drifting petals. Never a flurry.
+A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif comes from its image-model art ([ADR-0005](docs/decisions/0005-image-model-art.md), [ADR-0006](docs/decisions/0006-placeholder-masthead.md)).
+
+- **The same input draws the same SVG.** The petals' seed comes from the name; `--seed N` tries another arrangement.
+- **Every masthead passes `gildframe check`** against its palette, or isn't printed.
+- **Text that would reach the moon or the outer 40 px is refused**, saying by how much; widths come from Liberation's metrics.
+- The glyph isn't drawn: emoji are full-colour, off the palette, and look different on every system.
+
+The social banner and PNG export are still to come ([#9](https://github.com/vixygrey/gildframe/issues/9)).
 
 ### `gildframe check` — likeness
 
@@ -98,7 +106,7 @@ Its limits are in [ADR-0004](docs/decisions/0004-check.md): SVGs with CSS `<styl
 | :--- | :--- |
 | 0 | The command did what was asked; for `check`, every file passes. |
 | 1 | `check` found something: a finding in at least one file. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`. |
 
 Each brush documents any other status it uses as it joins.
 

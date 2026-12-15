@@ -180,6 +180,15 @@ impl fmt::Display for Report {
     }
 }
 
+/// Judges SVG source as art, without reading a file: its findings and notes, or why it
+/// can't be checked (what is wrong, and what to do).
+pub fn check_svg(
+    palette: &Palette,
+    text: &str,
+) -> Result<(Vec<Finding>, Vec<String>), (String, String)> {
+    svg::check(palette, text)
+}
+
 /// Checks each file against `palette`.
 pub fn check(palette: &Palette, paths: &[impl AsRef<Path>]) -> Report {
     let mut report = Report {
