@@ -12,7 +12,7 @@ use svgtypes::{Color, Length, LengthUnit, Paint, PaintFallback, SimplePathSegmen
 
 use super::contrast::{self, LARGE_TEXT, NORMAL_TEXT};
 use super::geometry::{Affine, Bounds};
-use super::{Finding, FindingKind, in_palette, off_palette};
+use super::{Finding, FindingKind, Position, in_palette, off_palette};
 use crate::palette::{Hex, Palette};
 
 const XLINK: &str = "http://www.w3.org/1999/xlink";
@@ -76,7 +76,7 @@ pub(super) fn check(
     let root = document.root_element();
     walker.walk(root, State::initial(), 0)?;
     walker.petal_rule(root);
-    walker.findings.sort_by_key(|f| (f.line, f.column));
+    walker.findings.sort_by_key(|f| f.at);
     Ok((walker.findings, walker.notes))
 }
 
@@ -214,8 +214,12 @@ impl<'a, 'input> Walker<'a, 'input> {
             let hex = hex(colour);
             if !in_palette(self.palette, hex) {
                 let (line, column) = self.position(offset);
-                self.findings
-                    .push(off_palette(line, column, hex, value.trim(), self.palette));
+                self.findings.push(off_palette(
+                    Position::Text { line, column },
+                    hex,
+                    value.trim(),
+                    self.palette,
+                ));
             }
         }
     }
@@ -385,8 +389,7 @@ impl<'a, 'input> Walker<'a, 'input> {
             let percent = (share * 1000.0).round() / 10.0;
             let colour = saturated.to_string();
             self.findings.push(Finding {
-                line,
-                column,
+                at: Position::Text { line, column },
                 message: format!(
                     "the saturated colour {colour} fills a `<{}>` covering {percent}% of the canvas; it may fill only small accents, up to 1%",
                     node.tag_name().name()
@@ -413,8 +416,7 @@ impl<'a, 'input> Walker<'a, 'input> {
         };
         if Some(colour) == self.saturated {
             self.findings.push(Finding {
-                line,
-                column,
+                at: Position::Text { line, column },
                 kind: FindingKind::SaturatedTextFill {
                     colour: colour.to_string(),
                 },
@@ -444,8 +446,7 @@ impl<'a, 'input> Walker<'a, 'input> {
         if ratio < required {
             let shown = (ratio * 100.0).floor() / 100.0;
             self.findings.push(Finding {
-                line,
-                column,
+                at: Position::Text { line, column },
                 kind: FindingKind::Contrast {
                     text: colour.to_string(),
                     background: background.to_string(),
@@ -479,8 +480,7 @@ impl<'a, 'input> Walker<'a, 'input> {
         if found < petals.min as usize || found > petals.max as usize {
             let (line, column) = self.position(root.range().start);
             self.findings.push(Finding {
-                line,
-                column,
+                at: Position::Text { line, column },
                 kind: FindingKind::PetalCount {
                     found,
                     min: petals.min,

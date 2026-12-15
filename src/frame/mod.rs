@@ -69,7 +69,7 @@ impl fmt::Display for Error {
                     "the masthead would fail `gildframe check` against this palette:"
                 )?;
                 for finding in findings {
-                    write!(f, "\n  line {}: {}", finding.line, finding.message)?;
+                    write!(f, "\n  {}: {}", finding.at, finding.message)?;
                 }
                 write!(f, "\n  change the palette's colours so the art passes")
             }

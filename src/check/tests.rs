@@ -69,14 +69,26 @@ fn off_palette_colours_are_found_in_every_form_and_place() {
         .collect();
     assert_eq!(colours, ["#123456", "#FF0000", "#FFFFFF", "#ABCDEF"]);
     let first = &findings[0];
-    assert_eq!((first.line, first.column), (4, 13));
+    assert_eq!(
+        first.at,
+        Position::Text {
+            line: 4,
+            column: 13
+        }
+    );
     assert!(first.fix.contains("the closest is"), "{}", first.fix);
 }
 
 #[test]
 fn a_colour_in_a_style_declaration_points_at_its_value() {
     let (findings, _) = svg(&art(r##"<rect style="opacity: 1; fill: #123456"/>"##));
-    assert_eq!((findings[0].line, findings[0].column), (4, 32));
+    assert_eq!(
+        findings[0].at,
+        Position::Text {
+            line: 4,
+            column: 32
+        }
+    );
 }
 
 #[test]
@@ -99,7 +111,7 @@ fn petals_are_counted_through_use_symbol_and_class() {
             max: 3
         }]
     );
-    assert_eq!((findings[0].line, findings[0].column), (1, 1));
+    assert_eq!(findings[0].at, Position::Text { line: 1, column: 1 });
 }
 
 #[test]
@@ -274,7 +286,10 @@ fn themes_find_six_and_eight_digit_hex_only() {
     let found: Vec<(usize, usize, &str)> = findings
         .iter()
         .filter_map(|f| match &f.kind {
-            FindingKind::OffPalette { written, .. } => Some((f.line, f.column, written.as_str())),
+            FindingKind::OffPalette { written, .. } => match f.at {
+                Position::Text { line, column } => Some((line, column, written.as_str())),
+                Position::Pixel { .. } => None,
+            },
             _ => None,
         })
         .collect();

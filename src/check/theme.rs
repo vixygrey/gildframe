@@ -3,7 +3,7 @@
 //! Colours written any other way aren't seen, and contrast isn't judged here: a theme file
 //! doesn't say which colour sits on which.
 
-use super::{Finding, in_palette, off_palette, position};
+use super::{Finding, Position, in_palette, off_palette, position};
 use crate::palette::{Hex, Palette};
 
 pub(super) fn check(palette: &Palette, text: &str) -> Vec<Finding> {
@@ -37,7 +37,12 @@ pub(super) fn check(palette: &Palette, text: &str) -> Vec<Finding> {
         let colour = Hex::from_rgb(rgb);
         if !in_palette(palette, colour) {
             let (line, column) = position(text, start);
-            findings.push(off_palette(line, column, colour, written, palette));
+            findings.push(off_palette(
+                Position::Text { line, column },
+                colour,
+                written,
+                palette,
+            ));
         }
     }
     findings

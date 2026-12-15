@@ -26,11 +26,30 @@ pub enum FileKind {
     Theme,
 }
 
-/// One rule break, at a 1-based line and column.
+/// Where a finding is: a 1-based line and column in a text file, or a pixel, counting from
+/// 0 at the top left, in raster art (ADR-0009).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(untagged)]
+pub enum Position {
+    Text { line: usize, column: usize },
+    Pixel { x: u32, y: u32 },
+}
+
+impl fmt::Display for Position {
+    /// `LINE:COLUMN`, or `(x, y)`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Text { line, column } => write!(f, "{line}:{column}"),
+            Self::Pixel { x, y } => write!(f, "({x}, {y})"),
+        }
+    }
+}
+
+/// One rule break, and where it is.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Finding {
-    pub line: usize,
-    pub column: usize,
+    #[serde(flatten)]
+    pub at: Position,
     /// What is wrong, typed.
     #[serde(flatten)]
     pub kind: FindingKind,
@@ -132,10 +151,11 @@ impl Report {
         let mut out = String::new();
         for file in &self.files {
             for finding in &file.findings {
-                out.push_str(&format!(
-                    "{}:{}:{}: {}\n  {}\n",
-                    file.path, finding.line, finding.column, finding.message, finding.fix
-                ));
+                let at = match finding.at {
+                    Position::Text { .. } => format!("{}:{}", file.path, finding.at),
+                    Position::Pixel { .. } => format!("{} {}", file.path, finding.at),
+                };
+                out.push_str(&format!("{at}: {}\n  {}\n", finding.message, finding.fix));
             }
             for note in &file.notes {
                 out.push_str(&format!("{}: note: {note}\n", file.path));
@@ -248,16 +268,9 @@ fn in_palette(palette: &Palette, colour: Hex) -> bool {
 }
 
 /// The finding for an off-palette colour, written as `written`.
-fn off_palette(
-    line: usize,
-    column: usize,
-    colour: Hex,
-    written: &str,
-    palette: &Palette,
-) -> Finding {
+fn off_palette(at: Position, colour: Hex, written: &str, palette: &Palette) -> Finding {
     Finding {
-        line,
-        column,
+        at,
         kind: FindingKind::OffPalette {
             colour: colour.to_string(),
             written: written.to_owned(),
