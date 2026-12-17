@@ -173,7 +173,7 @@ Each brush documents any other status it uses as it joins.
 
 ## Planting
 
-Not yet published. When it is: macOS (Apple silicon) and static Linux (x86-64, arm64) binaries, Homebrew, and `cargo install gildframe`. No curl-pipe-to-shell installer.
+Not yet published. When it is: static Linux (x86-64, arm64) binaries, Homebrew, and `cargo install gildframe`. No curl-pipe-to-shell installer.
 
 ## Contributing
 
