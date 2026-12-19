@@ -101,6 +101,15 @@ fn read_text(path: &std::path::Path, what: &str) -> Result<String, ExitCode> {
 }
 
 fn run_brief(args: &BriefArgs) -> ExitCode {
+    if let Some(path) = &args.reference
+        && !path.is_file()
+    {
+        eprintln!(
+            "brief: --reference {} isn't a file\n  name the image to attach as the style reference, or leave --reference out to name the profile's art",
+            path.display()
+        );
+        return ExitCode::from(2);
+    }
     let palette = match palette(args.palette.as_deref()) {
         Ok(palette) => palette,
         Err(status) => return status,
@@ -113,22 +122,14 @@ fn run_brief(args: &BriefArgs) -> ExitCode {
         (Err(status), _) | (_, Err(status)) => return status,
     };
     let size = size(args.size);
-    let reference = brief::reference(&args.guide, size);
+    let reference = brief::reference(args.reference.as_deref(), size);
     let result = brief::read_room(&brand, &args.brand.display().to_string())
         .and_then(|room| {
             brief::read_guide(&guide, &args.guide.display().to_string()).map(|g| (room, g))
         })
         .and_then(|(room, guide)| brief::prompt(&palette, &room, &guide, size, &reference));
     match result {
-        Ok(prompt) => {
-            if !reference.is_file() {
-                eprintln!(
-                    "note: the style reference {} isn't there; attach the profile's art from vixygrey/vixygrey's .assets/ instead",
-                    reference.display()
-                );
-            }
-            print_bytes(prompt.as_bytes())
-        }
+        Ok(prompt) => print_bytes(prompt.as_bytes()),
         Err(error) => {
             eprintln!("brief: {error}");
             ExitCode::from(2)

@@ -128,14 +128,14 @@ Prints a ready-to-paste prompt for a room's image-model art, so its masthead and
 It works offline and needs no key:
 
 ```sh
-gildframe brief --guide ../vixygrey/.assets/BRAND.md                 # the masthead, 2400 × 600
-gildframe brief --guide ../vixygrey/.assets/BRAND.md --size social   # the social preview, 1280 × 640
+gildframe brief --guide ../muniment/.assets/BRAND.md                 # the masthead, 2400 × 600
+gildframe brief --guide ../muniment/.assets/BRAND.md --size social   # the social preview, 1280 × 640
 ```
 
 - **The room** comes from its `.assets/BRAND.md` (or `--brand FILE`): the name, the room and the motif.
-- **The rules** come from the master guide (`--guide FILE`, a local copy of vixygrey/vixygrey's `.assets/BRAND.md`): its Layout and Don't sections, quoted as written, so the rules live only there. Make the prompt from an up-to-date copy of its `main`.
+- **The rules** come from the master guide (`--guide FILE`, a local copy of Muniment's `.assets/BRAND.md`): its Layout and Don't sections, quoted as written, so the rules live only there. Make the prompt from an up-to-date copy of its `main`.
 - **The colours** come from the palette's art roles and rules: the gradient, the one saturated colour, and the petal count.
-- It asks for **art only, with the text area left empty**, and names the profile's art beside the guide as the style reference. Gildframe sets the text afterwards ([#25](https://github.com/vixygrey/gildframe/issues/25)).
+- It asks for **art only, with the text area left empty**, and names the profile's art in vixygrey/vixygrey's `.assets/` as the style reference, or the image `--reference FILE` gives. Gildframe sets the text afterwards ([#25](https://github.com/vixygrey/gildframe/issues/25)).
 
 ### `gildframe check` — likeness
 

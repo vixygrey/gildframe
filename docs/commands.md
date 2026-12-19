@@ -110,16 +110,16 @@ With `--art`, also art that can't be read or is the wrong shape, text that can't
 
 ## `gildframe brief`
 
-- **`gildframe brief [--brand FILE] --guide FILE [--size masthead|social] [--palette FILE]`** prints a plain-text prompt to standard output, ready to paste into an image model.
+- **`gildframe brief [--brand FILE] --guide FILE [--size masthead|social] [--reference FILE] [--palette FILE]`** prints a plain-text prompt to standard output, ready to paste into an image model.
 - **The room** comes from `--brand`, `./.assets/BRAND.md` by default: the **Name** and **Room** rows of its Identity table, and its **Motif.** paragraph. A guide missing one is an error naming it.
-- **The rules** come from `--guide`, a local copy of the master guide, quoted as written: its Layout section's **Masthead and social preview** and **All pieces** parts, and its Don't list. Without `--guide`, or with a guide missing one of those sections, `brief` stops and says what it needs. Nothing of the guide is copied into Gildframe.
+- **The rules** come from `--guide`, a local copy of the master guide, quoted as written: its Layout section's `### Masthead and social preview` and `### All pieces` parts, and its Don't list. Without `--guide`, or with a guide missing one of those sections, `brief` stops and says what it needs. Nothing of the guide is copied into Gildframe.
 - **One bridging line** precedes the quoted Layout: where it names the manor or the blossom branch, those are the profile's, and the room's own motif takes their place.
 - **The colours** come from the palette's art roles (`sky-top`, `sky-bottom`, `silhouette`, `ground`, `moon`, `accent` and `petal`), with their names and hex values, and from its rules: the background gradient, the one saturated colour for small accents, and the petal count. A palette missing one of those roles is an error naming it.
 - **The size** is the master guide's: 2400 × 600 for the masthead, 1280 × 640 for the social preview.
 - **Art only:** the prompt asks for the text area left empty, with no letters, numbers or emoji anywhere, because Gildframe sets the text afterwards with `frame --art`. The room's glyph isn't in the prompt; the guide's Don't list rules out emoji in art.
-- **The style reference** is the profile's own art beside the guide (`vixygrey-masthead.jpeg`, or `vixygrey-social-preview.png` for the social preview): the prompt names it to attach, for its painting style, light and mood, not its subject.
+- **The style reference** is the image the prompt names to attach, for its painting style, light and mood, not its subject: the file `--reference` gives, or else the profile's own art in vixygrey/vixygrey's `.assets/` (`vixygrey-masthead.jpeg`, or `vixygrey-social-preview.png` for the social preview). Only `--reference`'s path is used, and a path that isn't a file is refused.
 
-Exit status: 0 when the prompt is printed; 2 for a usage error, a file that can't be read, a brand guide or master guide missing what `brief` needs, or an invalid palette or one missing an art role.
+Exit status: 0 when the prompt is printed; 2 for a usage error, a `--reference` that isn't a file, a file that can't be read, a brand guide or master guide missing what `brief` needs, or an invalid palette or one missing an art role.
 
 ## `gildframe paint`
 
