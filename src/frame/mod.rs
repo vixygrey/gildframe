@@ -1,5 +1,5 @@
 //! `gildframe frame`: a placeholder masthead, code-drawn from a palette
-//! ([ADR-0006](../../docs/decisions/0006-placeholder-masthead.md)).
+//! ([frame](../../docs/decisions/frame.md)).
 //!
 //! It draws the sky, a moon with its halo, the ground band, five or six petals and the
 //! text, and borrows no room's motif. The same input always gives the same SVG.
@@ -44,7 +44,7 @@ pub enum Error {
     Render(crate::render::Error),
     /// The art couldn't be read: what went wrong, and what to do.
     Art { message: String, fix: String },
-    /// The art's shape isn't the size's (ADR-0010).
+    /// The art's shape isn't the size's (the frame decision).
     ArtShape {
         width: u32,
         height: u32,
@@ -125,7 +125,7 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-/// Which piece of art to draw (ADR-0007).
+/// Which piece of art to draw (the frame decision).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Size {
     /// The README masthead, 1200 by 300 (PNG at 2400 by 600).
@@ -164,7 +164,7 @@ const PETAL_PATH: &str = "M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z";
 struct Layout {
     width: f64,
     height: f64,
-    /// How much larger the PNG is than the SVG's own size (ADR-0007).
+    /// How much larger the PNG is than the SVG's own size (the frame decision).
     png_scale: f32,
     /// The moon, with its halo fading out to its full radius.
     moon_x: f64,
@@ -267,7 +267,7 @@ struct TextStyle {
     spacing: f64,
 }
 
-/// The roles a palette needs for `frame` (ADR-0006).
+/// The roles a palette needs for `frame` (the frame decision).
 const ROLES: [&str; 9] = [
     "sky-top",
     "sky-bottom",
@@ -287,13 +287,13 @@ pub fn seed_for(name: &str) -> u64 {
     })
 }
 
-/// The roles text over art needs (ADR-0010).
+/// The roles text over art needs (the frame decision).
 const TEXT_ROLES: [&str; 4] = ["title", "room-title", "tagline", "accent"];
 
-/// How far the art's shape may be from the size's, as a fraction (ADR-0010).
+/// How far the art's shape may be from the size's, as a fraction (the frame decision).
 const SHAPE_TOLERANCE: f64 = 0.01;
 
-/// Sets the text over a room's art and returns PNG (ADR-0010): the art is scaled to the
+/// Sets the text over a room's art and returns PNG (the frame decision): the art is scaled to the
 /// size, each line's contrast is judged against the art beneath it, and the result must
 /// pass `check` as raster art.
 pub fn over_art(
@@ -449,7 +449,7 @@ fn worst_contrast(
     worst
 }
 
-/// Draws the art as PNG at its size's scale (ADR-0007): the SVG is drawn and checked first.
+/// Draws the art as PNG at its size's scale (the frame decision): the SVG is drawn and checked first.
 pub fn png(palette: &Palette, text: &Masthead) -> Result<Vec<u8>, Error> {
     let svg = masthead(palette, text)?;
     crate::render::png(&svg, text.size.layout().png_scale).map_err(Error::Render)
@@ -785,7 +785,7 @@ fn place_petals(layout: &Layout, random: &mut SplitMix64, count: u32, text_end: 
 }
 
 /// SplitMix64: a small, fixed generator, so a dependency update never moves a room's
-/// petals (ADR-0006).
+/// petals (the frame decision).
 struct SplitMix64(u64);
 
 impl SplitMix64 {

@@ -1,20 +1,39 @@
 # Decision records
 
-Each record captures one design decision: its context, the decision, and its consequences.
-Documents cite records by their id, for example "ADR-0001".
-An accepted record changes only through a new one that supersedes it.
-To add one, copy [0000-template.md](0000-template.md) to the next number and add a row below.
+Each file records Gildframe's current decision on one topic, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
+The rules every repository on the estate follows are estate-wide and live in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions); Gildframe keeps no copy.
+Write a record only for a decision above the threshold that record sets: copy [_template.md](_template.md) to `<topic>.md`, then run `hedgewitch tend --index` to write its row in the table below, which Hedgewitch generates.
 
-| ADR | Decision | Status |
-| :--- | :--- | :--- |
-| [0001](0001-record-decisions.md) | Gildframe records its design decisions as numbered ADRs | Accepted |
-| [0002](0002-one-estate-palette.md) | `estate.kdl` is the single Estate palette, for art and interface alike | Accepted |
-| [0003](0003-palette-format.md) | A palette is a strict KDL v2 file of named colours, their roles, and a fixed set of rules | Accepted |
-| [0004](0004-check.md) | `gildframe check` judges SVG art and theme files against a palette, Estate by default | Accepted; raster refusal superseded by [0009](0009-raster-check.md) |
-| [0005](0005-image-model-art.md) | Each room's motif art comes from an image model once, and everything repeated stays code-drawn | Accepted |
-| [0006](0006-placeholder-masthead.md) | `gildframe frame` draws a placeholder masthead: sky, moon, ground, petals and text, and nothing borrowed | Accepted |
-| [0007](0007-banner-and-png.md) | `frame` draws the social banner too, and `render` turns SVG into PNG with the bundled faces only | Accepted |
-| [0008](0008-brief.md) | `gildframe brief` builds a room's image-model prompt from its brand guide, the master guide and the palette | Accepted |
-| [0009](0009-raster-check.md) | `check` judges raster art's colours against the art roles, with blends allowed | Accepted |
-| [0010](0010-text-over-art.md) | `frame --art` sets the text over a room's art, refusing art of the wrong shape or text it can't make readable | Accepted |
-| [0011](0011-paint-and-json.md) | `gildframe paint` prints a target's file and checks a committed one; `json` is the first target, its keys renamed in the palette | Accepted |
+<!-- tend:topics -->
+
+| Topic | Area | Scope | Status |
+| :--- | :--- | :--- | :--- |
+| [The image-model brief](brief.md) | brief | repo | Accepted |
+| [Checking art and themes](check.md) | check | repo | Accepted |
+| [The Estate palette](estate-palette.md) | palette | repo | Accepted |
+| [Framing mastheads and banners](frame.md) | frame | repo | Accepted |
+| [Image-model art](image-model-art.md) | art | repo | Accepted |
+| [Painting theme files](paint.md) | paint | repo | Accepted |
+| [The palette format](palette-format.md) | palette | repo | Accepted |
+| [Rendering SVG to PNG](render.md) | render | repo | Accepted |
+
+<!-- /tend:topics -->
+
+## Former numbers
+
+Gildframe's numbered records, and the topic each now lives in.
+Each link in the first column is the record's last text.
+
+| Former record | Topic |
+| :--- | :--- |
+| [ADR-0001](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0001-record-decisions.md) | Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md), estate-wide |
+| [ADR-0002](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0002-one-estate-palette.md) | [The Estate palette](estate-palette.md) |
+| [ADR-0003](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0003-palette-format.md) | [The palette format](palette-format.md) |
+| [ADR-0004](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0004-check.md) | [Checking art and themes](check.md) |
+| [ADR-0005](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0005-image-model-art.md) | [Image-model art](image-model-art.md) |
+| [ADR-0006](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0006-placeholder-masthead.md) | [Framing mastheads and banners](frame.md) |
+| [ADR-0007](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0007-banner-and-png.md) | [Framing mastheads and banners](frame.md), [Rendering SVG to PNG](render.md) |
+| [ADR-0008](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0008-brief.md) | [The image-model brief](brief.md) |
+| [ADR-0009](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0009-raster-check.md) | [Checking art and themes](check.md) |
+| [ADR-0010](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0010-text-over-art.md) | [Framing mastheads and banners](frame.md) |
+| [ADR-0011](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0011-paint-and-json.md) | [Painting theme files](paint.md) |

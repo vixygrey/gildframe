@@ -1,4 +1,4 @@
-//! SVG art: colours, petals, the saturated colour and text contrast (ADR-0004).
+//! SVG art: colours, petals, the saturated colour and text contrast (the check decision).
 //!
 //! Paint is resolved here: presentation attributes, the `style` attribute, inheritance,
 //! `currentColor`, and `<use>` with its transform. An SVG with a CSS `<style>` element is
@@ -41,7 +41,7 @@ const NOT_DRAWN: &[&str] = &[
 /// How deep `<use>` may nest before it is taken to be a loop.
 const MAX_USE_DEPTH: usize = 32;
 
-/// The share of the canvas the saturated colour may fill on one shape (ADR-0004).
+/// The share of the canvas the saturated colour may fill on one shape (the check decision).
 const SMALL_ACCENT_SHARE: f64 = 0.01;
 
 type Uncheckable = (String, String);
@@ -66,7 +66,7 @@ pub(super) fn check(
                 "it has a CSS `<style>` stylesheet at line {}, column {}, which check can't resolve",
                 at.row, at.col
             ),
-            "write the colours as attributes on the elements; CSS stylesheets aren't supported (ADR-0004)"
+            "write the colours as attributes on the elements; CSS stylesheets aren't supported (the check decision)"
                 .to_owned(),
         ));
     }
@@ -565,7 +565,7 @@ fn offset(node: Node, name: &str) -> Option<f64> {
 }
 
 /// The shape's bounding box in its own coordinates. A path's box includes its curves'
-/// control points, so it can be larger than the drawn curve (ADR-0004).
+/// control points, so it can be larger than the drawn curve (the check decision).
 fn shape_bounds(node: Node) -> Option<Bounds> {
     let number = |name: &str| offset(node, name);
     match node.tag_name().name() {

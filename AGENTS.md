@@ -16,17 +16,17 @@ Update this section as soon as that stops being true.
 
 | If you are changing... | Read first |
 | :--- | :--- |
-| Anything | The index in [docs/decisions/](docs/decisions/) |
+| Anything | The index in [docs/decisions/](docs/decisions/), and the estate-wide rules in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Any user-facing text, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
-| The Estate palette's colours, names or roles, or `palettes/estate.kdl` | [ADR-0002](docs/decisions/0002-one-estate-palette.md) |
-| The palette file format, its parser, or `docs/palette.md` | [ADR-0003](docs/decisions/0003-palette-format.md), and [ADR-0011](docs/decisions/0011-paint-and-json.md) for the `paint` node |
-| `gildframe paint`, a paint target, or its `--check` | [ADR-0011](docs/decisions/0011-paint-and-json.md) |
-| `gildframe check`, what it judges, or `docs/check.schema.json` | [ADR-0004](docs/decisions/0004-check.md), and [ADR-0009](docs/decisions/0009-raster-check.md) for raster art |
-| Mastheads, banners or other art, `brief`, the image-model engine, its API key, or the bundled fonts | [ADR-0005](docs/decisions/0005-image-model-art.md) |
-| `gildframe frame`, the placeholder masthead, its seed, or text metrics | [ADR-0006](docs/decisions/0006-placeholder-masthead.md), and [ADR-0010](docs/decisions/0010-text-over-art.md) for `--art` |
-| The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [ADR-0007](docs/decisions/0007-banner-and-png.md) |
-| `gildframe brief`, or what it reads from the brand guides | [ADR-0008](docs/decisions/0008-brief.md) |
+| The Estate palette's colours, names or roles, or `palettes/estate.kdl` | [estate-palette](docs/decisions/estate-palette.md) |
+| The palette file format, its parser, or `docs/palette.md` | [palette-format](docs/decisions/palette-format.md), and [paint](docs/decisions/paint.md) for the `paint` node |
+| `gildframe paint`, a paint target, or its `--check` | [paint](docs/decisions/paint.md) |
+| `gildframe check`, what it judges, or `docs/check.schema.json` | [check](docs/decisions/check.md), and [commands.md](docs/commands.md#gildframe-check) for its rules |
+| Mastheads, banners or other art, `brief`, the image-model engine, its API key, or the bundled fonts | [image-model-art](docs/decisions/image-model-art.md) |
+| `gildframe frame`, the placeholder masthead, its seed, or text metrics | [frame](docs/decisions/frame.md), and [commands.md](docs/commands.md#gildframe-frame) for its rules |
+| The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [frame](docs/decisions/frame.md) and [render](docs/decisions/render.md) |
+| `gildframe brief`, or what it reads from the brand guides | [brief](docs/decisions/brief.md) |
 
 Add a row whenever a decision record governs a specific area of the code.
 
@@ -34,7 +34,8 @@ Add a row whenever a decision record governs a specific area of the code.
 
 Documents are layered; derived documents must never contradict their sources.
 
-1. `docs/decisions/NNNN-*.md`: design decisions. **Never edit an accepted decision's substance.** Write a new record that supersedes it, and mark the old one `Superseded by ADR-NNNN`.
+1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
+   **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 2. Everything else: the other documents and the code.
 
 Behavior changes start in the documents. Code follows.
@@ -51,7 +52,7 @@ When you change a source document, update every derived document **in the same c
 ## Theme rules
 
 Gildframe is a room in the estate, the shared theme across [vixygrey](https://github.com/vixygrey)'s repositories; each repository is a room in it.
-Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide.
+Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide, which Muniment keeps (Muniment's [brand-guide](https://github.com/vixygrey/muniment/blob/main/docs/decisions/brand-guide.md)).
 Follow them, and change them in the master guide, never with a copy here.
 If Gildframe adopts stricter rules of its own, record them in a decision record and list them here.
 

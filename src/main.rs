@@ -136,7 +136,7 @@ fn run_brief(args: &BriefArgs) -> ExitCode {
     }
 }
 
-/// Refuses to write PNG to a terminal (ADR-0007).
+/// Refuses to write PNG to a terminal (the render decision).
 fn png_allowed() -> Result<(), ExitCode> {
     if std::io::stdout().is_terminal() {
         eprintln!(

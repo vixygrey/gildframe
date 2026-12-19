@@ -1,6 +1,6 @@
 // The Estate palette: every colour the estate's rooms use, for art and interface alike.
-// It is the single source of the estate's colours (ADR-0002); change a colour here first.
-// The format is in docs/palette.md (ADR-0003).
+// It is the single source of the estate's colours (the estate-palette decision); change a colour here first.
+// The format is in docs/palette.md (the palette-format decision).
 palette "estate" {
     // The art: mastheads and social previews, as the master guide describes them.
     colour "nightshade" "#14060B" role="sky-top background"
@@ -35,7 +35,7 @@ palette "estate" {
     colour "tint-page"    "#1A0910" role="page-background"
     colour "tint-info"    "#2C1A33" role="info-background"
 
-    // Hallow's theme/palette.json keys four colours by their job (ADR-0011).
+    // Hallow's theme/palette.json keys four colours by their job (the paint decision).
     paint "json" {
         key "bg"    colour="nightshade"
         key "fg"    colour="bone"

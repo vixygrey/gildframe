@@ -1,5 +1,5 @@
 //! Palette errors: each problem with its position, what is wrong, what was expected, and
-//! what to do next ([ADR-0003](../../docs/decisions/0003-palette-format.md)).
+//! what to do next ([palette-format](../../docs/decisions/palette-format.md)).
 
 use std::fmt;
 use std::path::PathBuf;

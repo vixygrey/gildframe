@@ -1,5 +1,5 @@
 //! PNG from the command line: `frame --png` at the master guide's sizes, and `render`
-//! (ADR-0007). Tests run with standard output on a pipe, so PNG is allowed.
+//! (the render decision). Tests run with standard output on a pipe, so PNG is allowed.
 
 use std::path::Path;
 use std::process::Command;

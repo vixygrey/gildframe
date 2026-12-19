@@ -2,7 +2,7 @@
 
 A palette file holds a palette's colours, the roles each one plays, and the rules for using them.
 Every brush (command) reads one.
-[ADR-0003](decisions/0003-palette-format.md) records why the format is the way it is; this page is the reference.
+[palette-format](decisions/palette-format.md) records why the format is the way it is; this page is the reference.
 
 A palette file is a [KDL v2](https://kdl.dev) document:
 
@@ -56,7 +56,7 @@ A rule that names a colour must name one in the palette.
 
 ## `paint`
 
-A palette may hold one `paint` block per paint target, renaming the keys that target writes ([ADR-0011](decisions/0011-paint-and-json.md)):
+A palette may hold one `paint` block per paint target, renaming the keys that target writes ([paint](decisions/paint.md)):
 
 ```text
 paint "json" {
@@ -68,6 +68,45 @@ paint "json" {
 - Each `key` names a key, in lowercase snake_case, and the colour it stands for.
 - A colour without a `key` is written under its name in snake_case, so `panel-soft` becomes `panel_soft`.
 - Each key and each colour may appear once in a block, and a rename may not clash with another colour's key.
+
+## The Estate palette
+
+[`palettes/estate.kdl`](../palettes/estate.kdl) is the Estate palette ([estate-palette](decisions/estate-palette.md)).
+It holds these 27 colours, and a test holds the file equal to this table, so a colour changes in both in the same change:
+
+| Name | Hex | Roles |
+| :--- | :--- | :--- |
+| nightshade | `#14060B` | sky-top, background |
+| wine | `#3D0716` | sky-bottom |
+| ink | `#0B0306` | silhouette, ground |
+| crimson | `#C2185B` | accent: lit windows, rules, sigils, glows; never text |
+| blossom | `#F4B6C2` | petal, room-title, blush |
+| bone | `#F6ECE4` | title, moon, foreground |
+| mist | `#D9C3C8` | tagline, muted |
+| panel | `#241018` | panel |
+| panel-soft | `#1D0A12` | panel-soft |
+| current | `#361420` | current-line |
+| selection | `#4A1A2C` | selection |
+| dim | `#AB8E97` | dim |
+| comment | `#8F6B78` | comment |
+| cyan | `#7FC4C0` | hue |
+| mint | `#8FB573` | hue |
+| peach | `#E3B36A` | hue |
+| rose | `#E85D8F` | hue |
+| lilac | `#A99BD8` | hue |
+| red | `#E0445E` | hue |
+| yellow | `#F2D49B` | hue |
+| white | `#FFFFFF` | bright-white (kitty's colour 15) |
+| black | `#000000` | shadow (Ryoku's `mShadow`) |
+| tint-pending | `#2C1420` | tool-pending-background (OMP) |
+| tint-success | `#1E2A18` | tool-success-background (OMP) |
+| tint-error | `#3D1424` | tool-error-background (OMP) |
+| tint-page | `#1A0910` | page-background (OMP) |
+| tint-info | `#2C1A33` | info-background (OMP) |
+
+The four colours the art and interface palettes shared take their art names and carry their interface roles too; the interface-only colours keep their names from Hallow's `palette.json`, in kebab-case.
+The seven `hue` colours carry no fixed meaning in the palette itself: each paint target maps roles and hues to its own slots, such as a terminal's 16 colours, and documents that mapping.
+The last seven colours were used outside the designed palette, and their roles say where, so nobody mistakes them for general-purpose colours.
 
 ## Strictness
 

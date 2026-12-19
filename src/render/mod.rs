@@ -1,5 +1,5 @@
 //! Renders SVG to PNG with the bundled Liberation faces only
-//! ([ADR-0007](../../docs/decisions/0007-banner-and-png.md)).
+//! ([render](../../docs/decisions/render.md)).
 //!
 //! No installed font is ever consulted, so the same SVG renders the same everywhere. Text
 //! the bundled faces can't set is refused, not substituted or dropped, and SVG that links
@@ -92,7 +92,7 @@ pub fn png(svg: &str, scale: f32) -> Result<Vec<u8>, Error> {
 }
 
 /// Renders `svg` over what `canvas` already holds, at `scale` times its own size
-/// ([ADR-0010](../../docs/decisions/0010-text-over-art.md)).
+/// ([frame](../../docs/decisions/frame.md)).
 pub fn over(svg: &str, scale: f32, canvas: &mut Pixmap) -> Result<(), Error> {
     let tree = tree(svg)?;
     resvg::render(
@@ -115,7 +115,7 @@ fn tree(svg: &str) -> Result<Tree, Error> {
 
     let fonts = BundledFonts::default();
     let options = Options {
-        // Text with no `font-family` is set in Liberation Serif (ADR-0007).
+        // Text with no `font-family` is set in Liberation Serif (the render decision).
         font_family: "Liberation Serif".to_owned(),
         ..Options::default()
     };
