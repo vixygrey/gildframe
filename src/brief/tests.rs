@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use super::*;
 
 const ROOM_GUIDE: &str = "\
@@ -24,16 +22,16 @@ const MASTER_GUIDE: &str = "\
 
 ## Layout
 
-**Masthead and social preview**
+### Masthead and social preview
 
 - Text block on the left; motif on the right, with the moon behind the manor's tallest spire.
 - Keep the name and motif clear of the outer 40 px.
 
-**Avatar**
+### Avatar
 
 - Square, centred.
 
-**All pieces**
+### All pieces
 
 - One motif per repo. Don't borrow another room's motif.
 
@@ -104,9 +102,14 @@ fn a_master_guide_missing_a_section_is_refused_naming_it() {
         ("## Don't", "## Never", "`## Don't` section"),
         ("## Layout", "## Shape", "`## Layout` section"),
         (
-            "**All pieces**",
-            "**Every piece**",
-            "**All pieces** part in its Layout section",
+            "### All pieces",
+            "### Every piece",
+            "`### All pieces` part in its Layout section",
+        ),
+        (
+            "### Masthead and social preview",
+            "### Banners",
+            "`### Masthead and social preview` part in its Layout section",
         ),
     ] {
         let error = read_guide(&MASTER_GUIDE.replace(from, to), "master.md").expect_err(from);
@@ -122,13 +125,12 @@ fn a_master_guide_missing_a_section_is_refused_naming_it() {
 
 #[test]
 fn the_prompt_carries_the_room_the_palette_and_the_guide() {
-    let reference = PathBuf::from("vixygrey/.assets/vixygrey-masthead.jpeg");
     let text = prompt(
         &Palette::estate(),
         &room(),
         &guide(),
         Size::Masthead,
-        &reference,
+        &reference(None, Size::Masthead),
     )
     .unwrap_or_else(|e| panic!("{e}"));
     for expected in [
@@ -136,7 +138,7 @@ fn the_prompt_carries_the_room_the_palette_and_the_guide() {
         "exactly 2400 x 600 px",
         "Leave the text area empty",
         "The motif, this room's own: An ornate, empty portrait frame",
-        "Attach vixygrey/.assets/vixygrey-masthead.jpeg as a style reference",
+        "Attach the profile's art, vixygrey/vixygrey's .assets/vixygrey-masthead.jpeg, as a style reference",
         "- nightshade #14060B: sky-top",
         "- crimson #C2185B: accent",
         "- blossom #F4B6C2: petal",
@@ -163,7 +165,7 @@ fn the_social_prompt_is_at_the_social_size() {
         &room(),
         &guide(),
         Size::Social,
-        Path::new("ref.png"),
+        "ref.png",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     assert!(text.contains("Paint the social preview art"));
@@ -171,14 +173,18 @@ fn the_social_prompt_is_at_the_social_size() {
 }
 
 #[test]
-fn the_reference_sits_beside_the_guide() {
+fn the_reference_is_the_given_file_or_the_profiles_art() {
     assert_eq!(
-        reference(Path::new("../vixygrey/.assets/BRAND.md"), Size::Masthead),
-        PathBuf::from("../vixygrey/.assets/vixygrey-masthead.jpeg")
+        reference(Some(Path::new("art/style.png")), Size::Masthead),
+        "art/style.png"
     );
     assert_eq!(
-        reference(Path::new("BRAND.md"), Size::Social),
-        PathBuf::from("vixygrey-social-preview.png")
+        reference(None, Size::Masthead),
+        "the profile's art, vixygrey/vixygrey's .assets/vixygrey-masthead.jpeg,"
+    );
+    assert_eq!(
+        reference(None, Size::Social),
+        "the profile's art, vixygrey/vixygrey's .assets/vixygrey-social-preview.png,"
     );
 }
 
@@ -190,7 +196,7 @@ fn a_palette_without_the_art_roles_is_refused_naming_them() {
     )
     .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(
-        prompt(&palette, &room(), &guide(), Size::Masthead, Path::new("r")),
+        prompt(&palette, &room(), &guide(), Size::Masthead, "r"),
         Err(Error::MissingRoles {
             roles: vec!["sky-top", "sky-bottom", "accent", "petal"]
         })

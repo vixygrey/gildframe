@@ -47,7 +47,7 @@ impl fmt::Display for Error {
             ),
             Self::Guide { origin, missing } => write!(
                 f,
-                "{origin}: the master guide has no {missing}\n  check --guide names vixygrey/vixygrey's .assets/BRAND.md, and that the section is still called that"
+                "{origin}: the master guide has no {missing}\n  check --guide names Muniment's .assets/BRAND.md, the estate's master guide, and that the section is still called that"
             ),
             Self::MissingRoles { roles } => write!(
                 f,
@@ -108,20 +108,20 @@ pub fn read_guide(text: &str, origin: &str) -> Result<Guide, Error> {
     };
     let layout_section =
         section(text, "## Layout").ok_or_else(|| missing("`## Layout` section"))?;
-    let part = |title: &str| {
-        let mut lines = layout_section.lines().skip_while(|l| l.trim() != title);
+    let part = |heading: &str| {
+        let mut lines = layout_section
+            .lines()
+            .skip_while(|l| l.trim_end() != heading);
         lines.next()?;
-        let body: Vec<&str> = lines
-            .skip_while(|l| l.trim().is_empty())
-            .take_while(|l| !(l.starts_with("**") && l.trim_end().ends_with("**")))
-            .collect();
+        let body: Vec<&str> = lines.take_while(|l| !l.starts_with("### ")).collect();
         Some(body.join("\n").trim().to_owned()).filter(|b| !b.is_empty())
     };
     Ok(Guide {
-        layout: part("**Masthead and social preview**")
-            .ok_or_else(|| missing("**Masthead and social preview** part in its Layout section"))?,
-        all_pieces: part("**All pieces**")
-            .ok_or_else(|| missing("**All pieces** part in its Layout section"))?,
+        layout: part("### Masthead and social preview").ok_or_else(|| {
+            missing("`### Masthead and social preview` part in its Layout section")
+        })?,
+        all_pieces: part("### All pieces")
+            .ok_or_else(|| missing("`### All pieces` part in its Layout section"))?,
         donts: section(text, "## Don't")
             .map(|s| s.trim().to_owned())
             .filter(|s| !s.is_empty())
@@ -129,15 +129,19 @@ pub fn read_guide(text: &str, origin: &str) -> Result<Guide, Error> {
     })
 }
 
-/// The style reference beside the master guide, for this size (the brief decision).
-pub fn reference(guide: &Path, size: Size) -> std::path::PathBuf {
-    let file = match size {
-        Size::Masthead => "vixygrey-masthead.jpeg",
-        Size::Social => "vixygrey-social-preview.png",
-    };
-    // A guide given as a bare file name has the empty path as its parent, so the reference
-    // is found beside it in the current folder; only `/` has no parent at all.
-    guide.parent().unwrap_or(Path::new("/")).join(file)
+/// What the prompt asks to attach as the style reference, for this size (the brief decision):
+/// the file `--reference` gives, or else the profile's art, named by the repository it lives in.
+pub fn reference(given: Option<&Path>, size: Size) -> String {
+    match given {
+        Some(path) => path.display().to_string(),
+        None => {
+            let file = match size {
+                Size::Masthead => "vixygrey-masthead.jpeg",
+                Size::Social => "vixygrey-social-preview.png",
+            };
+            format!("the profile's art, vixygrey/vixygrey's .assets/{file},")
+        }
+    }
 }
 
 /// The prompt, as plain text.
@@ -146,7 +150,7 @@ pub fn prompt(
     room: &Room,
     guide: &Guide,
     size: Size,
-    reference: &Path,
+    reference: &str,
 ) -> Result<String, Error> {
     let missing: Vec<&'static str> = ART_ROLES
         .into_iter()
@@ -180,8 +184,7 @@ pub fn prompt(
     line(&format!("The motif, this room's own: {}", room.motif));
     line("");
     line(&format!(
-        "Attach {} as a style reference: match its painting style, light and mood, not its subject.",
-        reference.display()
+        "Attach {reference} as a style reference: match its painting style, light and mood, not its subject."
     ));
     line("");
     line("Colours. Use only these:");

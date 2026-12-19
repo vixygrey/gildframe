@@ -87,8 +87,8 @@ pub struct PaintArgs {
 }
 
 const BRIEF_HELP: &str = "\
-Example, in a room's checkout with vixygrey/vixygrey cloned beside it:
-  gildframe brief --guide ../vixygrey/.assets/BRAND.md
+Example, in a room's checkout with Muniment cloned beside it:
+  gildframe brief --guide ../muniment/.assets/BRAND.md
 
 The prompt asks for art only, with the text area empty: Gildframe sets the text later.
 
@@ -103,13 +103,18 @@ pub struct BriefArgs {
     #[arg(long, value_name = "FILE", default_value = ".assets/BRAND.md")]
     pub brand: PathBuf,
 
-    /// A local copy of the estate's master guide, vixygrey/vixygrey's .assets/BRAND.md.
+    /// A local copy of the estate's master guide, Muniment's .assets/BRAND.md.
     #[arg(long, value_name = "FILE")]
     pub guide: PathBuf,
 
     /// Which piece of art the prompt is for.
     #[arg(long, value_enum, default_value_t = SizeArg::Masthead)]
     pub size: SizeArg,
+
+    /// The image the prompt asks to attach as the style reference, instead of the profile's
+    /// art in vixygrey/vixygrey's .assets/. Only its path is used; the image isn't read.
+    #[arg(long, value_name = "FILE")]
+    pub reference: Option<PathBuf>,
 
     /// Describe the colours of the palette in this KDL file, instead of the built-in Estate.
     #[arg(long, value_name = "FILE")]
