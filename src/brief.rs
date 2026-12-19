@@ -1,5 +1,5 @@
 //! `gildframe brief`: a room's image-model prompt, built from its brand guide, the master
-//! guide and the palette ([ADR-0008](../docs/decisions/0008-brief.md)).
+//! guide and the palette ([brief](../docs/decisions/brief.md)).
 //!
 //! Nothing of the master guide is copied here: its Layout and Don't sections are read from
 //! the file given and quoted as written.
@@ -10,7 +10,7 @@ use std::path::Path;
 use crate::frame::Size;
 use crate::palette::{Direction, Palette};
 
-/// The palette roles a prompt describes, in the order it lists them (ADR-0008).
+/// The palette roles a prompt describes, in the order it lists them (the brief decision).
 const ART_ROLES: [&str; 7] = [
     "sky-top",
     "sky-bottom",
@@ -129,7 +129,7 @@ pub fn read_guide(text: &str, origin: &str) -> Result<Guide, Error> {
     })
 }
 
-/// The style reference beside the master guide, for this size (ADR-0008).
+/// The style reference beside the master guide, for this size (the brief decision).
 pub fn reference(guide: &Path, size: Size) -> std::path::PathBuf {
     let file = match size {
         Size::Masthead => "vixygrey-masthead.jpeg",

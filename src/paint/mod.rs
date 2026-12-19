@@ -1,5 +1,5 @@
 //! `gildframe paint`: a target's file for a palette, and a check that a committed one
-//! hasn't drifted ([ADR-0011](../../docs/decisions/0011-paint-and-json.md)).
+//! hasn't drifted ([paint](../../docs/decisions/paint.md)).
 
 use std::collections::BTreeMap;
 use std::fmt;

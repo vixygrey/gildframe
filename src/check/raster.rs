@@ -1,5 +1,5 @@
 //! Raster art: PNG and JPEG colours against the palette's art roles, blends allowed
-//! ([ADR-0009](../../docs/decisions/0009-raster-check.md)).
+//! ([check](../../docs/decisions/check.md)).
 //!
 //! Pixels are counted into bins of 6 bits per channel, each bin is judged once, and
 //! off-palette bins are grouped around their most common colours.
@@ -10,7 +10,7 @@ use super::colour::{Lab, delta_e, lab, lab_of};
 use super::{Finding, FindingKind, Position};
 use crate::palette::{Hex, Palette};
 
-/// The art roles raster art is judged against (ADR-0009).
+/// The art roles raster art is judged against (the check decision).
 const ART_ROLES: [&str; 7] = [
     "sky-top",
     "sky-bottom",
@@ -30,7 +30,7 @@ pub const MAX_PIXELS: u64 = 50_000_000;
 /// Pixels this transparent or more aren't judged.
 const MIN_ALPHA: u8 = 128;
 
-/// The note every raster file carries (ADR-0009).
+/// The note every raster file carries (the check decision).
 pub const NOTE: &str = "raster art is judged for colour only: its petal count, and where the saturated colour is used, are for a person to review";
 
 type Uncheckable = (String, String);

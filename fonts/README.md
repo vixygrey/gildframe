@@ -1,6 +1,6 @@
 # Bundled fonts
 
-The faces Gildframe sets and renders text in ([ADR-0005](../docs/decisions/0005-image-model-art.md), [ADR-0007](../docs/decisions/0007-banner-and-png.md)), compiled into the binary so every machine renders the same text.
+The faces Gildframe sets and renders text in ([image-model-art](../docs/decisions/image-model-art.md), [render](../docs/decisions/render.md)), compiled into the binary so every machine renders the same text.
 
 They come unchanged from the Liberation Fonts 2.1.5 TTF release, `liberation-fonts-ttf-2.1.5.tar.gz` (SHA-256 `7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0`), linked from [its release page](https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5).
 

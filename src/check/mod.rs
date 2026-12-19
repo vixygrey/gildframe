@@ -1,5 +1,5 @@
 //! `gildframe check`: judges SVG art and theme files against a palette
-//! ([ADR-0004](../../docs/decisions/0004-check.md)).
+//! ([check](../../docs/decisions/check.md)).
 //!
 //! Each file gets its findings (rule breaks, with a position and a fix) and its notes (what
 //! couldn't be judged, and why). A file that can't be checked at all is an error.
@@ -28,12 +28,12 @@ pub enum FileKind {
     Svg,
     /// Any other UTF-8 text file, judged as a theme.
     Theme,
-    /// A `.png`, `.jpg` or `.jpeg` file, judged as raster art (ADR-0009).
+    /// A `.png`, `.jpg` or `.jpeg` file, judged as raster art (the check decision).
     Raster,
 }
 
 /// Where a finding is: a 1-based line and column in a text file, or a pixel, counting from
-/// 0 at the top left, in raster art (ADR-0009).
+/// 0 at the top left, in raster art (the check decision).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(untagged)]
 pub enum Position {
@@ -87,7 +87,7 @@ pub enum FindingKind {
         percent_of_canvas: f64,
     },
     /// A colour, and colours near it, covering part of raster art, that isn't an art colour
-    /// or a blend of two (ADR-0009).
+    /// or a blend of two (the check decision).
     OffPaletteArea {
         /// The group's most common colour, as `#RRGGBB`.
         colour: String,
@@ -145,7 +145,7 @@ impl Report {
     }
 
     /// 0 when every file passes, 1 when there are findings, 2 when a file couldn't be
-    /// checked (ADR-0004).
+    /// checked (the check decision).
     pub fn exit_status(&self) -> u8 {
         if !self.errors.is_empty() {
             2

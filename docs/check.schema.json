@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/vixygrey/gildframe/blob/main/docs/check.schema.json",
   "title": "gildframe check --json",
-  "description": "The report `gildframe check --json` prints (ADR-0004, ADR-0009). The exit status says the same thing: 0 when every file passes, 1 when there are findings, 2 when a file couldn't be checked.",
+  "description": "The report `gildframe check --json` prints (the check decision). The exit status says the same thing: 0 when every file passes, 1 when there are findings, 2 when a file couldn't be checked.",
   "type": "object",
   "required": ["palette", "files", "errors"],
   "additionalProperties": false,
@@ -139,7 +139,7 @@
           "additionalProperties": false
         },
         {
-          "description": "A colour, and colours near it, covering at least 1% of raster art, that isn't an art colour or a blend of two (ADR-0009).",
+          "description": "A colour, and colours near it, covering at least 1% of raster art, that isn't an art colour or a blend of two (the check decision).",
           "properties": {
             "line": true,
             "column": true,

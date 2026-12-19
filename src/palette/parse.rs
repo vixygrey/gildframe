@@ -1,4 +1,4 @@
-//! Reads a palette from KDL source, strictly ([ADR-0003](../../docs/decisions/0003-palette-format.md)).
+//! Reads a palette from KDL source, strictly ([palette-format](../../docs/decisions/palette-format.md)).
 //!
 //! The reader collects every problem in the file rather than stopping at the first, and
 //! returns the palette only when there are none.
@@ -341,7 +341,7 @@ impl Reader<'_> {
         valid.then_some(roles)
     }
 
-    /// `paint "TARGET" { key "KEY" colour="COLOUR" ... }` (ADR-0011).
+    /// `paint "TARGET" { key "KEY" colour="COLOUR" ... }` (the paint decision).
     fn paint(&mut self, node: &KdlNode, references: &mut Vec<Reference>) -> Option<PaintBlock> {
         self.no_annotations(node);
         let (arguments, properties) = split(node);

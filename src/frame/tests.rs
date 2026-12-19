@@ -40,7 +40,7 @@ fn the_seed_comes_from_the_name_unless_given() {
 
 #[test]
 fn the_seed_derivation_is_fixed() {
-    // FNV-1a's published test vectors; a change here moves every room's petals (ADR-0006).
+    // FNV-1a's published test vectors; a change here moves every room's petals (the frame decision).
     assert_eq!(seed_for(""), 0xcbf2_9ce4_8422_2325);
     assert_eq!(seed_for("a"), 0xaf63_dc4c_8601_ec8c);
 }

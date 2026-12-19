@@ -1,4 +1,4 @@
-//! Theme files: every `#RRGGBB` or `#RRGGBBAA` must be a palette colour (ADR-0004).
+//! Theme files: every `#RRGGBB` or `#RRGGBBAA` must be a palette colour (the check decision).
 //!
 //! Colours written any other way aren't seen, and contrast isn't judged here: a theme file
 //! doesn't say which colour sits on which.

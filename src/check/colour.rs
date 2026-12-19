@@ -1,4 +1,4 @@
-//! Colour difference: sRGB to CIELAB (D65), and CIEDE2000 ΔE, as ADR-0009 judges raster
+//! Colour difference: sRGB to CIELAB (D65), and CIEDE2000 ΔE, as the check decision judges raster
 //! art with.
 
 use crate::palette::Hex;

@@ -1,5 +1,6 @@
-//! `palettes/estate.kdl` is the Estate palette (ADR-0002): it parses, it holds exactly the
-//! colours ADR-0002 lists, and the README's example is its art half, unchanged.
+//! `palettes/estate.kdl` is the Estate palette (docs/decisions/estate-palette.md): it parses,
+//! it holds exactly the colours docs/palette.md's table lists, and the README's example is its
+//! art half, unchanged.
 
 use std::collections::BTreeMap;
 
@@ -11,9 +12,10 @@ fn estate() -> Palette {
     Palette::parse(ESTATE, "palettes/estate.kdl").unwrap_or_else(|error| panic!("{error}"))
 }
 
-/// Name to `#RRGGBB` for every colour row of ADR-0002's table: `| name | `#RRGGBB` | roles |`.
-fn adr_colours() -> BTreeMap<String, String> {
-    include_str!("../docs/decisions/0002-one-estate-palette.md")
+/// Name to `#RRGGBB` for every colour row of docs/palette.md's Estate table:
+/// `| name | `#RRGGBB` | roles |`.
+fn listed_colours() -> BTreeMap<String, String> {
+    include_str!("../docs/palette.md")
         .lines()
         .filter_map(|line| {
             let cells: Vec<&str> = line.split('|').map(str::trim).collect();
@@ -29,15 +31,15 @@ fn estate_parses() {
 }
 
 #[test]
-fn estate_holds_exactly_the_colours_adr_0002_lists() {
+fn estate_holds_exactly_the_colours_the_reference_lists() {
     let file: BTreeMap<String, String> = estate()
         .colours()
         .iter()
         .map(|colour| (colour.name().to_string(), colour.value().to_string()))
         .collect();
-    let adr = adr_colours();
-    assert_eq!(adr.len(), 27, "ADR-0002 lists 27 colours");
-    assert_eq!(file, adr);
+    let listed = listed_colours();
+    assert_eq!(listed.len(), 27, "docs/palette.md lists 27 colours");
+    assert_eq!(file, listed);
 }
 
 #[test]

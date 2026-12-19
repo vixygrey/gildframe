@@ -1,11 +1,11 @@
-//! Advance widths for printable ASCII in the faces `frame` sets text in (ADR-0006).
+//! Advance widths for printable ASCII in the faces `frame` sets text in (the frame decision).
 //!
 //! Measured from the Liberation Fonts 2.1.5 TTF release (`liberation-fonts-ttf-2.1.5.tar.gz`,
 //! SHA-256 `7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0`) with fontTools
 //! 4.60.1, reading each face's `hmtx` width for the glyph its `cmap` maps U+0020 to U+007E
 //! to. They are identical to Arial, Times New Roman and Times New Roman Italic, which
 //! Liberation is metric-compatible with. Every face has 2048 units per em. The faces are
-//! bundled in `fonts/`, and a test holds these tables equal to them (ADR-0007).
+//! bundled in `fonts/`, and a test holds these tables equal to them (the render decision).
 
 /// Font units per em, for every face here.
 const UNITS_PER_EM: f64 = 2048.0;

@@ -1,5 +1,5 @@
 //! Palettes: named colours, the roles each one plays, and the rules for using them,
-//! read from a KDL file ([ADR-0003](../../docs/decisions/0003-palette-format.md)).
+//! read from a KDL file ([palette-format](../../docs/decisions/palette-format.md)).
 //!
 //! The format is documented in `docs/palette.md`.
 
@@ -20,7 +20,7 @@ pub struct Palette {
     paint: Vec<PaintBlock>,
 }
 
-/// The paint targets a palette's `paint` node may name ([ADR-0011](../../docs/decisions/0011-paint-and-json.md)).
+/// The paint targets a palette's `paint` node may name ([paint](../../docs/decisions/paint.md)).
 pub const PAINT_TARGETS: &[&str] = &["json"];
 
 /// A `paint` block: one target's renames of the palette's colours.
@@ -32,12 +32,12 @@ pub struct PaintBlock {
     pub keys: Vec<(String, Name)>,
 }
 
-/// The Estate palette's source, compiled in from `palettes/estate.kdl` (ADR-0002).
+/// The Estate palette's source, compiled in from `palettes/estate.kdl` (the estate-palette decision).
 pub const ESTATE_SOURCE: &str = include_str!("../../palettes/estate.kdl");
 
 impl Palette {
     /// The Estate palette, compiled in, which `check` uses unless given another
-    /// ([ADR-0004](../../docs/decisions/0004-check.md)).
+    /// ([check](../../docs/decisions/check.md)).
     pub fn estate() -> Self {
         // Invariant: `palettes/estate.kdl` parses; the `estate_parses` test fails the build's
         // tests otherwise, so this can't fail in a tested binary.
@@ -191,7 +191,7 @@ impl Hex {
 }
 
 /// A paint target's key: lowercase snake_case, a letter first, then letters, digits and
-/// single underscores, ending in a letter or digit (ADR-0011).
+/// single underscores, ending in a letter or digit (the paint decision).
 pub fn is_key(text: &str) -> bool {
     Name::new(&text.replace('_', "-")).is_some() && !text.contains('-')
 }

@@ -25,7 +25,7 @@ Gildframe keeps that likeness across everything you make. You describe your pale
 ## The palette
 
 A palette is colours **with jobs**, plus the rules for using them.
-This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is [`palettes/estate.kdl`](palettes/estate.kdl) ([ADR-0002](docs/decisions/0002-one-estate-palette.md)):
+This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is [`palettes/estate.kdl`](palettes/estate.kdl) ([estate-palette](docs/decisions/estate-palette.md)):
 
 ```kdl
 palette "estate" {
@@ -50,9 +50,11 @@ Bring your own: the file format is open and nothing about Estate is hard-coded.
 
 ## The brushes
 
+Each brush's options, rules and exit statuses are in [docs/commands.md](docs/commands.md); this section introduces them.
+
 ### `gildframe paint` — themes
 
-Prints a target's file for the palette, and checks that a committed one hasn't drifted ([ADR-0011](docs/decisions/0011-paint-and-json.md)):
+Prints a target's file for the palette, and checks that a committed one hasn't drifted ([paint](docs/decisions/paint.md)):
 
 ```sh
 gildframe paint json > theme/palette.json            # Hallow's palette
@@ -83,7 +85,7 @@ gildframe frame --name Hedgewitch --room "the grounds" \
 ```
 
 The palette's rules are followed automatically: the night-sky gradient, crimson only in small accents, five or six drifting petals. Never a flurry.
-A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif comes from its image-model art ([ADR-0005](docs/decisions/0005-image-model-art.md), [ADR-0006](docs/decisions/0006-placeholder-masthead.md)).
+A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif comes from its image-model art ([image-model-art](docs/decisions/image-model-art.md), [frame](docs/decisions/frame.md)).
 
 - **The same input draws the same SVG.** The petals' seed comes from the name; `--seed N` tries another arrangement.
 - **Every masthead passes `gildframe check`** against its palette, or isn't printed.
@@ -97,7 +99,7 @@ gildframe frame --size social --png --name Hedgewitch --room "the grounds" \
   --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-social-preview.png
 ```
 
-**Over a room's own art.** Once a room has its image-model art (made from `gildframe brief`'s prompt, with the text area left empty), `--art` sets the same text over it, and always prints PNG ([ADR-0010](docs/decisions/0010-text-over-art.md)):
+**Over a room's own art.** Once a room has its image-model art (made from `gildframe brief`'s prompt, with the text area left empty), `--art` sets the same text over it, and always prints PNG ([frame](docs/decisions/frame.md)):
 
 ```sh
 gildframe frame --art .assets/hedgewitch-art.png --name Hedgewitch --room "the grounds" \
@@ -117,12 +119,12 @@ gildframe render --scale 2 .assets/masthead.svg > .assets/masthead.png
 ```
 
 Text set in anything but Liberation Serif (regular or italic), Liberation Sans (regular), `serif` or `sans-serif`, bold text, and characters the faces don't have are refused, naming each problem, rather than quietly set in another font.
-An SVG with `<image>` elements is refused too, so rendering never reads another file ([ADR-0007](docs/decisions/0007-banner-and-png.md)).
+An SVG with `<image>` elements is refused too, so rendering never reads another file ([render](docs/decisions/render.md)).
 The fonts and their licence are in [fonts/](fonts/).
 
 ### `gildframe brief` — the commission
 
-Prints a ready-to-paste prompt for a room's image-model art, so its masthead and social preview can be as rich as an image model paints them ([ADR-0005](docs/decisions/0005-image-model-art.md), [ADR-0008](docs/decisions/0008-brief.md)).
+Prints a ready-to-paste prompt for a room's image-model art, so its masthead and social preview can be as rich as an image model paints them ([image-model-art](docs/decisions/image-model-art.md), [brief](docs/decisions/brief.md)).
 It works offline and needs no key:
 
 ```sh
@@ -147,12 +149,12 @@ gildframe check --palette my-palette.kdl --json art.svg
 
 - **The palette** is Estate, built in, unless `--palette FILE` names another.
 - **A `.svg` file is art**: every colour must be in the palette; petals marked with `id="petal"`, an id starting `petal-`, or `class="petal"` are counted against the `petals` rule; the saturated colour may fill only small accents, up to 1% of the canvas, and never text; and text must reach WCAG AA contrast on both ends of the background gradient.
-- **A `.png`, `.jpg` or `.jpeg` file is raster art**, such as an image model's painting, judged for colour only ([ADR-0009](docs/decisions/0009-raster-check.md)): a colour within ΔE 8 of an art colour, or of a blend of two, is on-palette, so glows and fades pass; a new hue covering 1% of the image or more is a finding, at the pixel `(x, y)` where it first appears. Its petals, and where its saturated colour is used, are for a person to review.
+- **A `.png`, `.jpg` or `.jpeg` file is raster art**, such as an image model's painting, judged for colour only ([check](docs/decisions/check.md)): a colour within ΔE 8 of an art colour, or of a blend of two, is on-palette, so glows and fades pass; a new hue covering 1% of the image or more is a finding, at the pixel `(x, y)` where it first appears. Its petals, and where its saturated colour is used, are for a person to review.
 - **Any other text file is a theme**: every `#RRGGBB` or `#RRGGBBAA` in it must be in the palette. Contrast isn't judged in themes, because a theme file doesn't say which colour sits on which.
 - **Each finding** prints as `FILE:LINE:COLUMN: what`, then what to do. Notes say what couldn't be judged, and why.
 - **`--json`** prints one report instead, described by [docs/check.schema.json](docs/check.schema.json).
 
-Its limits are in [ADR-0004](docs/decisions/0004-check.md) and [ADR-0009](docs/decisions/0009-raster-check.md): SVGs with CSS `<style>` sheets are refused, a path's size counts its curves' control points, and raster art is judged for colour, not shapes.
+Its limits are in [docs/commands.md](docs/commands.md#limits) and the [check](docs/decisions/check.md) decision: SVGs with CSS `<style>` sheets are refused, a path's size counts its curves' control points, and raster art is judged for colour, not shapes.
 
 ## Exit status
 

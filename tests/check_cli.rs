@@ -1,5 +1,5 @@
 //! `gildframe check` as people and Hedgewitch run it: exit statuses, the built-in palette
-//! and `--palette`, and `--json` against `docs/check.schema.json` (ADR-0004).
+//! and `--palette`, and `--json` against `docs/check.schema.json` (the check decision).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
