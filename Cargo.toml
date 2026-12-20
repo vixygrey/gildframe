@@ -17,5 +17,5 @@ svgtypes = "0.16.2"
 zune-jpeg = "0.5.15"
 
 [dev-dependencies]
-jsonschema = { version = "0.65.0", default-features = false }
+jsonschema = { version = "0.66.0", default-features = false }
 ttf-parser = "0.25.1"
