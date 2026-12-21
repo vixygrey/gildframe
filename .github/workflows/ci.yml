@@ -45,3 +45,9 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # Decision records and requirement areas, checked against Muniment's formats by a
+      # pinned Hedgewitch release (Muniment's ci.md). The base is checked on pull requests.
+      - name: Check decision records and requirement areas with hedgewitch tend
+        uses: vixygrey/hedgewitch@f6351a0302d96efb407145d917e72889d17c8140 # v0.3.0
+        with:
+          base: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
