@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-15
 area: check
 scope: repo
 ---
@@ -28,6 +27,6 @@ Decoding untrusted images is bounded at 50 million pixels.
 
 ## History
 
-- 2026-12-15: decided as ADR-0004; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0004-check.md).
+- 2026-12-15: first recorded, from [ADR-0004](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0004-check.md) (#10).
 - 2026-12-15: decided as ADR-0009, replacing ADR-0004's refusal of raster art; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0009-raster-check.md).
 - 2026-12-19: moved from ADR-0004 and ADR-0009 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).

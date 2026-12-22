@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-15
 area: palette
 scope: repo
 ---
@@ -29,5 +28,5 @@ Adding to the format, as the `paint` block did, changes this record.
 
 ## History
 
-- 2026-12-15: decided as ADR-0003; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0003-palette-format.md).
+- 2026-12-15: first recorded, from [ADR-0003](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0003-palette-format.md) (#2).
 - 2026-12-19: moved from ADR-0003 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).

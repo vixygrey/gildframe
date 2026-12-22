@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-15
 area: art
 scope: repo
 ---
@@ -31,5 +30,5 @@ Room alt text and READMEs say the art was made with an image model.
 
 ## History
 
-- 2026-12-15: decided as ADR-0005; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0005-image-model-art.md).
+- 2026-12-15: first recorded, from [ADR-0005](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0005-image-model-art.md) (#12).
 - 2026-12-19: moved from ADR-0005 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).

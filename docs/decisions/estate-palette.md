@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-15
 area: palette
 scope: repo
 ---
@@ -31,5 +30,5 @@ Until a room's paint target exists, its current file and `estate.kdl` are kept e
 
 ## History
 
-- 2026-12-15: decided as ADR-0002; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0002-one-estate-palette.md).
+- 2026-12-15: first recorded, from [ADR-0002](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0002-one-estate-palette.md) (#22).
 - 2026-12-19: moved from ADR-0002 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).
