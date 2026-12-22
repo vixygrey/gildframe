@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-15
 area: paint
 scope: repo
 ---
@@ -28,5 +27,5 @@ A room mustn't reformat a generated file; regenerate it instead.
 
 ## History
 
-- 2026-12-15: decided as ADR-0011; [its last text](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0011-paint-and-json.md).
+- 2026-12-15: first recorded, from [ADR-0011](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0011-paint-and-json.md) (#31).
 - 2026-12-19: moved from ADR-0011 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).
