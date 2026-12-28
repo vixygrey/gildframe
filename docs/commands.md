@@ -89,6 +89,8 @@ The catalogue:
 
 - **`hallow`**, the threshold: an arched doorway in Ink edged with Bone, on two stone steps, under a crescent moon. Seven Bone candles of different heights stand on the steps, each with a Leaf flame and its glow.
 
+- **`vixentec-site`**, the parlour: a large full moon behind a blossoming branch in Ink, which reaches in from the top right and down across the moon, with three twigs and seven blossoms, after the hero art on vixentec.com.
+
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 
 ### Sizes and PNG

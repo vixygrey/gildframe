@@ -141,6 +141,8 @@ pub enum MotifArg {
     MaleficaMcp,
     /// Hallow, the threshold: candles on a doorstep under a crescent moon.
     Hallow,
+    /// vixentec-site, the parlour: a full moon behind a blossoming branch.
+    VixentecSite,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
