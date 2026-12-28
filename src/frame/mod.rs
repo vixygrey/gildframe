@@ -468,7 +468,7 @@ fn header(svg: &mut String, layout: &Layout, text: &Masthead, comment: &str) {
     );
 }
 
-/// The name, room title, Crimson rule and tagline, as the estate's mastheads set them.
+/// The name, room title, accent rule and tagline, as the estate's mastheads set them.
 fn text_layer(
     svg: &mut String,
     layout: &Layout,

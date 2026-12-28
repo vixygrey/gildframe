@@ -38,7 +38,7 @@ fn estate_holds_exactly_the_colours_the_reference_lists() {
         .map(|colour| (colour.name().to_string(), colour.value().to_string()))
         .collect();
     let listed = listed_colours();
-    assert_eq!(listed.len(), 27, "docs/palette.md lists 27 colours");
+    assert_eq!(listed.len(), 26, "docs/palette.md lists 26 colours");
     assert_eq!(file, listed);
 }
 
@@ -53,12 +53,12 @@ fn estate_carries_the_master_guide_rules() {
             background.to.as_str(),
             background.direction
         ),
-        ("nightshade", "wine", Direction::Vertical)
+        ("shade", "moss", Direction::Vertical)
     );
     let saturated = rules.saturated.as_ref().expect("a saturated rule");
     assert_eq!(
         (saturated.only.as_str(), saturated.use_),
-        ("crimson", SaturatedUse::SmallAccents)
+        ("leaf", SaturatedUse::SmallAccents)
     );
     assert_eq!(rules.petals, Some(Petals { min: 5, max: 6 }));
 }

@@ -2,13 +2,13 @@
 <!-- Drawn by gildframe frame with the `gildframe` motif, the `estate` palette and seed 4989805533409062534. -->
 <title id="title">Gildframe, the gallery</title>
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060B"/><stop offset="1" stop-color="#3D0716"/></linearGradient>
-<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F6ECE4"/><stop offset=".7" stop-color="#F6ECE4"/><stop offset="1" stop-color="#F6ECE4" stop-opacity="0"/></radialGradient>
-<path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#F4B6C2"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2423"/><stop offset="1" stop-color="#41504A"/></linearGradient>
+<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F8F8F2"/><stop offset=".7" stop-color="#F8F8F2"/><stop offset="1" stop-color="#F8F8F2" stop-opacity="0"/></radialGradient>
+<path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#FFC2EC"/>
 </defs>
 <rect width="1280" height="640" fill="url(#sky)"/>
-<rect y="590" width="1280" height="50" fill="#0B0306"/>
-<g id="motif-gildframe" fill="none" stroke="#F6ECE4" stroke-linejoin="round" stroke-linecap="round">
+<rect y="590" width="1280" height="50" fill="#161A19"/>
+<g id="motif-gildframe" fill="none" stroke="#F8F8F2" stroke-linejoin="round" stroke-linecap="round">
 <rect x="894.8" y="287.4" width="230.4" height="299.5" stroke-width="4.6"/>
 <rect x="908.5" y="301.1" width="203" height="272.1" stroke-width="2.3"/>
 <rect x="919.2" y="311.8" width="181.6" height="250.8" stroke-width="1.5"/>
@@ -34,8 +34,8 @@
 <use href="#petal" transform="translate(702.9 482.1) rotate(25.7) scale(1.8)"/>
 <use href="#petal" transform="translate(644.7 214.7) rotate(111.4) scale(2)"/>
 <use href="#petal" transform="translate(777 197.2) rotate(49.7) scale(2.2)" opacity="0.8"/>
-<text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" letter-spacing="3" fill="#F6ECE4">Gildframe</text>
-<text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" letter-spacing="4" fill="#F4B6C2">the gallery</text>
-<line x1="96" y1="395" x2="474.7" y2="395" stroke="#C2185B" stroke-width="3"/>
-<text x="96" y="445" font-family="Liberation Sans, sans-serif" font-size="26" fill="#D9C3C8">One palette, hung in every room.</text>
+<text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" letter-spacing="3" fill="#F8F8F2">Gildframe</text>
+<text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" letter-spacing="4" fill="#FFC2EC">the gallery</text>
+<line x1="96" y1="395" x2="474.7" y2="395" stroke="#A8E88F" stroke-width="3"/>
+<text x="96" y="445" font-family="Liberation Sans, sans-serif" font-size="26" fill="#D5ECDC">One palette, hung in every room.</text>
 </svg>

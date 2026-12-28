@@ -43,16 +43,16 @@ fn status(output: &Output) -> i32 {
     output.status.code().expect("an exit status, not a signal")
 }
 
-/// Estate art with five marked petals, all on-palette, readable text, and a small Crimson accent.
+/// Estate art with five marked petals, all on-palette, readable text, and a small Leaf accent.
 const GOOD_ART: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
-<defs><path id="petal" d="M0 0 Q4 -4 8 0 Q4 4 0 0" fill="#F4B6C2"/></defs>
-<rect width="1200" height="300" fill="#14060B"/>
+<defs><path id="petal" d="M0 0 Q4 -4 8 0 Q4 4 0 0" fill="#FFC2EC"/></defs>
+<rect width="1200" height="300" fill="#1F2423"/>
 <use href="#petal" x="600" y="40"/><use href="#petal" x="650" y="80"/><use href="#petal" x="700" y="60"/>
 <use href="#petal" x="760" y="90"/><use href="#petal" x="820" y="50"/>
-<rect x="900" y="150" width="6" height="10" fill="#C2185B"/>
-<text x="60" y="140" font-size="64" fill="#F6ECE4">Gildframe</text>
-<text x="64" y="180" font-size="24" fill="#F4B6C2">the gallery</text>
-<text x="64" y="220" font-size="18" fill="#D9C3C8">One palette, hung in every room.</text>
+<rect x="900" y="150" width="6" height="10" fill="#A8E88F"/>
+<text x="60" y="140" font-size="64" fill="#F8F8F2">Gildframe</text>
+<text x="64" y="180" font-size="24" fill="#FFC2EC">the gallery</text>
+<text x="64" y="220" font-size="18" fill="#D5ECDC">One palette, hung in every room.</text>
 </svg>
 "##;
 
@@ -60,7 +60,7 @@ const GOOD_ART: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 fn good_art_and_themes_pass_against_estate() {
     let folder = Folder::new("pass");
     let art = folder.file("masthead.svg", GOOD_ART);
-    let theme = folder.file("kitty.conf", "background #14060B\nforeground #F6ECE4\n");
+    let theme = folder.file("kitty.conf", "background #262B2A\nforeground #F8F8F2\n");
     let output = check(&[&art, &theme]);
     assert_eq!(
         status(&output),
@@ -148,8 +148,8 @@ fn json_matches_the_schema_for_every_kind_of_finding_note_and_error() {
         "all.svg",
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <rect width="100" height="100" fill="#123456"/>
-<rect width="50" height="50" fill="#C2185B"/>
-<text font-size="12" fill="#C2185B">red</text>
+<rect width="50" height="50" fill="#A8E88F"/>
+<text font-size="12" fill="#A8E88F">red</text>
 <text font-size="12" fill="#8F6B78">dim</text>
 <text fill="url(#g)">gradient</text>
 </svg>
@@ -281,7 +281,7 @@ fn paint_json_round_trips_through_check() {
         String::from_utf8_lossy(&output.stderr)
     );
 
-    let drifted = folder.file("drifted.json", &painted.replace("#14060b", "#000000"));
+    let drifted = folder.file("drifted.json", &painted.replace("#262b2a", "#000000"));
     let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
         .args(["paint", "json", "--check"])
         .arg(&drifted)
@@ -289,6 +289,6 @@ fn paint_json_round_trips_through_check() {
         .expect("gildframe runs");
     assert_eq!(status(&output), 1);
     assert!(
-        String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #14060b")
+        String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #262b2a")
     );
 }

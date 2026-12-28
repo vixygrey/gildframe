@@ -149,7 +149,7 @@ pub enum ProblemKind {
     NoColours,
     /// Something that may appear once appears again.
     Duplicate {
-        /// What is duplicated, such as "colour `wine`" or "the `petals` rule".
+        /// What is duplicated, such as "colour `moss`" or "the `petals` rule".
         what: String,
         /// Where it first appeared.
         first_line: usize,
