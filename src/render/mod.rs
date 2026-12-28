@@ -91,18 +91,6 @@ pub fn png(svg: &str, scale: f32) -> Result<Vec<u8>, Error> {
         .map_err(|e| Error::Encode(e.to_string()))
 }
 
-/// Renders `svg` over what `canvas` already holds, at `scale` times its own size
-/// ([frame](../../docs/decisions/frame.md)).
-pub fn over(svg: &str, scale: f32, canvas: &mut Pixmap) -> Result<(), Error> {
-    let tree = tree(svg)?;
-    resvg::render(
-        &tree,
-        Transform::from_scale(scale, scale),
-        &mut canvas.as_mut(),
-    );
-    Ok(())
-}
-
 /// Parses `svg` with the bundled faces only, refusing linked images and text they can't set.
 fn tree(svg: &str) -> Result<Tree, Error> {
     let document = roxmltree::Document::parse(svg).map_err(|e| Error::Svg(e.to_string()))?;

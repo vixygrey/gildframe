@@ -54,15 +54,14 @@ impl Format {
     }
 }
 
-/// Decoded pixels: the size, and straight (not premultiplied) RGBA, row by row.
-pub(crate) struct Image {
-    pub(crate) width: u32,
-    pub(crate) height: u32,
-    pub(crate) rgba: Vec<[u8; 4]>,
+/// Decoded pixels: the width, and straight (not premultiplied) RGBA, row by row.
+struct Image {
+    width: u32,
+    rgba: Vec<[u8; 4]>,
 }
 
 /// Decodes PNG or JPEG art, refusing an image over the pixel limit from its header.
-pub(crate) fn decode(bytes: &[u8], format: Format) -> Result<Image, Uncheckable> {
+fn decode(bytes: &[u8], format: Format) -> Result<Image, Uncheckable> {
     match format {
         Format::Png => decode_png(bytes),
         Format::Jpeg => decode_jpeg(bytes),
@@ -169,7 +168,7 @@ pub(crate) fn check(
             message: format!(
                 "{colour} and colours near it cover {percent}% of the art, and aren't an art colour or a blend of two; the nearest art colour is {name}, ΔE {distance}"
             ),
-            fix: "repaint that area in the palette's art colours, or make the art again from `gildframe brief`'s prompt".to_owned(),
+            fix: "draw that area in the palette's art colours".to_owned(),
             kind: FindingKind::OffPaletteArea {
                 colour: colour.to_string(),
                 percent_of_image: percent,
@@ -320,11 +319,7 @@ fn decode_png(bytes: &[u8]) -> Result<Image, Uncheckable> {
             ));
         }
     };
-    Ok(Image {
-        width,
-        height,
-        rgba,
-    })
+    Ok(Image { width, rgba })
 }
 
 fn decode_jpeg(bytes: &[u8]) -> Result<Image, Uncheckable> {
@@ -363,11 +358,7 @@ fn decode_jpeg(bytes: &[u8]) -> Result<Image, Uncheckable> {
             ));
         }
     };
-    Ok(Image {
-        width,
-        height,
-        rgba,
-    })
+    Ok(Image { width, rgba })
 }
 
 #[cfg(test)]
