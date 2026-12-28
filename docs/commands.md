@@ -79,6 +79,7 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 The catalogue:
 
 - **`vixygrey`**, the front gate: a gothic manor in Ink against a full moon, with a spired central tower, two side towers, iron cresting on its ridges, eight lit windows, a porch, and ferns at its foot. A blossoming branch reaches across the moon from the top right, with five blossoms.
+
 - **`wychhollow`**, the manor: a gabled manor in Ink with two spired towers, standing under a full moon, with a round lit window in its gable, three lit arched windows below, and one in each tower.
 
 - **`briarcrypt`**, the strongroom: an arched iron door in Ink and Bone line-work, with planks, two riveted straps, and a keyhole glowing Leaf at its heart. Thorned briars with leaves climb both sides and over the arch.
@@ -94,7 +95,9 @@ The catalogue:
 - **`hedgewitch`**, the grounds: a rounded briar hedge in Ink with thorns along its crown, under a crescent moon, with a pair of shears in Bone resting open on top and one pressed blossom on its face.
 
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
+
 - **`wyrdleaf`**, the library: an open book in Ink edged with Bone, its pages ruled with faint lines, its lower edge rooting in Bone down into the ground band, and a Leaf thread arcing from one page to the other.
+
 - **`quickening`**, the nursery: an arched window in Bone line-work with a crescent moon in its upper pane, over a sill in Ink. A clay pot on the sill holds a seedling with two Leaf leaves, and a petal rests on the sill beside it; the petal is one of the piece's petals.
 
 ### Sizes and PNG
