@@ -309,3 +309,157 @@ fn text_that_reaches_the_motif_is_refused() {
     assert!(matches!(error, Error::TooLong { .. }), "{error:?}");
     assert!(error.to_string().contains("moon or motif"), "{error}");
 }
+
+fn gildframe_with_its_motif() -> Masthead<'static> {
+    Masthead {
+        motif: Some(Motif::Gildframe),
+        ..gildframe()
+    }
+}
+
+#[test]
+fn the_art_is_drawn_in_layers_back_to_front() {
+    let svg = draw(&gildframe_with_its_motif());
+    let at = |needle: &str| {
+        svg.find(needle)
+            .unwrap_or_else(|| panic!("the SVG draws {needle}"))
+    };
+    let order = [
+        at(r#"fill="url(#sky)""#),
+        at(r#"opacity=".28""#),
+        at(r#"opacity=".55""#),
+        at(r#"<rect y="268""#),
+        at(r#"<g id="motif-gildframe""#),
+        at(r#"filter="url(#mist)""#),
+        // The motif draws a petal of its own; the drifting ones come after the mist.
+        svg.rfind(r##"<use href="#petal""##)
+            .expect("drifting petals"),
+        at(r#"filter="url(#grain)""#),
+        at("<text"),
+    ];
+    assert!(order.is_sorted(), "{order:?}");
+}
+
+#[test]
+fn the_layers_leave_every_rooms_petals_where_they_were() {
+    // Gildframe's own petals before the layers were added (#28): hills and grain are drawn
+    // after the petals, from the same generator.
+    let before = [
+        r##"<use href="#petal" transform="translate(1027.2 264) rotate(115) scale(1.2)"/>"##,
+        r##"<use href="#petal" transform="translate(622 151.1) rotate(16.6) scale(1.2)" opacity="0.9"/>"##,
+        r##"<use href="#petal" transform="translate(478 224.4) rotate(111.4) scale(1.6)"/>"##,
+        r##"<use href="#petal" transform="translate(616.6 215.4) rotate(25.7) scale(1.2)"/>"##,
+        r##"<use href="#petal" transform="translate(482.2 110.6) rotate(111.4) scale(1.4)"/>"##,
+        r##"<use href="#petal" transform="translate(788 103.8) rotate(49.7) scale(1.5)" opacity="0.8"/>"##,
+    ];
+    let svg = draw(&gildframe_with_its_motif());
+    let petals: Vec<&str> = svg
+        .lines()
+        .filter(|line| line.starts_with(r##"<use href="#petal""##))
+        .collect();
+    assert_eq!(petals, before);
+}
+
+#[test]
+fn the_hills_mist_and_grain_follow_the_seed() {
+    let layers = |seed| {
+        let svg = draw(&Masthead {
+            seed: Some(seed),
+            ..gildframe()
+        });
+        svg.lines()
+            .filter(|line| {
+                line.contains(r#"opacity=".28""#)
+                    || line.contains(r#"opacity=".55""#)
+                    || line.contains("feTurbulence")
+            })
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        layers(7).len(),
+        4,
+        "two hills, the mist's and the grain's noise"
+    );
+    assert_eq!(layers(7), layers(7));
+    for (one, other) in layers(7).iter().zip(layers(8)) {
+        assert_ne!(*one, other, "another seed moves each layer");
+    }
+}
+
+#[test]
+fn the_mist_stays_clear_of_the_text() {
+    for size in [Size::Masthead, Size::Social] {
+        let text = Masthead {
+            size,
+            ..gildframe()
+        };
+        let layout = size.layout();
+        let measured = measure(layout, &text).unwrap_or_else(|error| panic!("{error}"));
+        let svg = draw(&text);
+        let mist = svg
+            .lines()
+            .find(|line| line.contains(r#"filter="url(#mist)""#))
+            .expect("the mist is drawn");
+        let x: f64 = mist
+            .split(r#"<rect x=""#)
+            .nth(1)
+            .and_then(|rest| rest.split('"').next())
+            .and_then(|x| x.parse().ok())
+            .expect("the mist's x");
+        assert!(
+            x > measured.text_end(),
+            "{size:?}: {x} at {}",
+            measured.text_end()
+        );
+    }
+}
+
+#[test]
+fn the_layers_take_their_colours_from_the_palettes_roles() {
+    let svg = draw(&gildframe());
+    let palette = Palette::estate();
+    let role = |name: &str| colour(&palette, name).to_string();
+    assert!(
+        svg.contains(&format!(r#"<feFlood flood-color="{}"/>"#, role("tagline"))),
+        "Mist"
+    );
+    assert!(
+        svg.contains(&format!(r#"<feFlood flood-color="{}"/>"#, role("moon"))),
+        "Bone grain"
+    );
+    assert!(
+        svg.contains(&format!(r#"fill="{}" opacity=".28""#, role("ground"))),
+        "Ink hills"
+    );
+}
+
+#[test]
+fn every_glow_is_blurred_in_the_accent_colour() {
+    let accent = colour(&Palette::estate(), "accent").to_string();
+    for motif in [
+        Motif::Vixygrey,
+        Motif::Wychhollow,
+        Motif::Briarcrypt,
+        Motif::HexwardMcp,
+        Motif::Hallow,
+    ] {
+        let svg = draw(&Masthead {
+            motif: Some(motif),
+            ..gildframe()
+        });
+        let glows: Vec<&str> = svg
+            .lines()
+            .filter(|line| line.contains(r#"filter="url(#glow)""#))
+            .collect();
+        assert!(!glows.is_empty(), "{motif:?} glows");
+        assert!(
+            glows.iter().all(|line| line.contains(&accent)),
+            "{motif:?}: {glows:?}"
+        );
+        assert!(
+            !svg.contains(r#"opacity=".18""#),
+            "{motif:?} keeps a flat glow"
+        );
+    }
+}

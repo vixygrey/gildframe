@@ -1,8 +1,9 @@
 //! `gildframe frame`: a placeholder masthead, code-drawn from a palette
 //! ([frame](../../docs/decisions/frame.md)).
 //!
-//! It draws the sky, a moon with its halo, the ground band, five or six petals and the
-//! text, and borrows no room's motif. The same input always gives the same SVG.
+//! It draws, back to front, the sky, a moon with its halo, distant hills, the ground band, a
+//! room's motif or none, low mist, five or six petals, a fine grain and the text
+//! ([art](../../docs/decisions/art.md)). The same input always gives the same SVG.
 
 mod metrics;
 mod motif;
@@ -268,6 +269,9 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         .map_or(5, |p| p.min + random.below(p.max - p.min + 1));
     let drifting = petal_count.saturating_sub(text.motif.map_or(0, Motif::petals));
     let petals = place_petals(layout, &mut random, drifting, measured.text_end());
+    // Drawn after the petals from the same generator, so no room's petals move (#28).
+    let hills = hills(layout, &mut random);
+    let (mist_seed, grain_seed) = (random.below(10_000), random.below(10_000));
 
     let mut svg = String::new();
     header(
@@ -309,6 +313,14 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             colour("petal")
         ),
     );
+    let mist = Mist::new(layout, measured.text_end());
+    layer_defs(
+        &mut svg,
+        layout,
+        &mist,
+        (mist_seed, grain_seed),
+        (moon, colour("tagline")),
+    );
     push_line(&mut svg, format_args!("</defs>"));
     push_line(
         &mut svg,
@@ -323,6 +335,15 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             format_args!(
                 r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
                 layout.moon_x, layout.moon_y, layout.moon_r
+            ),
+        );
+    }
+    for (d, opacity) in hills.iter().zip(HILL_OPACITY) {
+        push_line(
+            &mut svg,
+            format_args!(
+                r#"<path d="{d}" fill="{}" opacity="{opacity}"/>"#,
+                colour("ground")
             ),
         );
     }
@@ -348,6 +369,16 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             },
         );
     }
+    push_line(
+        &mut svg,
+        format_args!(
+            r#"<g mask="url(#mist-edge)"><rect x="{}" y="{}" width="{}" height="{}" filter="url(#mist)" mask="url(#mist-fade)" opacity="{MIST_OPACITY}"/></g>"#,
+            num(mist.x),
+            num(mist.y),
+            num(mist.width),
+            num(mist.height)
+        ),
+    );
     for petal in &petals {
         let opacity = if petal.opacity < 1.0 {
             format!(r#" opacity="{}""#, num(petal.opacity))
@@ -365,6 +396,13 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             ),
         );
     }
+    push_line(
+        &mut svg,
+        format_args!(
+            r#"<rect width="{}" height="{}" filter="url(#grain)" opacity="{GRAIN_OPACITY}"/>"#,
+            layout.width, layout.height
+        ),
+    );
     text_layer(&mut svg, layout, palette, text, &measured);
     push_line(&mut svg, format_args!("</svg>"));
 
@@ -602,6 +640,125 @@ fn place_petals(layout: &Layout, random: &mut SplitMix64, count: u32, text_end: 
         });
     }
     petals
+}
+
+/// How opaque the far hills and the near hills are: Ink fading into the sky with distance.
+const HILL_OPACITY: [&str; 2] = [".28", ".55"];
+
+/// How opaque the mist and the grain are at their strongest.
+const MIST_OPACITY: &str = ".35";
+const GRAIN_OPACITY: &str = ".08";
+
+/// Two lines of distant hills, far then near, as closed paths down to the ground band: a
+/// gentle swell with a ragged crest, from the seed, scaled to the art's size.
+fn hills(layout: &Layout, random: &mut SplitMix64) -> [String; 2] {
+    let pad = layout.padding;
+    // (Rise above the ground band, height of the swell, raggedness, step between points.)
+    let lines = [
+        (34.0 * pad, 40.0 * pad, 10.0 * pad, 24.0 * pad),
+        (10.0 * pad, 22.0 * pad, 7.0 * pad, 16.0 * pad),
+    ];
+    lines.map(|(rise, swell, ragged, step)| {
+        let base = layout.ground_top - rise;
+        let phase = random.between(0.0, std::f64::consts::TAU);
+        let waves = random.between(2.5, 4.0);
+        let mut d = format!("M0 {}", num(layout.ground_top));
+        let mut x = 0.0;
+        while x < layout.width + step {
+            let x_here = x.min(layout.width);
+            let along = x_here / layout.width * waves * std::f64::consts::TAU;
+            let crest = 0.5 + 0.35 * (along + phase).sin() + 0.15 * (2.3 * along - phase).sin();
+            let y = base - swell * crest - random.between(0.0, ragged);
+            d.push_str(&format!(" L{} {}", num(x_here), num(y)));
+            x += step;
+        }
+        d.push_str(&format!(
+            " L{} {} Z",
+            num(layout.width),
+            num(layout.ground_top)
+        ));
+        d
+    })
+}
+
+/// The mist's band: above the ground band, from just past the text to the right edge, so it
+/// never lies behind the text.
+struct Mist {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+}
+
+impl Mist {
+    fn new(layout: &Layout, text_end: f64) -> Self {
+        let pad = layout.padding;
+        let x = text_end + 30.0 * pad;
+        let height = 90.0 * pad;
+        Self {
+            x,
+            y: layout.ground_top - height,
+            width: layout.width - x,
+            height,
+        }
+    }
+}
+
+/// The filters and masks the layers draw with: the motifs' glow, the mist and the grain.
+/// Each takes its colour from `flood-color` or `stop-color`, palette colours `check` reads.
+fn layer_defs(
+    svg: &mut String,
+    layout: &Layout,
+    mist: &Mist,
+    (mist_seed, grain_seed): (u32, u32),
+    (moon, haze): (crate::palette::Hex, crate::palette::Hex),
+) {
+    let pad = layout.padding;
+    push_line(
+        svg,
+        format_args!(
+            r#"<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<filter id="mist" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="{} {}" numOctaves="3" seed="{mist_seed}"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.75" result="wisps"/><feFlood flood-color="{haze}"/><feComposite in2="wisps" operator="in"/></filter>"#,
+            0.004 / pad,
+            0.03 / pad
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="{grain_seed}"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="specks"/><feFlood flood-color="{moon}"/><feComposite in2="specks" operator="in"/></filter>"#
+        ),
+    );
+    // The mist fades in from its top and from its left edge, so it has no hard edge.
+    push_line(
+        svg,
+        format_args!(
+            r#"<linearGradient id="mist-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{moon}" stop-opacity="0"/><stop offset="1" stop-color="{moon}"/></linearGradient>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<linearGradient id="mist-across" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{moon}" stop-opacity="0"/><stop offset=".3" stop-color="{moon}"/></linearGradient>"#
+        ),
+    );
+    for (id, gradient) in [("mist-fade", "mist-down"), ("mist-edge", "mist-across")] {
+        push_line(
+            svg,
+            format_args!(
+                r#"<mask id="{id}"><rect x="{}" y="{}" width="{}" height="{}" fill="url(#{gradient})"/></mask>"#,
+                num(mist.x),
+                num(mist.y),
+                num(mist.width),
+                num(mist.height)
+            ),
+        );
+    }
 }
 
 /// SplitMix64: a small, fixed generator, so a dependency update never moves a room's
