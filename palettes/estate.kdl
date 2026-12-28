@@ -49,6 +49,48 @@ palette "estate" {
         key "blush" colour="blossom"
     }
 
+    paint "starship" {
+        key "bg"    colour="grove"
+        key "fg"    colour="bone"
+        key "muted" colour="mist"
+        key "blush" colour="blossom"
+    }
+
+    // Hallow's kitty colours, setting by setting. Sakura Grove has no mint, so the terminal's
+    // greens are Leaf.
+    paint "kitty" {
+        key "background"              colour="grove"
+        key "foreground"              colour="bone"
+        key "selection_background"    colour="selection"
+        key "selection_foreground"    colour="bone"
+        key "cursor"                  colour="rose"
+        key "cursor_text_color"       colour="grove"
+        key "url_color"               colour="cyan"
+        key "color0"                  colour="panel-soft"
+        key "color1"                  colour="red"
+        key "color2"                  colour="leaf"
+        key "color3"                  colour="yellow"
+        key "color4"                  colour="lilac"
+        key "color5"                  colour="rose"
+        key "color6"                  colour="cyan"
+        key "color7"                  colour="bone"
+        key "color8"                  colour="comment"
+        key "color9"                  colour="red"
+        key "color10"                 colour="leaf"
+        key "color11"                 colour="yellow"
+        key "color12"                 colour="lilac"
+        key "color13"                 colour="blossom"
+        key "color14"                 colour="cyan"
+        key "color15"                 colour="white"
+        key "active_border_color"     colour="rose"
+        key "inactive_border_color"   colour="moss"
+        key "active_tab_foreground"   colour="grove"
+        key "active_tab_background"   colour="lilac"
+        key "inactive_tab_foreground" colour="mist"
+        key "inactive_tab_background" colour="panel-soft"
+        key "tab_bar_background"      colour="grove"
+    }
+
     rules {
         background "gradient" from="shade" to="moss" direction="vertical"
         saturated only="leaf" use="small-accents"

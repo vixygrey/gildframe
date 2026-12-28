@@ -136,16 +136,22 @@ With `--png`, also standard output on a terminal.
 
 - **`gildframe paint TARGET [--palette FILE]`** prints the target's file for the palette (Estate by default) to standard output. Every later target takes the same shape.
 
-- **`--check FILE`** compares a committed file with what `paint` would print, byte for byte. It exits 0 when they match, and 1 when they differ, saying which keys were added, removed or changed where it can read the file (a `json` file's `colors`, or a `css` file's `:root` properties), or that it differs where it can't.
+- **`--check FILE`** compares a committed file with what `paint` would print, byte for byte. It exits 0 when they match, and 1 when they differ, saying which keys were added, removed or changed where it can read the file (a `json` file's `colors`, a `css` file's `:root` properties, a `kitty` file's settings, or a `starship` file's `[palettes.…]` table), or that it differs where it can't.
 
 - **The `json` target** prints `{"name": PALETTE, "colors": {KEY: "#rrggbb", ...}}` with every palette colour, in palette order, values in lowercase hex, two-space indented, ending in a newline.
 
 - **The `css` target** prints a stylesheet of its own: a comment saying it was generated from the palette and mustn't be edited, then one `:root` block with a custom property for every palette colour, `--KEY: #rrggbb;`, in palette order, values in lowercase hex, two-space indented, ending in a newline. A room loads it beside its own stylesheet.
 
-- **A key is the colour's name**, in snake_case for `json` (`panel-soft` becomes `panel_soft`) and as it is for `css` (`--panel-soft`), unless the palette renames it.
+- **The `starship` target** prints a comment saying it was generated, then a `[palettes.PALETTE]` table with `KEY = "#rrggbb"` for every palette colour, in palette order, values in lowercase hex, ending in a newline. Starship can't include another file, so a room adds the table to its own layout, as its build or install puts the layout in place, and selects it with `palette = "PALETTE"`.
+
+- **The `kitty` target** prints a colours file for kitty's `include`: a comment saying it was generated, then one `SETTING #rrggbb` line for each setting the palette's `paint "kitty"` block maps, in the block's order, values in lowercase hex, ending in a newline. The block must map `color0` to `color15`; without them, `paint kitty` exits 2 naming the ones it lacks. A room's other kitty settings stay in its own config, which includes this file.
+
+- **kitty's colour settings** a `paint "kitty"` block may map are `color0` to `color255`, `foreground`, `background`, `selection_foreground`, `selection_background`, `cursor`, `cursor_text_color`, `cursor_trail_color`, `url_color`, `active_border_color`, `inactive_border_color`, `bell_border_color`, `visual_bell_color`, `active_tab_foreground`, `active_tab_background`, `inactive_tab_foreground`, `inactive_tab_background`, `tab_bar_background`, `tab_bar_margin_color`, and `mark1_foreground` to `mark3_background`.
+
+- **A key is the colour's name**, in snake_case for `json` and `starship` (`panel-soft` becomes `panel_soft`) and as it is for `css` (`--panel-soft`), unless the palette renames it. `kitty` writes only the settings its block maps.
 
 - **The palette's `paint` blocks** rename keys for a target, at most one block per target; [palette.md](palette.md#paint) is its reference.
 
-- **`estate.kdl` renames four in each target:** `bg` for grove, `fg` for bone, `muted` for mist and `blush` for blossom, the keys Hallow's files and vixentec-site's stylesheet use for those jobs.
+- **`estate.kdl` renames four in each keyed target:** `bg` for grove, `fg` for bone, `muted` for mist and `blush` for blossom, the keys Hallow's files and vixentec-site's stylesheet use for those jobs. Its `paint "kitty"` block maps kitty's settings as Hallow's kitty config did, with Leaf in the terminal's green slots, `color2` and `color10`, since Sakura Grove has no mint.
 
-Exit status: 0 when the file is printed or matches; 1 when `--check` finds drift; 2 for a usage error, an invalid palette, or a file `--check` can't read.
+Exit status: 0 when the file is printed or matches; 1 when `--check` finds drift; 2 for a usage error, an invalid palette, two colours with the same key, a `kitty` block missing any of `color0` to `color15`, or a file `--check` can't read.
