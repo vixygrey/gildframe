@@ -20,6 +20,8 @@ pub enum Motif {
     Briarcrypt,
     /// Hexward, the scrying room: a unicursal hexagram sigil in a hexagon, a crescent at its heart.
     HexwardMcp,
+    /// Malefica, the inquest: scales before a full moon, weighing a petal against a gem.
+    MaleficaMcp,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -41,6 +43,7 @@ impl Motif {
             Self::Wychhollow => "wychhollow",
             Self::Briarcrypt => "briarcrypt",
             Self::HexwardMcp => "hexward-mcp",
+            Self::MaleficaMcp => "malefica-mcp",
             Self::Gildframe => "gildframe",
         }
     }
@@ -52,6 +55,7 @@ impl Motif {
             Self::Wychhollow => 0,
             Self::Briarcrypt => 0,
             Self::HexwardMcp => 0,
+            Self::MaleficaMcp => 1,
             Self::Gildframe => 1,
         }
     }
@@ -65,6 +69,7 @@ impl Motif {
             Self::Wychhollow => in_local_units(svg, &slot, self, |svg| manor(svg, colours)),
             Self::Briarcrypt => in_local_units(svg, &slot, self, |svg| strongroom(svg, colours)),
             Self::HexwardMcp => in_local_units(svg, &slot, self, |svg| scrying_room(svg, colours)),
+            Self::MaleficaMcp => in_local_units(svg, &slot, self, |svg| inquest(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -700,4 +705,42 @@ fn scrying_room(svg: &mut String, colours: &Colours) {
         );
     }
     crescent(svg, colours, (-3.0, SIGIL_CENTRE), 11.0);
+}
+
+/// The inquest's scales, in Ink: the foot, the post, the beam, and the two pans.
+const SCALES: [&str; 5] = [
+    "M-26 0 L-18 -10 H18 L26 0 Z",
+    "M-3.5 -170 H3.5 V-8 H-3.5 Z M-7 -172 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z",
+    "M-84 -144 L84 -156 L84 -151 L-84 -139 Z",
+    "M-104 -84 H-56 A24 12 0 0 1 -104 -84 Z",
+    "M56 -96 H104 A24 12 0 0 1 56 -96 Z",
+];
+
+/// The chains from the beam's ends to the pans.
+const CHAINS: &str = "M-80 -141 L-100 -84 M-80 -141 L-60 -84 M80 -153 L60 -96 M80 -153 L100 -96";
+
+/// Malefica's motif, the inquest: scales in Ink before a full moon, weighing a petal, low
+/// in the left pan, against a gem in the accent colour, high in the right.
+fn inquest(svg: &mut String, colours: &Colours) {
+    let ink = colours.ink;
+    full_moon(svg, 0.0, -158.0, 64.0);
+    paths(svg, format_args!(r#"fill="{ink}""#), &SCALES);
+    push_line(
+        svg,
+        format_args!(r#"<path d="{CHAINS}" stroke="{ink}" stroke-width="1.4" fill="none"/>"#),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M80 -112 L86 -104 L80 -96 L74 -104 Z" fill="{}"/>"#,
+            colours.accent
+        ),
+    );
+    // The petal in the low pan, one of the piece's petals.
+    push_line(
+        svg,
+        format_args!(
+            r##"<use href="#petal" transform="translate(-80 -92) rotate(80) scale(.75)"/>"##
+        ),
+    );
 }

@@ -137,6 +137,8 @@ pub enum MotifArg {
     Briarcrypt,
     /// Hexward, the scrying room: a unicursal hexagram in a hexagon, a crescent at its heart.
     HexwardMcp,
+    /// Malefica, the inquest: scales before a full moon, weighing a petal against a gem.
+    MaleficaMcp,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
