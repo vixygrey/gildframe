@@ -85,6 +85,8 @@ The catalogue:
 
 - **`hexward-mcp`**, the scrying room: a unicursal hexagram glowing Leaf, drawn in one line, inside a hexagon in Ink edged with Bone that stands on its lower point, with a Bone crescent at its heart.
 
+- **`malefica-mcp`**, the inquest: a set of scales in Ink before a full moon, its beam tipped so the pan holding a petal sinks and the pan holding a Leaf gem rides high. The petal is one of the piece's petals.
+
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 
 ### Sizes and PNG

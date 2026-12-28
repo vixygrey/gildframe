@@ -170,6 +170,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
             MotifArg::Wychhollow => Motif::Wychhollow,
             MotifArg::Briarcrypt => Motif::Briarcrypt,
             MotifArg::HexwardMcp => Motif::HexwardMcp,
+            MotifArg::MaleficaMcp => Motif::MaleficaMcp,
             MotifArg::Gildframe => Motif::Gildframe,
         }),
     };
