@@ -26,6 +26,8 @@ pub enum Motif {
     Hallow,
     /// vixentec-site, the parlour: a full moon behind a blossoming branch.
     VixentecSite,
+    /// Hedgewitch, the grounds: a briar hedge under a crescent moon, shears resting on it, one pressed blossom.
+    Hedgewitch,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -50,6 +52,7 @@ impl Motif {
             Self::MaleficaMcp => "malefica-mcp",
             Self::Hallow => "hallow",
             Self::VixentecSite => "vixentec-site",
+            Self::Hedgewitch => "hedgewitch",
             Self::Gildframe => "gildframe",
         }
     }
@@ -64,6 +67,7 @@ impl Motif {
             Self::MaleficaMcp => 1,
             Self::Hallow => 0,
             Self::VixentecSite => 0,
+            Self::Hedgewitch => 0,
             Self::Gildframe => 1,
         }
     }
@@ -80,6 +84,7 @@ impl Motif {
             Self::MaleficaMcp => in_local_units(svg, &slot, self, |svg| inquest(svg, colours)),
             Self::Hallow => in_local_units(svg, &slot, self, |svg| threshold(svg, colours)),
             Self::VixentecSite => in_local_units(svg, &slot, self, |svg| parlour(svg, colours)),
+            Self::Hedgewitch => in_local_units(svg, &slot, self, |svg| grounds(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -861,4 +866,62 @@ fn parlour(svg: &mut String, colours: &Colours) {
     for (at, s) in PARLOUR_BLOSSOMS {
         blossom(svg, colours, at, s);
     }
+}
+
+/// The grounds' hedge, in Ink: a row of rounded crowns along the ground.
+const HEDGE: &str = "M-102 0 V-40 C-100 -58 -86 -64 -72 -60 C-66 -78 -46 -82 -34 -70 C-24 -88 0 -90 12 -74 C24 -86 46 -84 52 -68 C66 -76 86 -70 90 -56 C100 -54 104 -46 102 -38 V0 Z";
+
+/// Thorns along the hedge's crown: where each sits, and the way it leans, in degrees.
+const HEDGE_THORNS: [(f64, f64, f64); 7] = [
+    (-90.0, -50.0, -30.0),
+    (-60.0, -70.0, 10.0),
+    (-30.0, -78.0, -20.0),
+    (0.0, -84.0, 0.0),
+    (30.0, -80.0, 15.0),
+    (60.0, -70.0, 30.0),
+    (88.0, -60.0, 40.0),
+];
+
+/// Hedgewitch's motif, the grounds: a briar hedge under a crescent moon, with shears resting
+/// open on its crown and one pressed blossom on its face.
+fn grounds(svg: &mut String, colours: &Colours) {
+    let (line, ink) = (colours.line, colours.ink);
+    crescent(svg, colours, (-48.0, -172.0), 24.0);
+    push_line(
+        svg,
+        format_args!(r#"<path d="{HEDGE}" fill="{ink}" stroke="{line}" stroke-opacity=".5"/>"#),
+    );
+    for (x, y, angle) in HEDGE_THORNS {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M-2 0 L0 -6 L2 0 Z" transform="translate({} {}) rotate({})" fill="{line}" opacity=".8"/>"#,
+                num(x),
+                num(y),
+                num(angle)
+            ),
+        );
+    }
+    // The shears, open, resting across the crown: two blades from the pivot, the pivot, and
+    // the two looped handles.
+    push_line(
+        svg,
+        format_args!(
+            r#"<g transform="translate(10 -96) rotate(-14)" fill="none" stroke="{line}" stroke-width="2" stroke-linecap="round">"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(r#"<path d="M0 0 L-58 -6 L-62 -2 Z M0 0 L-58 8 L-62 4 Z" fill="{line}"/>"#),
+    );
+    push_line(svg, format_args!(r#"<circle r="2.2" fill="{line}"/>"#));
+    push_line(
+        svg,
+        format_args!(
+            r#"<ellipse cx="22" cy="-8" rx="13" ry="8"/><ellipse cx="22" cy="10" rx="13" ry="8"/>"#
+        ),
+    );
+    push_line(svg, format_args!(r#"<path d="M0 0 L10 -5 M0 0 L10 6"/>"#));
+    push_line(svg, format_args!("</g>"));
+    blossom(svg, colours, (40.0, -40.0), 1.6);
 }

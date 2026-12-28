@@ -143,6 +143,8 @@ pub enum MotifArg {
     Hallow,
     /// vixentec-site, the parlour: a full moon behind a blossoming branch.
     VixentecSite,
+    /// Hedgewitch, the grounds: a briar hedge, shears resting on it, a crescent moon.
+    Hedgewitch,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
