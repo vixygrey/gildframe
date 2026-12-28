@@ -425,23 +425,29 @@ fn frond(
 }
 
 /// A lit window: an arch `w` wide and `h` tall, its sill at `(x, y)`, the left corner.
+/// It glows: a blurred copy lies under it.
 fn lit_window(svg: &mut String, colours: &Colours, (x, y): (f64, f64), w: f64, h: f64) {
     let r = w / 2.0;
-    push_line(
-        svg,
-        format_args!(
-            r#"<path d="M{} {} h{} v{} a{} {} 0 0 0 {} 0 Z" fill="{}"/>"#,
-            num(x),
-            num(y),
-            num(w),
-            num(r - h),
-            num(r),
-            num(r),
-            num(-w),
-            colours.accent
-        ),
-    );
+    for glow in [GLOW, ""] {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M{} {} h{} v{} a{} {} 0 0 0 {} 0 Z" fill="{}"{glow}/>"#,
+                num(x),
+                num(y),
+                num(w),
+                num(r - h),
+                num(r),
+                num(r),
+                num(-w),
+                colours.accent
+            ),
+        );
+    }
 }
+
+/// A soft glow in the accent colour: the masthead's `glow` filter, a Gaussian blur.
+const GLOW: &str = r#" opacity=".7" filter="url(#glow)""#;
 
 /// The front gate's manor, in Ink: the main house and its gables, the spired central tower
 /// and its spire, the two side towers, and the porch.
@@ -555,13 +561,15 @@ const WYCHHOLLOW_WINDOWS: [((f64, f64), f64, f64); 5] = [
 fn manor(svg: &mut String, colours: &Colours) {
     full_moon(svg, 0.0, -150.0, 76.0);
     paths(svg, format_args!(r#"fill="{}""#, colours.ink), &WYCHHOLLOW);
-    push_line(
-        svg,
-        format_args!(
-            r#"<circle cx="0" cy="-96" r="5" fill="{}"/>"#,
-            colours.accent
-        ),
-    );
+    for glow in [GLOW, ""] {
+        push_line(
+            svg,
+            format_args!(
+                r#"<circle cx="0" cy="-96" r="5" fill="{}"{glow}/>"#,
+                colours.accent
+            ),
+        );
+    }
     for (sill, w, h) in WYCHHOLLOW_WINDOWS {
         lit_window(svg, colours, sill, w, h);
     }
@@ -631,7 +639,7 @@ fn strongroom(svg: &mut String, colours: &Colours) {
     push_line(svg, format_args!(r#"<g fill="{line}">{rivets}</g>"#));
     push_line(
         svg,
-        format_args!(r#"<circle cx="0" cy="-72" r="16" fill="{accent}" opacity=".18"/>"#),
+        format_args!(r#"<circle cx="0" cy="-72" r="10" fill="{accent}"{GLOW}/>"#),
     );
     push_line(
         svg,
@@ -721,7 +729,7 @@ fn scrying_room(svg: &mut String, colours: &Colours) {
         .map(|degrees| sigil_point(HEXAGRAM_RADIUS, degrees))
         .collect();
     let hexagram = hexagram.join(" L");
-    for (width, opacity) in [("7", r#" opacity=".18""#), ("2.2", "")] {
+    for (width, opacity) in [("4", GLOW), ("2.2", "")] {
         push_line(
             svg,
             format_args!(
@@ -811,12 +819,12 @@ fn threshold(svg: &mut String, colours: &Colours) {
                 num(-w)
             ),
         );
-        // The flame stands above the wick, with a faint glow around it.
+        // The flame stands above the wick, with a soft glow around it.
         let (cx, top) = (x + w / 2.0, y - h);
         push_line(
             svg,
             format_args!(
-                r#"<circle cx="{}" cy="{}" r="7" fill="{accent}" opacity=".18"/>"#,
+                r#"<circle cx="{}" cy="{}" r="5" fill="{accent}"{GLOW}/>"#,
                 num(cx),
                 num(top - 7.0)
             ),

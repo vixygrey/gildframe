@@ -20,7 +20,7 @@ All of them share one palette, one type system, and one voice, set in the estate
 ## Assets
 
 The artwork lives in `.assets/`.
-Gildframe draws it itself with `gildframe frame --motif gildframe`: the sky, ground and petals, with the empty frame above standing on the ground ([motifs](../docs/decisions/motifs.md)).
+Gildframe draws it itself with `gildframe frame --motif gildframe`: the sky, distant hills, ground, mist, petals and grain, with the empty frame above standing on the ground ([motifs](../docs/decisions/motifs.md)).
 
 | File | Size | Use |
 | --- | --- | --- |

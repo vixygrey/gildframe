@@ -5,8 +5,17 @@
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2423"/><stop offset="1" stop-color="#41504A"/></linearGradient>
 <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F8F8F2"/><stop offset=".7" stop-color="#F8F8F2"/><stop offset="1" stop-color="#F8F8F2" stop-opacity="0"/></radialGradient>
 <path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#FFC2EC"/>
+<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="mist" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="3" seed="6880"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.75" result="wisps"/><feFlood flood-color="#D5ECDC"/><feComposite in2="wisps" operator="in"/></filter>
+<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1977"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="specks"/><feFlood flood-color="#F8F8F2"/><feComposite in2="specks" operator="in"/></filter>
+<linearGradient id="mist-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset="1" stop-color="#F8F8F2"/></linearGradient>
+<linearGradient id="mist-across" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset=".3" stop-color="#F8F8F2"/></linearGradient>
+<mask id="mist-fade"><rect x="430.3" y="178" width="769.7" height="90" fill="url(#mist-down)"/></mask>
+<mask id="mist-edge"><rect x="430.3" y="178" width="769.7" height="90" fill="url(#mist-across)"/></mask>
 </defs>
 <rect width="1200" height="300" fill="url(#sky)"/>
+<path d="M0 268 L0 213.1 L24 200.8 L48 197.9 L72 203.6 L96 203.5 L120 200.1 L144 195.6 L168 193.4 L192 193.8 L216 205.6 L240 216.8 L264 227.9 L288 231.1 L312 223.5 L336 222.1 L360 213.8 L384 216.3 L408 213.9 L432 211.3 L456 200.8 L480 196.3 L504 192.9 L528 189.5 L552 201 L576 203 L600 211.8 L624 215.7 L648 222.2 L672 213.5 L696 213.9 L720 217.6 L744 217.3 L768 218.2 L792 207.5 L816 196.5 L840 193.3 L864 186.7 L888 190 L912 203.6 L936 210.2 L960 203.9 L984 206.8 L1008 211.6 L1032 220.6 L1056 227.8 L1080 227.8 L1104 226.9 L1128 216.9 L1152 208.9 L1176 199.2 L1200 198.1 L1200 268 Z" fill="#161A19" opacity=".28"/>
+<path d="M0 268 L0 240.8 L16 249.6 L32 253.9 L48 252.1 L64 256.8 L80 254 L96 248.2 L112 246.1 L128 243.3 L144 244.9 L160 244.2 L176 242 L192 243.4 L208 241.2 L224 240.6 L240 242.6 L256 236 L272 231 L288 231.6 L304 234 L320 237.6 L336 239 L352 244 L368 241 L384 245 L400 248 L416 247.6 L432 249.6 L448 250.7 L464 247.4 L480 248.1 L496 246.2 L512 252.2 L528 248.1 L544 248.5 L560 248.3 L576 243.4 L592 239.5 L608 235.7 L624 238.5 L640 230.8 L656 232.4 L672 235 L688 236.4 L704 239.7 L720 240.2 L736 243.5 L752 241.1 L768 246.2 L784 242.9 L800 242.9 L816 246.9 L832 245 L848 252.8 L864 253.5 L880 250.5 L896 251.5 L912 255.8 L928 250.7 L944 244.1 L960 243.6 L976 241.4 L992 238.5 L1008 237 L1024 239.6 L1040 238.9 L1056 240.5 L1072 237.3 L1088 237.8 L1104 235.5 L1120 238.9 L1136 237.3 L1152 239.2 L1168 238 L1184 244.9 L1200 244.6 L1200 268 Z" fill="#161A19" opacity=".55"/>
 <rect y="268" width="1200" height="32" fill="#161A19"/>
 <g id="motif-gildframe" fill="none" stroke="#F8F8F2" stroke-linejoin="round" stroke-linecap="round">
 <rect x="924.4" y="69.4" width="151.2" height="196.6" stroke-width="3"/>
@@ -29,11 +38,13 @@
 <path d="M1075.6 91.4 C1084.6 85.4 1085.6 71.4 1079.6 65.4 C1076.6 62.4 1080.6 58.4 1083.6 61.4" stroke-width="1.5"/>
 </g>
 <use href="#petal" transform="translate(1027.2 264) rotate(115) scale(1.2)"/>
+<g mask="url(#mist-edge)"><rect x="430.3" y="178" width="769.7" height="90" filter="url(#mist)" mask="url(#mist-fade)" opacity=".35"/></g>
 <use href="#petal" transform="translate(622 151.1) rotate(16.6) scale(1.2)" opacity="0.9"/>
 <use href="#petal" transform="translate(478 224.4) rotate(111.4) scale(1.6)"/>
 <use href="#petal" transform="translate(616.6 215.4) rotate(25.7) scale(1.2)"/>
 <use href="#petal" transform="translate(482.2 110.6) rotate(111.4) scale(1.4)"/>
 <use href="#petal" transform="translate(788 103.8) rotate(49.7) scale(1.5)" opacity="0.8"/>
+<rect width="1200" height="300" filter="url(#grain)" opacity=".08"/>
 <text x="70" y="135" font-family="Liberation Serif, serif" font-size="76" letter-spacing="2" fill="#F8F8F2">Gildframe</text>
 <text x="74" y="178" font-family="Liberation Serif, serif" font-size="24" font-style="italic" letter-spacing="3" fill="#FFC2EC">the gallery</text>
 <line x1="74" y1="198" x2="350.7" y2="198" stroke="#A8E88F" stroke-width="2"/>
