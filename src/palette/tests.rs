@@ -511,3 +511,43 @@ fn a_key_is_held_to_its_targets_rule() {
         "{kind:?}"
     );
 }
+
+#[test]
+fn kitty_keys_are_kittys_colour_settings() {
+    for good in [
+        "background",
+        "cursor_text_color",
+        "color0",
+        "color15",
+        "color255",
+    ] {
+        assert!(is_key("kitty", good), "{good}");
+    }
+    for bad in ["bg", "color256", "color01", "color", "colour0", "font_size"] {
+        assert!(!is_key("kitty", bad), "{bad:?}");
+    }
+    assert!(is_key("starship", "panel_soft"));
+    assert!(!is_key("starship", "panel-soft"));
+}
+
+#[test]
+fn only_kitty_lets_one_colour_fill_several_keys() {
+    let block = |target: &str| {
+        with(&format!(
+            "    paint \"{target}\" {{\n        key \"color1\" colour=\"wine\"\n        key \"color9\" colour=\"wine\"\n    }}"
+        ))
+    };
+    let palette = Palette::parse(&block("kitty"), ORIGIN).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(palette.paint_block("kitty").map(|b| b.keys.len()), Some(2));
+    assert!(matches!(
+        only_problem(&block("json")).2,
+        ProblemKind::Duplicate { ref what, .. } if what == "a rename of colour `wine`"
+    ));
+    let (_, _, kind) = only_problem(&with(
+        "    paint \"kitty\" {\n        key \"bg\" colour=\"wine\"\n    }",
+    ));
+    assert!(
+        matches!(kind, ProblemKind::InvalidKey { ref key, ref target } if key == "bg" && target == "kitty"),
+        "{kind:?}"
+    );
+}

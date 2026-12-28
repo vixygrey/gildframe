@@ -326,3 +326,43 @@ fn paint_css_round_trips_through_check() {
         String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #262b2a")
     );
 }
+
+#[test]
+fn paint_kitty_and_starship_round_trip_through_check() {
+    let folder = Folder::new("paint-kitty-starship");
+    for target in ["kitty", "starship"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+            .args(["paint", target])
+            .output()
+            .expect("gildframe runs");
+        assert_eq!(status(&output), 0, "{target}");
+        let painted = String::from_utf8(output.stdout).expect("UTF-8");
+        let file = folder.file(&format!("estate.{target}"), &painted);
+        let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+            .args(["paint", target, "--check"])
+            .arg(&file)
+            .output()
+            .expect("gildframe runs");
+        assert_eq!(
+            status(&output),
+            0,
+            "{target}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let drifted = folder.file(
+            &format!("drifted.{target}"),
+            &painted.replace("#262b2a", "#000000"),
+        );
+        let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+            .args(["paint", target, "--check"])
+            .arg(&drifted)
+            .output()
+            .expect("gildframe runs");
+        assert_eq!(status(&output), 1, "{target}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr)
+                .contains("is #000000, the palette says #262b2a"),
+            "{target}"
+        );
+    }
+}

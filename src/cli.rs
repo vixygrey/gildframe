@@ -50,13 +50,15 @@ const PAINT_HELP: &str = "\
 Example: gildframe paint json > theme/palette.json
          gildframe paint json --check theme/palette.json
          gildframe paint css > site/css/estate.css
+         gildframe paint kitty > kitty/estate.conf
 
-Keys are colour names, in snake_case for json and as they are for css, unless the
-palette's `paint` block for the target renames them.
+Keys are colour names, in snake_case for json and starship and as they are for css, unless
+the palette's `paint` block for the target renames them. kitty writes the settings its
+`paint \"kitty\"` block maps, which must include color0 to color15.
 
 Exit status: 0 when the file is printed or matches, 1 when --check finds drift, 2 for a
-usage error, an invalid palette, two colours with the same key, or a file --check can't
-read.";
+usage error, an invalid palette, two colours with the same key, a kitty block missing any
+of color0 to color15, or a file --check can't read.";
 
 /// A paint target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -65,6 +67,10 @@ pub enum TargetArg {
     Json,
     /// A stylesheet of one :root block of custom properties, as vixentec-site loads.
     Css,
+    /// A colours file of SETTING #rrggbb lines, as Hallow's kitty config includes.
+    Kitty,
+    /// A [palettes.NAME] table, as Hallow adds to its Starship layout.
+    Starship,
 }
 
 /// `gildframe paint`'s arguments.

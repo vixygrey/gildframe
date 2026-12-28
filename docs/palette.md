@@ -2,7 +2,7 @@
 
 A palette file holds a palette's colours, the roles each one plays, and the rules for using them.
 Every brush (command) reads one.
-[palette-format](decisions/palette-format.md) records why the format is the way it is; this page is the reference.
+[palette- Each key may appear once in a block, and so may each colour, except in `kitty`, where one colour may fill several settings; a rename may not clash with another colour's key.format](decisions/palette-format.md) records why the format is the way it is; this page is the reference.
 
 A palette file is a [KDL v2](https://kdl.dev) document:
 
@@ -64,9 +64,9 @@ paint "json" {
 }
 ```
 
-- The argument is a target Gildframe knows: `json` or `css`.
-- Each `key` names a key and the colour it stands for. A `json` key is lowercase snake_case; a `css` key, a custom property's name without its `--`, is lowercase kebab-case, as colour names are.
-- A colour without a `key` is written under its name, in snake_case for `json`, so `panel-soft` becomes `panel_soft`, and as it is for `css`.
+- The argument is a target Gildframe knows: `json`, `css`, `kitty` or `starship`.
+- Each `key` names a key and the colour it stands for. A `json` or `starship` key is lowercase snake_case; a `css` key, a custom property's name without its `--`, is lowercase kebab-case, as colour names are; a `kitty` key is one of the kitty colour settings [commands.md](commands.md#gildframe-paint) lists.
+- A colour without a `key` is written under its name, in snake_case for `json` and `starship`, so `panel-soft` becomes `panel_soft`, and as it is for `css`. `kitty` writes only the settings its block maps, and needs `color0` to `color15`.
 - Each key and each colour may appear once in a block, and a rename may not clash with another colour's key.
 
 ## The Estate palette

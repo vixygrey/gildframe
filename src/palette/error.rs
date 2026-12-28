@@ -325,6 +325,14 @@ impl ProblemKind {
                 ),
                 format!("rename it, for example `{}`", suggest(key)),
             ),
+            Self::InvalidKey { key, target } if target == "kitty" => (
+                format!("`{key}` isn't one of kitty's colour settings"),
+                Some(
+                    "a colour setting such as `background`, `cursor` or `color0` to `color255`"
+                        .to_owned(),
+                ),
+                "use a setting from the list in docs/commands.md, or remove the key".to_owned(),
+            ),
             Self::InvalidKey { key, target } => (
                 format!("`{key}` isn't a valid `{target}` key"),
                 Some(

@@ -427,7 +427,10 @@ impl Reader<'_> {
                         first_line,
                     },
                 );
-            } else if let Some(&first_line) = colour_lines.get(colour.as_str()) {
+            } else if let Some(&first_line) = colour_lines
+                .get(colour.as_str())
+                .filter(|_| label != "kitty")
+            {
                 self.report(
                     child.span().offset(),
                     ProblemKind::Duplicate {

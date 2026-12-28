@@ -21,7 +21,7 @@ pub struct Palette {
 }
 
 /// The paint targets a palette's `paint` node may name ([paint](../../docs/decisions/paint.md)).
-pub const PAINT_TARGETS: &[&str] = &["json", "css"];
+pub const PAINT_TARGETS: &[&str] = &["json", "css", "kitty", "starship"];
 
 /// A `paint` block: one target's renames of the palette's colours.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -190,14 +190,55 @@ impl Hex {
     }
 }
 
+/// kitty's colour settings besides `color0` to `color255`, which a `paint "kitty"` block may map.
+pub const KITTY_SETTINGS: &[&str] = &[
+    "foreground",
+    "background",
+    "selection_foreground",
+    "selection_background",
+    "cursor",
+    "cursor_text_color",
+    "cursor_trail_color",
+    "url_color",
+    "active_border_color",
+    "inactive_border_color",
+    "bell_border_color",
+    "visual_bell_color",
+    "active_tab_foreground",
+    "active_tab_background",
+    "inactive_tab_foreground",
+    "inactive_tab_background",
+    "tab_bar_background",
+    "tab_bar_margin_color",
+    "mark1_foreground",
+    "mark1_background",
+    "mark2_foreground",
+    "mark2_background",
+    "mark3_foreground",
+    "mark3_background",
+];
+
+/// Whether `text` is one of kitty's colour settings: `KITTY_SETTINGS`, or `color0` to
+/// `color255`, written without leading zeros.
+pub fn is_kitty_setting(text: &str) -> bool {
+    KITTY_SETTINGS.contains(&text)
+        || text.strip_prefix("color").is_some_and(|n| {
+            !n.is_empty()
+                && n.bytes().all(|b| b.is_ascii_digit())
+                && (n == "0" || !n.starts_with('0'))
+                && n.parse::<u16>().is_ok_and(|n| n <= 255)
+        })
+}
+
 /// A paint target's key (the paint decision): for `css`, a custom property name in lowercase
-/// kebab-case, as colour names are; for `json`, lowercase snake_case. Either is a letter
-/// first, then letters, digits and single separators, ending in a letter or digit.
+/// kebab-case, as colour names are; for `kitty`, one of kitty's colour settings; for `json`
+/// and `starship`, lowercase snake_case. A case is a letter first, then letters, digits and
+/// single separators, ending in a letter or digit.
 pub fn is_key(target: &str, text: &str) -> bool {
-    if target == "css" {
-        Name::new(text).is_some()
-    } else {
-        Name::new(&text.replace('_', "-")).is_some() && !text.contains('-')
+    match target {
+        "css" => Name::new(text).is_some(),
+        "kitty" => is_kitty_setting(text),
+        _ => Name::new(&text.replace('_', "-")).is_some() && !text.contains('-'),
     }
 }
 
