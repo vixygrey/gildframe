@@ -18,7 +18,7 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
-> **Status: early development.** `gildframe check`, `frame`, `render`, `brief` and `paint json` work; more paint targets join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> **Status: early development.** `gildframe check`, `frame`, `render` and `paint json` work; more paint targets join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette
@@ -84,7 +84,7 @@ gildframe frame --name Hedgewitch --room "the grounds" \
 ```
 
 The palette's rules are followed automatically: the night-sky gradient, crimson only in small accents, five or six drifting petals. Never a flurry.
-A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif comes from its image-model art ([image-model-art](docs/decisions/image-model-art.md), [frame](docs/decisions/frame.md)).
+A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif will be drawn in code too, as [#73](https://github.com/vixygrey/gildframe/issues/73) decides ([art](docs/decisions/art.md), [frame](docs/decisions/frame.md)).
 
 - **The same input draws the same SVG.** The petals' seed comes from the name; `--seed N` tries another arrangement.
 - **Every masthead passes `gildframe check`** against its palette, or isn't printed.
@@ -98,17 +98,6 @@ gildframe frame --size social --png --name Hedgewitch --room "the grounds" \
   --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-social-preview.png
 ```
 
-**Over a room's own art.** Once a room has its image-model art (made from `gildframe brief`'s prompt, with the text area left empty), `--art` sets the same text over it, and always prints PNG ([frame](docs/decisions/frame.md)):
-
-```sh
-gildframe frame --art .assets/hedgewitch-art.png --name Hedgewitch --room "the grounds" \
-  --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-masthead.png
-```
-
-- Art with the size's shape (4:1 for the masthead, 2:1 for the social preview, within 1%) is scaled to fit; any other shape is refused, never stretched or cropped.
-- Each line of text is measured against the art beneath it, at WCAG AA against the worst pixel; text that can't be read is refused, naming the line and its contrast.
-- The result passes `gildframe check`, or isn't printed. Keep the art-only image in the room, so a text change is the same command again.
-
 ### `gildframe render` — any SVG to PNG
 
 Renders an SVG to PNG on standard output, `--scale` times its own size, with the bundled Liberation fonts only, so the same SVG renders the same everywhere:
@@ -120,21 +109,6 @@ gildframe render --scale 2 .assets/masthead.svg > .assets/masthead.png
 Text set in anything but Liberation Serif (regular or italic), Liberation Sans (regular), `serif` or `sans-serif`, bold text, and characters the faces don't have are refused, naming each problem, rather than quietly set in another font.
 An SVG with `<image>` elements is refused too, so rendering never reads another file ([render](docs/decisions/render.md)).
 The fonts and their licence are in [fonts/](fonts/).
-
-### `gildframe brief` — the commission
-
-Prints a ready-to-paste prompt for a room's image-model art, so its masthead and social preview can be as rich as an image model paints them ([image-model-art](docs/decisions/image-model-art.md), [brief](docs/decisions/brief.md)).
-It works offline and needs no key:
-
-```sh
-gildframe brief --guide ../muniment/.assets/BRAND.md                 # the masthead, 2400 × 600
-gildframe brief --guide ../muniment/.assets/BRAND.md --size social   # the social preview, 1280 × 640
-```
-
-- **The room** comes from its `.assets/BRAND.md` (or `--brand FILE`): the name, the room and the motif.
-- **The rules** come from the master guide (`--guide FILE`, a local copy of Muniment's `.assets/BRAND.md`): its Layout and Don't sections, quoted as written, so the rules live only there. Make the prompt from an up-to-date copy of its `main`.
-- **The colours** come from the palette's art roles and rules: the gradient, the one saturated colour, and the petal count.
-- It asks for **art only, with the text area left empty**, and names the profile's art in vixygrey/vixygrey's `.assets/` as the style reference, or the image `--reference FILE` gives. Gildframe sets the text afterwards ([#25](https://github.com/vixygrey/gildframe/issues/25)).
 
 ### `gildframe check` — likeness
 
@@ -148,7 +122,7 @@ gildframe check --palette my-palette.kdl --json art.svg
 
 - **The palette** is Estate, built in, unless `--palette FILE` names another.
 - **A `.svg` file is art**: every colour must be in the palette; petals marked with `id="petal"`, an id starting `petal-`, or `class="petal"` are counted against the `petals` rule; the saturated colour may fill only small accents, up to 1% of the canvas, and never text; and text must reach WCAG AA contrast on both ends of the background gradient.
-- **A `.png`, `.jpg` or `.jpeg` file is raster art**, such as an image model's painting, judged for colour only ([check](docs/decisions/check.md)): a colour within ΔE 8 of an art colour, or of a blend of two, is on-palette, so glows and fades pass; a new hue covering 1% of the image or more is a finding, at the pixel `(x, y)` where it first appears. Its petals, and where its saturated colour is used, are for a person to review.
+- **A `.png`, `.jpg` or `.jpeg` file is raster art**, such as a rendered masthead, judged for colour only ([check](docs/decisions/check.md)): a colour within ΔE 8 of an art colour, or of a blend of two, is on-palette, so glows and fades pass; a new hue covering 1% of the image or more is a finding, at the pixel `(x, y)` where it first appears. Its petals, and where its saturated colour is used, are for a person to review.
 - **Any other text file is a theme**: every `#RRGGBB` or `#RRGGBBAA` in it must be in the palette. Contrast isn't judged in themes, because a theme file doesn't say which colour sits on which.
 - **Each finding** prints as `FILE:LINE:COLUMN: what`, then what to do. Notes say what couldn't be judged, and why.
 - **`--json`** prints one report instead, described by [docs/check.schema.json](docs/check.schema.json).
@@ -161,7 +135,7 @@ Its limits are in [docs/commands.md](docs/commands.md#limits) and the [check](do
 | :--- | :--- |
 | 0 | The command did what was asked; for `check`, every file passes. |
 | 1 | `check` found something: a finding in at least one file; or `paint --check` found the committed file has drifted. |
-| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; for `frame --png` and `render`, standard output on a terminal; for `brief`, a guide it can't read or that lacks what it needs, or a palette missing an art role; and for `paint`, two colours with the same key, or a file `--check` can't read. |
+| 2 | A usage error, such as an unknown option, or no arguments at all, which prints the help; for `check`, also a file it couldn't check, or an invalid palette; for `frame`, also an invalid palette, a palette missing a role it needs, text that doesn't fit, or art that would fail `check`; for `render`, also SVG it can't read or render; for `frame --png` and `render`, standard output on a terminal; and for `paint`, two colours with the same key, or a file `--check` can't read. |
 
 Each brush documents any other status it uses as it joins.
 

@@ -36,7 +36,7 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 ### Raster art
 
 - **`check` reads `.png`, `.jpg` and `.jpeg` files as raster art**, by extension, decoded with `png` and `zune-jpeg`. Every other file is judged as above. An image over 50 million pixels is refused, so a crafted file can't exhaust memory.
-- **The palette for raster art is its art roles**: `sky-top`, `sky-bottom`, `silhouette`, `ground`, `moon`, `accent` and `petal`, the colours `brief` asks a model for ([brief](decisions/brief.md)). Interface colours, such as cyan or mint, aren't art colours. A palette with none of those roles can't judge raster art, and says so.
+- **The palette for raster art is its art roles**: `sky-top`, `sky-bottom`, `silhouette`, `ground`, `moon`, `accent` and `petal`, the colours art is drawn in ([art](decisions/art.md)). Interface colours, such as cyan or mint, aren't art colours. A palette with none of those roles can't judge raster art, and says so.
 - **A pixel is on-palette** when it is within ΔE 8 (CIEDE2000) of an art colour, or of any blend between two art colours mixed in sRGB, as painting and alpha compositing mix them. Pixels at least half transparent aren't judged.
 - **Off-palette pixels are grouped** by colour, each group gathering colours within ΔE 8 of its most common one. A group covering at least 1% of the judged pixels is a finding, giving its most common colour, its share of the image, the nearest art colour and how far it is from it, at the first pixel of that colour.
 - **What raster can't show is a note on every raster file**: the petal count and where the saturated colour is used are for a person to review.
@@ -59,7 +59,7 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 - **`gildframe frame --name NAME --room ROOM --tagline TAGLINE [--seed N] [--palette FILE]`** prints a 1200 by 300 SVG (the master guide's 4:1 masthead) to standard output.
   It never writes a file itself, so it can't overwrite one; people redirect it, for example to `.assets/<room>-masthead.svg`.
   `--size social` and `--png` are [below](#sizes-and-png).
-- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Crimson rule. There is no silhouette; a room's motif is its image-model art.
+- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Crimson rule. There is no silhouette; a room's motif will be drawn in code, as [#73](https://github.com/vixygrey/gildframe/issues/73) decides ([art](decisions/art.md)).
 - **No glyph in the art.** The guide's typography lists the name, room title and tagline; an emoji renders in full colour, off the palette, and differently on every system. The glyph stays in the README title and the GitHub description.
 - **Colours come from roles**, so any palette with these roles can frame: `sky-top`, `sky-bottom`, `ground`, `moon`, `title`, `room-title`, `tagline`, `petal` and `accent`. A palette missing one is an error naming it. The petal count follows the palette's `petals` rule, or five without one.
 - **The seed comes from the name** unless `--seed N` gives one: each room gets its own stable arrangement, the same input always gives the same SVG, and the SVG records the seed it used. The random numbers come from a small generator in Gildframe, so a dependency update can never move a room's petals.
@@ -73,26 +73,16 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 - **`--png`** prints PNG instead of SVG, to standard output like the SVG, at the guide's sizes: the masthead at 2400 × 600, the social banner at 1280 × 640. The SVG is checked first, as always ([frame](decisions/frame.md)).
 - **PNG is never written to a terminal.** With standard output on a terminal, `--png` and `render` refuse, saying to redirect to a file.
 
-### Over a room's art
-
-- **`gildframe frame --art FILE`**, with `--name`, `--room` and `--tagline` and `--size` as before, prints PNG: the art, with the placeholder's text layout over it. No sky, moon, ground or petals are drawn; the art has its own. It never writes to a terminal.
-- **The art's shape must match.** Art whose aspect ratio is within 1% of the size's (4:1 for the masthead, 2:1 for the social preview) is scaled to the exact size; art of another shape is refused, saying its ratio and the one needed. Nothing is stretched or cropped.
-- **The art is drawn first, then a text-only layer over it**, rendered with the bundled faces as `render` does ([frame](decisions/frame.md)), so no image is embedded in SVG and no image file is read by the renderer.
-- **Each line of text is measured against the art beneath it.** The line's box runs from its baseline up by the face's ascent and down by its descent (from the bundled faces' `hhea` tables) across its measured width. The worst contrast between the text colour and any pixel in the box must meet WCAG AA: 4.5:1, or 3:1 for large text. Below that, nothing is printed, and the error names each line and its ratio.
-- **The result passes `gildframe check`** as raster art against the palette ([check](decisions/check.md)), or isn't printed.
-
 ### Exit status
 
 0 when the SVG is written; 2 for a usage error, an invalid palette, a palette missing a role, text that doesn't fit, or art that would fail `check`.
 With `--png`, also standard output on a terminal.
-With `--art`, also art that can't be read or is the wrong shape, text that can't be read on the art, or a result that fails `check`.
 
 ### Limits
 
 - Text widths are exact for ASCII in the two faces; a name with other characters is measured as if each were the widest, so it may be refused when it would fit.
 - The SVG names Liberation Serif and Liberation Sans, so a viewer without them substitutes; READMEs use the PNG.
 - Changing the generator or the seed derivation would move every room's petals, so either change needs its decision record changed.
-- The worst-pixel rule over art is strict: one bright highlight behind a tagline fails it. The fix is in the art or a lighter text colour in the palette, never a shadow or outline, which the master guide's Don't list rules out.
 
 ## `gildframe render`
 
@@ -107,19 +97,6 @@ With `--art`, also art that can't be read or is the wrong shape, text that can't
 ### Exit status
 
 0 when the PNG is printed; 2 for a usage error, a file that can't be read, SVG that doesn't parse, text the bundled faces can't set, an `<image>` element, or standard output on a terminal.
-
-## `gildframe brief`
-
-- **`gildframe brief [--brand FILE] --guide FILE [--size masthead|social] [--reference FILE] [--palette FILE]`** prints a plain-text prompt to standard output, ready to paste into an image model.
-- **The room** comes from `--brand`, `./.assets/BRAND.md` by default: the **Name** and **Room** rows of its Identity table, and its **Motif.** paragraph. A guide missing one is an error naming it.
-- **The rules** come from `--guide`, a local copy of the master guide, quoted as written: its Layout section's `### Masthead and social preview` and `### All pieces` parts, and its Don't list. Without `--guide`, or with a guide missing one of those sections, `brief` stops and says what it needs. Nothing of the guide is copied into Gildframe.
-- **One bridging line** precedes the quoted Layout: where it names the manor or the blossom branch, those are the profile's, and the room's own motif takes their place.
-- **The colours** come from the palette's art roles (`sky-top`, `sky-bottom`, `silhouette`, `ground`, `moon`, `accent` and `petal`), with their names and hex values, and from its rules: the background gradient, the one saturated colour for small accents, and the petal count. A palette missing one of those roles is an error naming it.
-- **The size** is the master guide's: 2400 × 600 for the masthead, 1280 × 640 for the social preview.
-- **Art only:** the prompt asks for the text area left empty, with no letters, numbers or emoji anywhere, because Gildframe sets the text afterwards with `frame --art`. The room's glyph isn't in the prompt; the guide's Don't list rules out emoji in art.
-- **The style reference** is the image the prompt names to attach, for its painting style, light and mood, not its subject: the file `--reference` gives, or else the profile's own art in vixygrey/vixygrey's `.assets/` (`vixygrey-masthead.jpeg`, or `vixygrey-social-preview.png` for the social preview). Only `--reference`'s path is used, and a path that isn't a file is refused.
-
-Exit status: 0 when the prompt is printed; 2 for a usage error, a `--reference` that isn't a file, a file that can't be read, a brand guide or master guide missing what `brief` needs, or an invalid palette or one missing an art role.
 
 ## `gildframe paint`
 

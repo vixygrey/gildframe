@@ -8,11 +8,10 @@ Write a record only for a decision above the threshold that record sets: copy [_
 
 | Topic | Area | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| [The image-model brief](brief.md) | brief | repo | Accepted |
+| [Code-drawn art](art.md) | art | repo | Accepted |
 | [Checking art and themes](check.md) | check | repo | Accepted |
 | [The Estate palette](estate-palette.md) | palette | repo | Accepted |
 | [Framing mastheads and banners](frame.md) | frame | repo | Accepted |
-| [Image-model art](image-model-art.md) | art | repo | Accepted |
 | [Painting theme files](paint.md) | paint | repo | Accepted |
 | [The palette format](palette-format.md) | palette | repo | Accepted |
 | [Rendering SVG to PNG](render.md) | render | repo | Accepted |
@@ -30,10 +29,10 @@ Each link in the first column is the record's last text.
 | [ADR-0002](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0002-one-estate-palette.md) | [The Estate palette](estate-palette.md) |
 | [ADR-0003](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0003-palette-format.md) | [The palette format](palette-format.md) |
 | [ADR-0004](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0004-check.md) | [Checking art and themes](check.md) |
-| [ADR-0005](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0005-image-model-art.md) | [Image-model art](image-model-art.md) |
+| [ADR-0005](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0005-image-model-art.md) | [Code-drawn art](art.md) |
 | [ADR-0006](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0006-placeholder-masthead.md) | [Framing mastheads and banners](frame.md) |
 | [ADR-0007](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0007-banner-and-png.md) | [Framing mastheads and banners](frame.md), [Rendering SVG to PNG](render.md) |
-| [ADR-0008](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0008-brief.md) | [The image-model brief](brief.md) |
+| [ADR-0008](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0008-brief.md) | [Code-drawn art](art.md) |
 | [ADR-0009](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0009-raster-check.md) | [Checking art and themes](check.md) |
 | [ADR-0010](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0010-text-over-art.md) | [Framing mastheads and banners](frame.md) |
 | [ADR-0011](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0011-paint-and-json.md) | [Painting theme files](paint.md) |

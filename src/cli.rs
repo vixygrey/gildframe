@@ -1,6 +1,6 @@
 //! The command line.
 //!
-//! Each brush (a command: `paint`, `frame`, `check`, and `brief`) joins the command line in
+//! Each brush (a command: `paint`, `frame`, `check`, and `render`) joins the command line in
 //! the pull request that makes it work, so the command line never offers a command that
 //! does nothing (#1, #29).
 
@@ -40,11 +40,6 @@ pub enum Command {
     #[command(after_help = RENDER_HELP)]
     Render(RenderArgs),
 
-    /// Print a ready-to-paste image-model prompt for a room's art, built from its brand
-    /// guide, the estate's master guide and the palette. Works offline; needs no key.
-    #[command(after_help = BRIEF_HELP)]
-    Brief(BriefArgs),
-
     /// Print a target's file for the palette, such as Hallow's palette.json, or check that a
     /// committed one hasn't drifted.
     #[command(after_help = PAINT_HELP)]
@@ -82,41 +77,6 @@ pub struct PaintArgs {
     pub check: Option<PathBuf>,
 
     /// Paint the palette in this KDL file, instead of the built-in Estate palette.
-    #[arg(long, value_name = "FILE")]
-    pub palette: Option<PathBuf>,
-}
-
-const BRIEF_HELP: &str = "\
-Example, in a room's checkout with Muniment cloned beside it:
-  gildframe brief --guide ../muniment/.assets/BRAND.md
-
-The prompt asks for art only, with the text area empty: Gildframe sets the text later.
-
-Exit status: 0 when the prompt is printed, 2 for a usage error, a file that can't be read,
-a brand guide or master guide missing what brief needs, or an invalid palette or one
-missing an art role.";
-
-/// `gildframe brief`'s arguments.
-#[derive(Debug, Args)]
-pub struct BriefArgs {
-    /// The room's brand guide.
-    #[arg(long, value_name = "FILE", default_value = ".assets/BRAND.md")]
-    pub brand: PathBuf,
-
-    /// A local copy of the estate's master guide, Muniment's .assets/BRAND.md.
-    #[arg(long, value_name = "FILE")]
-    pub guide: PathBuf,
-
-    /// Which piece of art the prompt is for.
-    #[arg(long, value_enum, default_value_t = SizeArg::Masthead)]
-    pub size: SizeArg,
-
-    /// The image the prompt asks to attach as the style reference, instead of the profile's
-    /// art in vixygrey/vixygrey's .assets/. Only its path is used; the image isn't read.
-    #[arg(long, value_name = "FILE")]
-    pub reference: Option<PathBuf>,
-
-    /// Describe the colours of the palette in this KDL file, instead of the built-in Estate.
     #[arg(long, value_name = "FILE")]
     pub palette: Option<PathBuf>,
 }
@@ -176,14 +136,9 @@ its palette, or isn't printed.
 --size social draws the social preview; --png prints PNG at the master guide's sizes
 (2400 by 600, and 1280 by 640) with the bundled fonts, and never to a terminal.
 
---art FILE sets the text over a room's art instead (always PNG): art of the size's shape
-is scaled to fit, other shapes are refused, and text that can't be read on the art, at
-WCAG AA against the worst pixel beneath it, is refused too.
-
 Exit status: 0 when the art is printed, 2 for a usage error, an invalid palette, a palette
-missing a role frame needs, text that doesn't fit, art that would fail check, art that
-can't be read, is the wrong shape or makes the text unreadable, or PNG asked for with
-standard output on a terminal.";
+missing a role frame needs, text that doesn't fit, art that would fail check, or PNG asked
+for with standard output on a terminal.";
 
 /// `gildframe frame`'s arguments.
 #[derive(Debug, Args)]
@@ -211,11 +166,6 @@ pub struct FrameArgs {
     /// Print PNG instead of SVG (never to a terminal).
     #[arg(long)]
     pub png: bool,
-
-    /// Set the text over this room's art (PNG or JPEG, text area empty) instead of drawing
-    /// the placeholder; always prints PNG.
-    #[arg(long, value_name = "FILE")]
-    pub art: Option<PathBuf>,
 
     /// Draw with the palette in this KDL file, instead of the built-in Estate palette.
     #[arg(long, value_name = "FILE")]
@@ -368,19 +318,6 @@ mod tests {
                 .expect_err("a bad scale");
             assert_eq!(error.exit_code(), 2, "{bad}");
         }
-    }
-
-    #[test]
-    fn brief_needs_the_master_guide_and_defaults_the_brand_guide() {
-        let error = Cli::try_parse_from(["gildframe", "brief"]).expect_err("no --guide");
-        assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
-        let cli = Cli::try_parse_from(["gildframe", "brief", "--guide", "g.md"])
-            .expect("valid arguments");
-        let Command::Brief(args) = cli.command else {
-            panic!("expected brief");
-        };
-        assert_eq!(args.brand, PathBuf::from(".assets/BRAND.md"));
-        assert_eq!(args.size, SizeArg::Masthead);
     }
 
     #[test]

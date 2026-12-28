@@ -21,10 +21,9 @@ Gildframe is a Rust command-line tool that reads a colour palette and its usage 
 | The palette file format, its parser, or `docs/palette.md` | [palette-format](docs/decisions/palette-format.md), and [paint](docs/decisions/paint.md) for the `paint` node |
 | `gildframe paint`, a paint target, or its `--check` | [paint](docs/decisions/paint.md) |
 | `gildframe check`, what it judges, or `docs/check.schema.json` | [check](docs/decisions/check.md), and [commands.md](docs/commands.md#gildframe-check) for its rules |
-| Mastheads, banners or other art, `brief`, the image-model engine, its API key, or the bundled fonts | [image-model-art](docs/decisions/image-model-art.md) |
+| Mastheads, banners or other art, or the bundled fonts | [art](docs/decisions/art.md) |
 | `gildframe frame`, the placeholder masthead, its seed, or text metrics | [frame](docs/decisions/frame.md), and [commands.md](docs/commands.md#gildframe-frame) for its rules |
 | The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [frame](docs/decisions/frame.md) and [render](docs/decisions/render.md) |
-| `gildframe brief`, or what it reads from the brand guides | [brief](docs/decisions/brief.md) |
 | Commits, branches, or pull requests | [CONTRIBUTING.md](CONTRIBUTING.md#version-control) |
 
 Add a row whenever a decision record governs a specific area of the code.

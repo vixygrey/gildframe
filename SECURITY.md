@@ -31,9 +31,9 @@ In scope is anything that breaks the promises it makes about that:
 - writing or overwriting a file it wasn't asked to write;
 - generated output that carries active content, such as a script or an event handler in an SVG, or a theme file that runs a command when it is loaded;
 - `gildframe check` passing art or a theme that breaks the palette rules it claims to enforce, in a way someone could exploit to get unchecked content past CI or Hedgewitch;
-- once the optional image-model engine exists ([#27](https://github.com/vixygrey/gildframe/issues/27)): exposing its API key, which comes only from an environment variable and is never written or logged, or contacting any network service without being asked to.
+- contacting any network service: Gildframe draws all its art itself and never needs to ([art](docs/decisions/art.md)).
 
-Out of scope: vulnerabilities in Gildframe's dependencies, Rust, or an image-model service themselves, which go to their own projects, though tell us if Gildframe uses one unsafely; and anything that needs control of your machine or GitHub account already.
+Out of scope: vulnerabilities in Gildframe's dependencies, or Rust themselves, which go to their own projects, though tell us if Gildframe uses one unsafely; and anything that needs control of your machine or GitHub account already.
 
 ## Dependencies
 
