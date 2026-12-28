@@ -450,7 +450,7 @@ fn paint_blocks_are_checked() {
     ));
     assert!(matches!(
         only_problem(&paint("        key \"Bg\" colour=\"wine\"")).2,
-        ProblemKind::InvalidKey { ref key } if key == "Bg"
+        ProblemKind::InvalidKey { ref key, ref target } if key == "Bg" && target == "json"
     ));
     assert!(matches!(
         only_problem(&paint("        key \"bg\" colour=\"ink\"")).2,
@@ -478,11 +478,36 @@ fn paint_blocks_are_checked() {
 }
 
 #[test]
-fn keys_are_lowercase_snake_case() {
+fn json_keys_are_lowercase_snake_case() {
     for good in ["bg", "panel_soft", "tint_2"] {
-        assert!(is_key(good), "{good}");
+        assert!(is_key("json", good), "{good}");
     }
     for bad in ["", "Bg", "panel-soft", "_bg", "bg_", "bg__x", "2bg"] {
-        assert!(!is_key(bad), "{bad:?}");
+        assert!(!is_key("json", bad), "{bad:?}");
     }
+}
+
+#[test]
+fn css_keys_are_lowercase_kebab_case() {
+    for good in ["bg", "panel-soft", "tint-2"] {
+        assert!(is_key("css", good), "{good}");
+    }
+    for bad in ["", "Bg", "panel_soft", "-bg", "bg-", "bg--x", "2bg"] {
+        assert!(!is_key("css", bad), "{bad:?}");
+    }
+}
+
+#[test]
+fn a_key_is_held_to_its_targets_rule() {
+    let css = |key: &str| {
+        with(&format!(
+            "    paint \"css\" {{\n        key \"{key}\" colour=\"wine\"\n    }}"
+        ))
+    };
+    Palette::parse(&css("panel-bg"), ORIGIN).unwrap_or_else(|e| panic!("{e}"));
+    let (_, _, kind) = only_problem(&css("panel_bg"));
+    assert!(
+        matches!(kind, ProblemKind::InvalidKey { ref key, ref target } if key == "panel_bg" && target == "css"),
+        "{kind:?}"
+    );
 }

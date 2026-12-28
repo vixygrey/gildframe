@@ -79,6 +79,7 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 The catalogue:
 
 - **`vixygrey`**, the front gate: a gothic manor in Ink against a full moon, with a spired central tower, two side towers, iron cresting on its ridges, eight lit windows, a porch, and ferns at its foot. A blossoming branch reaches across the moon from the top right, with five blossoms.
+
 - **`wychhollow`**, the manor: a gabled manor in Ink with two spired towers, standing under a full moon, with a round lit window in its gable, three lit arched windows below, and one in each tower.
 
 - **`briarcrypt`**, the strongroom: an arched iron door in Ink and Bone line-work, with planks, two riveted straps, and a keyhole glowing Leaf at its heart. Thorned briars with leaves climb both sides and over the arch.
@@ -94,7 +95,9 @@ The catalogue:
 - **`hedgewitch`**, the grounds: a rounded briar hedge in Ink with thorns along its crown, under a crescent moon, with a pair of shears in Bone resting open on top and one pressed blossom on its face.
 
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
+
 - **`wyrdleaf`**, the library: an open book in Ink edged with Bone, its pages ruled with faint lines, its lower edge rooting in Bone down into the ground band, and a Leaf thread arcing from one page to the other.
+
 - **`quickening`**, the nursery: an arched window in Bone line-work with a crescent moon in its upper pane, over a sill in Ink. A clay pot on the sill holds a seedling with two Leaf leaves, and a petal rests on the sill beside it; the petal is one of the piece's petals.
 
 ### Sizes and PNG
@@ -133,14 +136,16 @@ With `--png`, also standard output on a terminal.
 
 - **`gildframe paint TARGET [--palette FILE]`** prints the target's file for the palette (Estate by default) to standard output. Every later target takes the same shape.
 
-- **`--check FILE`** compares a committed file with what `paint` would print, byte for byte. It exits 0 when they match, and 1 when they differ, saying which keys were added, removed or changed where it can read the file, or that it differs where it can't.
+- **`--check FILE`** compares a committed file with what `paint` would print, byte for byte. It exits 0 when they match, and 1 when they differ, saying which keys were added, removed or changed where it can read the file (a `json` file's `colors`, or a `css` file's `:root` properties), or that it differs where it can't.
 
 - **The `json` target** prints `{"name": PALETTE, "colors": {KEY: "#rrggbb", ...}}` with every palette colour, in palette order, values in lowercase hex, two-space indented, ending in a newline.
 
-- **A key is the colour's name in snake_case** (`panel-soft` becomes `panel_soft`), unless the palette renames it.
+- **The `css` target** prints a stylesheet of its own: a comment saying it was generated from the palette and mustn't be edited, then one `:root` block with a custom property for every palette colour, `--KEY: #rrggbb;`, in palette order, values in lowercase hex, two-space indented, ending in a newline. A room loads it beside its own stylesheet.
 
-- **The palette's `paint` block** renames keys for a target, at most one block per target; [palette.md](palette.md#paint) is its reference.
+- **A key is the colour's name**, in snake_case for `json` (`panel-soft` becomes `panel_soft`) and as it is for `css` (`--panel-soft`), unless the palette renames it.
 
-- **`estate.kdl` renames four:** `bg` for grove, `fg` for bone, `muted` for mist and `blush` for blossom, the keys Hallow's files use for those jobs.
+- **The palette's `paint` blocks** rename keys for a target, at most one block per target; [palette.md](palette.md#paint) is its reference.
+
+- **`estate.kdl` renames four in each target:** `bg` for grove, `fg` for bone, `muted` for mist and `blush` for blossom, the keys Hallow's files and vixentec-site's stylesheet use for those jobs.
 
 Exit status: 0 when the file is printed or matches; 1 when `--check` finds drift; 2 for a usage error, an invalid palette, or a file `--check` can't read.

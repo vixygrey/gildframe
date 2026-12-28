@@ -42,6 +42,13 @@ palette "estate" {
         key "blush" colour="blossom"
     }
 
+    paint "css" {
+        key "bg"    colour="grove"
+        key "fg"    colour="bone"
+        key "muted" colour="mist"
+        key "blush" colour="blossom"
+    }
+
     rules {
         background "gradient" from="shade" to="moss" direction="vertical"
         saturated only="leaf" use="small-accents"

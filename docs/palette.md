@@ -64,9 +64,9 @@ paint "json" {
 }
 ```
 
-- The argument is a target Gildframe knows: `json`.
-- Each `key` names a key, in lowercase snake_case, and the colour it stands for.
-- A colour without a `key` is written under its name in snake_case, so `panel-soft` becomes `panel_soft`.
+- The argument is a target Gildframe knows: `json` or `css`.
+- Each `key` names a key and the colour it stands for. A `json` key is lowercase snake_case; a `css` key, a custom property's name without its `--`, is lowercase kebab-case, as colour names are.
+- A colour without a `key` is written under its name, in snake_case for `json`, so `panel-soft` becomes `panel_soft`, and as it is for `css`.
 - Each key and each colour may appear once in a block, and a rename may not clash with another colour's key.
 
 ## The Estate palette
