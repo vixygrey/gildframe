@@ -173,6 +173,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
             MotifArg::MaleficaMcp => Motif::MaleficaMcp,
             MotifArg::Hallow => Motif::Hallow,
             MotifArg::VixentecSite => Motif::VixentecSite,
+            MotifArg::Hedgewitch => Motif::Hedgewitch,
             MotifArg::Gildframe => Motif::Gildframe,
         }),
     };

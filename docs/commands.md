@@ -91,6 +91,8 @@ The catalogue:
 
 - **`vixentec-site`**, the parlour: a large full moon behind a blossoming branch in Ink, which reaches in from the top right and down across the moon, with three twigs and seven blossoms, after the hero art on vixentec.com.
 
+- **`hedgewitch`**, the grounds: a rounded briar hedge in Ink with thorns along its crown, under a crescent moon, with a pair of shears in Bone resting open on top and one pressed blossom on its face.
+
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 
 ### Sizes and PNG
