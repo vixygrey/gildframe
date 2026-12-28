@@ -46,11 +46,11 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 
 - Estate changes reach `check` through a Gildframe release; a room pinned to an old release checks against the old palette.
 - Text colour and contrast don't depend on installed fonts, because text is never rendered.
-- The saturated-colour box is approximate for curves, and only errs toward flagging; a false flag is fixed by making the shape smaller or by not using Crimson there.
+- The saturated-colour box is approximate for curves, and only errs toward flagging; a false flag is fixed by making the shape smaller or by not using Leaf there.
 - Other saturated colours in art, and the background gradient itself, aren't judged.
 - Petals must be marked to be counted; `frame` marks them.
 - In raster art, ΔE 8 is clearly visible side by side, so drift smaller than that isn't flagged, and any blend of two art colours passes, including ones the palette doesn't name.
-- Raster art is judged per colour, not per shape: a small off-palette shape below 1% passes, and an on-palette colour in the wrong place, such as Crimson as a large fill, isn't caught; the note says a person reviews that.
+- Raster art is judged per colour, not per shape: a small off-palette shape below 1% passes, and an on-palette colour in the wrong place, such as Leaf as a large fill, isn't caught; the note says a person reviews that.
 
 ## `gildframe frame`
 
@@ -59,11 +59,11 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 - **`gildframe frame --name NAME --room ROOM --tagline TAGLINE [--seed N] [--palette FILE]`** prints a 1200 by 300 SVG (the master guide's 4:1 masthead) to standard output.
   It never writes a file itself, so it can't overwrite one; people redirect it, for example to `.assets/<room>-masthead.svg`.
   `--size social` and `--png` are [below](#sizes-and-png).
-- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Crimson rule. There is no silhouette; `--motif`, [below](#motifs), draws a room's motif.
+- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Leaf rule. There is no silhouette; `--motif`, [below](#motifs), draws a room's motif.
 - **No glyph in the art.** The guide's typography lists the name, room title and tagline; an emoji renders in full colour, off the palette, and differently on every system. The glyph stays in the README title and the GitHub description.
 - **Colours come from roles**, so any palette with these roles can frame: `sky-top`, `sky-bottom`, `ground`, `moon`, `title`, `room-title`, `tagline`, `petal` and `accent`. A palette missing one is an error naming it. The petal count follows the palette's `petals` rule, or five without one.
 - **The seed comes from the name** unless `--seed N` gives one: each room gets its own stable arrangement, the same input always gives the same SVG, and the SVG records the seed it used. The random numbers come from a small generator in Gildframe, so a dependency update can never move a room's petals.
-- **Text widths come from the fonts' published metrics.** Liberation Sans and Liberation Serif are metric-compatible with Arial and Times, so their advance widths for printable ASCII are known exactly; any other character counts as the widest. The Crimson rule takes the tagline's width, and text that would reach the moon or the outer 40 px is an error that says how far over it is.
+- **Text widths come from the fonts' published metrics.** Liberation Sans and Liberation Serif are metric-compatible with Arial and Times, so their advance widths for printable ASCII are known exactly; any other character counts as the widest. The Leaf rule takes the tagline's width, and text that would reach the moon or the outer 40 px is an error that says how far over it is.
 - The output carries a `<title>` naming the room.
 - **`frame` checks its own drawing** with `gildframe check` against the palette it drew with, and refuses to print art that fails, listing the findings. Estate's colours pass; another palette's might not, for example a tagline colour too dark to read on its sky.
 
@@ -123,6 +123,6 @@ With `--png`, also standard output on a terminal.
 
 - **The palette's `paint` block** renames keys for a target, at most one block per target; [palette.md](palette.md#paint) is its reference.
 
-- **`estate.kdl` renames four:** `bg` for nightshade, `fg` for bone, `muted` for mist and `blush` for blossom, so Hallow's keys don't change.
+- **`estate.kdl` renames four:** `bg` for grove, `fg` for bone, `muted` for mist and `blush` for blossom, the keys Hallow's files use for those jobs.
 
 Exit status: 0 when the file is printed or matches; 1 when `--check` finds drift; 2 for a usage error, an invalid palette, or a file `--check` can't read.

@@ -8,14 +8,14 @@ A palette file is a [KDL v2](https://kdl.dev) document:
 
 ```kdl
 palette "estate" {
-    colour "nightshade" "#14060B" role="sky-top background"
-    colour "wine"       "#3D0716" role="sky-bottom"
-    colour "crimson"    "#C2185B" role="accent"
-    colour "blossom"    "#F4B6C2" role="petal room-title blush"
+    colour "shade"   "#1F2423" role="sky-top"
+    colour "moss"    "#41504A" role="sky-bottom current-line"
+    colour "leaf"    "#A8E88F" role="accent"
+    colour "blossom" "#FFC2EC" role="petal room-title blush"
 
     rules {
-        background "gradient" from="nightshade" to="wine" direction="vertical"
-        saturated only="crimson" use="small-accents"
+        background "gradient" from="shade" to="moss" direction="vertical"
+        saturated only="leaf" use="small-accents"
         petals min=5 max=6
     }
 }
@@ -60,7 +60,7 @@ A palette may hold one `paint` block per paint target, renaming the keys that ta
 
 ```text
 paint "json" {
-    key "bg" colour="nightshade"
+    key "bg" colour="grove"
 }
 ```
 
@@ -72,40 +72,40 @@ paint "json" {
 ## The Estate palette
 
 [`palettes/estate.kdl`](../palettes/estate.kdl) is the Estate palette ([estate-palette](decisions/estate-palette.md)).
-It holds these 27 colours, and a test holds the file equal to this table, so a colour changes in both in the same change:
+It holds these 26 colours, and a test holds the file equal to this table, so a colour changes in both in the same change:
 
 | Name | Hex | Roles |
 | :--- | :--- | :--- |
-| nightshade | `#14060B` | sky-top, background |
-| wine | `#3D0716` | sky-bottom |
-| ink | `#0B0306` | silhouette, ground |
-| crimson | `#C2185B` | accent: lit windows, rules, sigils, glows; never text |
-| blossom | `#F4B6C2` | petal, room-title, blush |
-| bone | `#F6ECE4` | title, moon, foreground |
-| mist | `#D9C3C8` | tagline, muted |
-| panel | `#241018` | panel |
-| panel-soft | `#1D0A12` | panel-soft |
-| current | `#361420` | current-line |
-| selection | `#4A1A2C` | selection |
-| dim | `#AB8E97` | dim |
-| comment | `#8F6B78` | comment |
-| cyan | `#7FC4C0` | hue |
-| mint | `#8FB573` | hue |
-| peach | `#E3B36A` | hue |
-| rose | `#E85D8F` | hue |
-| lilac | `#A99BD8` | hue |
-| red | `#E0445E` | hue |
-| yellow | `#F2D49B` | hue |
+| shade | `#1F2423` | sky-top |
+| moss | `#41504A` | sky-bottom, current-line |
+| ink | `#161A19` | silhouette, ground |
+| leaf | `#A8E88F` | accent: lit windows, rules, sigils, glows; never text |
+| blossom | `#FFC2EC` | petal, room-title, blush |
+| bone | `#F8F8F2` | title, moon, foreground |
+| mist | `#D5ECDC` | tagline, muted |
+| grove | `#262B2A` | background |
+| panel | `#2F3633` | panel |
+| panel-soft | `#2B312F` | panel-soft |
+| selection | `#56705F` | selection |
+| dim | `#9DB8A6` | dim |
+| comment | `#7F9C8B` | comment |
+| cyan | `#9BE7FF` | hue |
+| peach | `#FFCF93` | hue |
+| rose | `#FF9FE3` | hue |
+| lilac | `#B9B2FF` | hue |
+| red | `#FF7AA8` | hue |
+| yellow | `#FFF0A8` | hue |
 | white | `#FFFFFF` | bright-white (kitty's colour 15) |
 | black | `#000000` | shadow (Ryoku's `mShadow`) |
-| tint-pending | `#2C1420` | tool-pending-background (OMP) |
-| tint-success | `#1E2A18` | tool-success-background (OMP) |
-| tint-error | `#3D1424` | tool-error-background (OMP) |
-| tint-page | `#1A0910` | page-background (OMP) |
-| tint-info | `#2C1A33` | info-background (OMP) |
+| tint-pending | `#323A35` | tool-pending-background (OMP) |
+| tint-success | `#25382B` | tool-success-background (OMP) |
+| tint-error | `#3E2631` | tool-error-background (OMP) |
+| tint-page | `#222725` | page-background (OMP) |
+| tint-info | `#263540` | info-background (OMP) |
 
-The four colours the art and interface palettes shared take their art names and carry their interface roles too; the interface-only colours keep their names from Hallow's `palette.json`, in kebab-case.
-The seven `hue` colours carry no fixed meaning in the palette itself: each paint target maps roles and hues to its own slots, such as a terminal's 16 colours, and documents that mapping.
+The palette is Sakura Grove: the Dracula-Sakura hues the estate began with, on sage neutrals, with Leaf as its one saturated accent.
+Art colours that also do an interface job carry its role too, such as `moss` for the current line; the interface colours keep their names from Hallow's `palette.json`, in kebab-case.
+The six `hue` colours carry no fixed meaning in the palette itself: each paint target maps roles and hues to its own slots, such as a terminal's 16 colours, and documents that mapping.
 The last seven colours were used outside the designed palette, and their roles say where, so nobody mistakes them for general-purpose colours.
 
 ## Strictness

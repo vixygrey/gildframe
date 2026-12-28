@@ -11,31 +11,35 @@ fn targets_match_the_palette_format() {
 fn estate_as_json_keeps_hallows_keys_and_values() {
     let json = paint(&Palette::estate(), Target::Json).unwrap_or_else(|e| panic!("{e}"));
     let colours = colours_in(&json).expect("a colors object");
-    // Hallow's theme/palette.json on 2026-12-15: every key and value it had stays the same.
+    // Hallow's four keys by job, renamed by the palette's `paint "json"` block, and the
+    // Sakura Grove values behind them.
     for (key, value) in [
-        ("bg", "#14060b"),
-        ("panel", "#241018"),
-        ("panel_soft", "#1d0a12"),
-        ("current", "#361420"),
-        ("selection", "#4a1a2c"),
-        ("fg", "#f6ece4"),
-        ("muted", "#d9c3c8"),
-        ("dim", "#ab8e97"),
-        ("comment", "#8f6b78"),
-        ("cyan", "#7fc4c0"),
-        ("mint", "#8fb573"),
-        ("peach", "#e3b36a"),
-        ("rose", "#e85d8f"),
-        ("blush", "#f4b6c2"),
-        ("lilac", "#a99bd8"),
-        ("red", "#e0445e"),
-        ("yellow", "#f2d49b"),
+        ("bg", "#262b2a"),
+        ("fg", "#f8f8f2"),
+        ("muted", "#d5ecdc"),
+        ("blush", "#ffc2ec"),
+        ("shade", "#1f2423"),
+        ("moss", "#41504a"),
+        ("leaf", "#a8e88f"),
+        ("panel", "#2f3633"),
+        ("panel_soft", "#2b312f"),
+        ("selection", "#56705f"),
+        ("dim", "#9db8a6"),
+        ("comment", "#7f9c8b"),
+        ("cyan", "#9be7ff"),
+        ("peach", "#ffcf93"),
+        ("rose", "#ff9fe3"),
+        ("lilac", "#b9b2ff"),
+        ("red", "#ff7aa8"),
+        ("yellow", "#fff0a8"),
     ] {
         assert_eq!(colours.get(key).map(String::as_str), Some(value), "{key}");
     }
-    assert_eq!(colours.len(), 27, "every palette colour");
+    assert_eq!(colours.len(), 26, "every palette colour");
     assert!(
-        json.starts_with("{\n  \"name\": \"estate\",\n  \"colors\": {\n    \"bg\": \"#14060b\",\n")
+        json.starts_with(
+            "{\n  \"name\": \"estate\",\n  \"colors\": {\n    \"shade\": \"#1f2423\",\n"
+        )
     );
     assert!(json.ends_with("\n  }\n}\n"));
     serde_json::from_str::<serde_json::Value>(&json).expect("valid JSON");
@@ -77,8 +81,8 @@ fn check_passes_what_paint_prints_and_says_how_others_drift() {
     assert_eq!(check(&palette, Target::Json, &painted), Ok(None));
 
     let drifted = painted
-        .replace("\"bg\": \"#14060b\"", "\"bg\": \"#000000\"")
-        .replace("    \"wine\": \"#3d0716\",\n", "")
+        .replace("\"bg\": \"#262b2a\"", "\"bg\": \"#000000\"")
+        .replace("    \"moss\": \"#41504a\",\n", "")
         .replace(
             "\"colors\": {\n",
             "\"colors\": {\n    \"extra\": \"#123456\",\n",
@@ -91,11 +95,11 @@ fn check_passes_what_paint_prints_and_says_how_others_drift() {
     else {
         panic!("expected colour drift");
     };
-    assert_eq!(added, ["wine"]);
+    assert_eq!(added, ["moss"]);
     assert_eq!(removed, ["extra"]);
     assert_eq!(
         changed,
-        [("bg".to_owned(), "#000000".to_owned(), "#14060b".to_owned())]
+        [("bg".to_owned(), "#000000".to_owned(), "#262b2a".to_owned())]
     );
 
     let reformatted = painted.replace("  ", "\t");

@@ -403,7 +403,7 @@ impl Reader<'_> {
                     child.span().offset(),
                     ProblemKind::WrongArguments {
                         node: "key",
-                        expected: "one argument: the key, such as `key \"bg\" colour=\"nightshade\"`",
+                        expected: "one argument: the key, such as `key \"bg\" colour=\"grove\"`",
                         found: arguments.len(),
                     },
                 );

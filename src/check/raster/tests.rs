@@ -2,23 +2,18 @@ use resvg::tiny_skia::{Color, Paint, Pixmap, Rect, Transform};
 
 use super::*;
 
-const NIGHTSHADE: [u8; 3] = [0x14, 0x06, 0x0B];
-const WINE: [u8; 3] = [0x3D, 0x07, 0x16];
-const BONE: [u8; 3] = [0xF6, 0xEC, 0xE4];
+const SHADE: [u8; 3] = [0x1F, 0x24, 0x23];
+const MOSS: [u8; 3] = [0x41, 0x50, 0x4A];
+const BONE: [u8; 3] = [0xF8, 0xF8, 0xF2];
 const OFF: [u8; 3] = [0x00, 0xC0, 0xFF];
 
 /// A rectangle painted over a test image: x, y, width, height, colour and alpha.
 type Patch = (f32, f32, f32, f32, [u8; 3], u8);
 
-/// A 100 by 100 PNG, Nightshade, with patches painted over it.
+/// A 100 by 100 PNG, Shade, with patches painted over it.
 fn png(rects: &[Patch]) -> Vec<u8> {
     let mut pixmap = Pixmap::new(100, 100).expect("a pixmap");
-    pixmap.fill(Color::from_rgba8(
-        NIGHTSHADE[0],
-        NIGHTSHADE[1],
-        NIGHTSHADE[2],
-        255,
-    ));
+    pixmap.fill(Color::from_rgba8(SHADE[0], SHADE[1], SHADE[2], 255));
     for &(x, y, w, h, [r, g, b], a) in rects {
         let mut paint = Paint::default();
         paint.set_color_rgba8(r, g, b, a);
@@ -35,11 +30,11 @@ fn judge(bytes: &[u8], format: Format) -> (Vec<Finding>, Vec<String>) {
 
 #[test]
 fn art_in_palette_colours_and_their_blends_passes() {
-    // Wine sky, a Bone moon, and a half-and-half Nightshade-Bone glow between.
-    let glow = [0, 1, 2].map(|c| ((u16::from(NIGHTSHADE[c]) + u16::from(BONE[c])) / 2) as u8);
+    // Moss sky, a Bone moon, and a half-and-half Shade-Bone glow between.
+    let glow = [0, 1, 2].map(|c| ((u16::from(SHADE[c]) + u16::from(BONE[c])) / 2) as u8);
     let (findings, notes) = judge(
         &png(&[
-            (0.0, 50.0, 100.0, 50.0, WINE, 255),
+            (0.0, 50.0, 100.0, 50.0, MOSS, 255),
             (60.0, 10.0, 30.0, 30.0, BONE, 255),
             (50.0, 10.0, 10.0, 30.0, glow, 255),
         ]),
@@ -54,7 +49,7 @@ fn grain_within_the_tolerance_passes() {
     let mut rects = Vec::new();
     for i in 0..100u8 {
         let jitter = (i % 7) as i16 - 3;
-        let grain = NIGHTSHADE.map(|c| (i16::from(c) + jitter).clamp(0, 255) as u8);
+        let grain = SHADE.map(|c| (i16::from(c) + jitter).clamp(0, 255) as u8);
         rects.push((f32::from(i), 0.0, 1.0, 100.0, grain, 255));
     }
     assert_eq!(judge(&png(&rects), Format::Png).0, []);
@@ -107,8 +102,9 @@ fn mostly_transparent_pixels_arent_judged() {
 
 #[test]
 fn jpeg_is_read_too() {
-    // tests/fixtures/raster-off-hue.jpg: 200 by 100, Nightshade with a 20 px band of
-    // #00C0FF (10%), made with Pillow 11.3.0 at quality 95, no chroma subsampling.
+    // tests/fixtures/raster-off-hue.jpg: 320 by 100, Shade with a 32 px band of #00C0FF
+    // (10%) on 16 px block edges, rendered from SVG by gildframe render and saved by macOS
+    // sips at quality 95.
     let (findings, _) = judge(
         include_bytes!("../../../tests/fixtures/raster-off-hue.jpg"),
         Format::Jpeg,
@@ -170,5 +166,5 @@ fn gildframes_own_rendered_art_passes() {
         include_bytes!("../../../.assets/gildframe-masthead.png"),
         Format::Png,
     );
-    assert_eq!(findings, [], "the placeholder masthead is on-palette");
+    assert_eq!(findings, [], "the masthead is on-palette");
 }

@@ -2,7 +2,7 @@
 <!-- MD033 and MD041 are off: the masthead and title are centered with HTML, which Markdown can't do, so the file starts with a <div>, not a heading. -->
 <div align="center">
 
-<img src=".assets/gildframe-masthead.png" alt="Gildframe, the gallery: a masthead Gildframe drew itself, with an ornate empty portrait frame in pale line-work standing on dark ground in a deep wine-red night sky, a petal caught on its lower edge, more petals drifting, and the tagline: One palette, hung in every room." width="100%" />
+<img src=".assets/gildframe-masthead.png" alt="Gildframe, the gallery: a masthead Gildframe drew itself, with an ornate empty portrait frame in pale line-work standing on dark ground in a deep sage-green night sky, a petal caught on its lower edge, more petals drifting, and the tagline: One palette, hung in every room." width="100%" />
 
 # 🖼️ Gildframe
 
@@ -24,21 +24,21 @@ Gildframe keeps that likeness across everything you make. You describe your pale
 ## The palette
 
 A palette is colours **with jobs**, plus the rules for using them.
-This is the art half of the Estate palette, which Gildframe was built for; the full palette, with the interface colours themes need, is [`palettes/estate.kdl`](palettes/estate.kdl) ([estate-palette](docs/decisions/estate-palette.md)):
+This is the art half of the Estate palette, Sakura Grove, which Gildframe was built for; the full palette, with the interface colours themes need, is [`palettes/estate.kdl`](palettes/estate.kdl) ([estate-palette](docs/decisions/estate-palette.md)):
 
 ```kdl
 palette "estate" {
-    colour "nightshade" "#14060B" role="sky-top background"
-    colour "wine"       "#3D0716" role="sky-bottom"
-    colour "ink"        "#0B0306" role="silhouette ground"
-    colour "crimson"    "#C2185B" role="accent"
-    colour "blossom"    "#F4B6C2" role="petal room-title blush"
-    colour "bone"       "#F6ECE4" role="title moon foreground"
-    colour "mist"       "#D9C3C8" role="tagline muted"
+    colour "shade"      "#1F2423" role="sky-top"
+    colour "moss"       "#41504A" role="sky-bottom current-line"
+    colour "ink"        "#161A19" role="silhouette ground"
+    colour "leaf"       "#A8E88F" role="accent"
+    colour "blossom"    "#FFC2EC" role="petal room-title blush"
+    colour "bone"       "#F8F8F2" role="title moon foreground"
+    colour "mist"       "#D5ECDC" role="tagline muted"
 
     rules {
-        background "gradient" from="nightshade" to="wine" direction="vertical"
-        saturated only="crimson" use="small-accents"
+        background "gradient" from="shade" to="moss" direction="vertical"
+        saturated only="leaf" use="small-accents"
         petals min=5 max=6
     }
 }
@@ -83,7 +83,7 @@ gildframe frame --name Hedgewitch --room "the grounds" \
   --tagline "Tend what grows. Prune what's dead. Press what mattered." > .assets/hedgewitch-masthead.svg
 ```
 
-The palette's rules are followed automatically: the night-sky gradient, crimson only in small accents, five or six drifting petals. Never a flurry.
+The palette's rules are followed automatically: the night-sky gradient, leaf green only in small accents, five or six drifting petals. Never a flurry.
 A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif ([art](docs/decisions/art.md), [frame](docs/decisions/frame.md)).
 
 - **The same input draws the same SVG.** The petals' seed comes from the name; `--seed N` tries another arrangement.
@@ -113,7 +113,7 @@ The fonts and their licence are in [fonts/](fonts/).
 
 ### `gildframe check` — likeness
 
-Inspects existing art and themes against the palette: off-palette colours, too many petals, crimson used as a fill, text that fails contrast.
+Inspects existing art and themes against the palette: off-palette colours, too many petals, the accent colour used as a fill, text that fails contrast.
 Built to run in CI, and called by [Hedgewitch](https://github.com/vixygrey/hedgewitch) when it walks the grounds.
 
 ```sh

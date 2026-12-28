@@ -17,6 +17,7 @@ The cost is that rooms depend on Gildframe for their colour files, and seven col
 - Colours used outside the designed palette, such as OMP's tints, are in it too, with roles saying where.
 - Rooms commit Gildframe's output, with a check that fails on drift.
 - The master guide keeps its table of the seven art colours, naming `estate.kdl` as the source.
+- The palette is Sakura Grove: the Dracula-Sakura hues on sage neutrals, with Leaf as its one saturated accent.
 
 ## Options considered
 
@@ -32,3 +33,4 @@ Until a room's paint target exists, its current file and `estate.kdl` are kept e
 
 - 2026-12-15: first recorded, from [ADR-0002](https://github.com/vixygrey/gildframe/blob/d159d967ef89a7b0ccbdd8e25794cea30ff10f5c/docs/decisions/0002-one-estate-palette.md) (#22).
 - 2026-12-19: moved from ADR-0002 to this topic file, with its reference detail in [commands.md](../commands.md) and [palette.md](../palette.md).
+- 2026-12-28: the palette becomes Sakura Grove, Dracula-Sakura with a Leaf highlight, because the estate returns to the palette it began with, in green (#87, vixygrey/muniment#66); [the old text](https://github.com/vixygrey/gildframe/blob/98694df3f46e98e7e220b84ae60b56aac2f7b238/docs/decisions/estate-palette.md).
