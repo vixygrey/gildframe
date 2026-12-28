@@ -139,6 +139,8 @@ pub enum MotifArg {
     HexwardMcp,
     /// Malefica, the inquest: scales before a full moon, weighing a petal against a gem.
     MaleficaMcp,
+    /// Hallow, the threshold: candles on a doorstep under a crescent moon.
+    Hallow,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
