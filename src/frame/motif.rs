@@ -24,6 +24,8 @@ pub enum Motif {
     MaleficaMcp,
     /// Hallow, the threshold: candles on a doorstep under a crescent moon.
     Hallow,
+    /// vixentec-site, the parlour: a full moon behind a blossoming branch.
+    VixentecSite,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -47,6 +49,7 @@ impl Motif {
             Self::HexwardMcp => "hexward-mcp",
             Self::MaleficaMcp => "malefica-mcp",
             Self::Hallow => "hallow",
+            Self::VixentecSite => "vixentec-site",
             Self::Gildframe => "gildframe",
         }
     }
@@ -60,6 +63,7 @@ impl Motif {
             Self::HexwardMcp => 0,
             Self::MaleficaMcp => 1,
             Self::Hallow => 0,
+            Self::VixentecSite => 0,
             Self::Gildframe => 1,
         }
     }
@@ -75,6 +79,7 @@ impl Motif {
             Self::HexwardMcp => in_local_units(svg, &slot, self, |svg| scrying_room(svg, colours)),
             Self::MaleficaMcp => in_local_units(svg, &slot, self, |svg| inquest(svg, colours)),
             Self::Hallow => in_local_units(svg, &slot, self, |svg| threshold(svg, colours)),
+            Self::VixentecSite => in_local_units(svg, &slot, self, |svg| parlour(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -815,5 +820,45 @@ fn threshold(svg: &mut String, colours: &Colours) {
                 left2 = num(cx - 3.0)
             ),
         );
+    }
+}
+
+/// The parlour's branch and its twigs, in Ink: each path and its width.
+const PARLOUR_BRANCH: [(&str, f64); 4] = [
+    (
+        "M100 -206 C80 -190 56 -196 26 -170 C6 -152 -8 -128 -24 -96 C-34 -78 -48 -66 -70 -58",
+        7.0,
+    ),
+    ("M58 -192 C52 -210 40 -216 26 -216", 3.5),
+    ("M14 -158 C0 -170 -16 -174 -32 -170", 3.0),
+    ("M-20 -104 C-6 -96 2 -82 2 -68", 3.0),
+];
+
+/// The blossoms on the parlour's branch: where each sits, and its size.
+const PARLOUR_BLOSSOMS: [((f64, f64), f64); 7] = [
+    ((26.0, -216.0), 1.2),
+    ((-32.0, -170.0), 1.1),
+    ((2.0, -68.0), 1.1),
+    ((-70.0, -58.0), 1.2),
+    ((84.0, -198.0), 1.0),
+    ((40.0, -180.0), 0.9),
+    ((-24.0, -96.0), 1.0),
+];
+
+/// vixentec-site's motif, the parlour: a full moon behind a blossoming branch in Ink.
+fn parlour(svg: &mut String, colours: &Colours) {
+    full_moon(svg, 20.0, -126.0, 85.0);
+    for (d, width) in PARLOUR_BRANCH {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="{d}" stroke="{}" stroke-width="{}" fill="none" stroke-linecap="round"/>"#,
+                colours.ink,
+                num(width)
+            ),
+        );
+    }
+    for (at, s) in PARLOUR_BLOSSOMS {
+        blossom(svg, colours, at, s);
     }
 }
