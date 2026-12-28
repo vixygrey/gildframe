@@ -22,6 +22,8 @@ pub enum Motif {
     HexwardMcp,
     /// Malefica, the inquest: scales before a full moon, weighing a petal against a gem.
     MaleficaMcp,
+    /// Hallow, the threshold: candles on a doorstep under a crescent moon.
+    Hallow,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -44,6 +46,7 @@ impl Motif {
             Self::Briarcrypt => "briarcrypt",
             Self::HexwardMcp => "hexward-mcp",
             Self::MaleficaMcp => "malefica-mcp",
+            Self::Hallow => "hallow",
             Self::Gildframe => "gildframe",
         }
     }
@@ -56,6 +59,7 @@ impl Motif {
             Self::Briarcrypt => 0,
             Self::HexwardMcp => 0,
             Self::MaleficaMcp => 1,
+            Self::Hallow => 0,
             Self::Gildframe => 1,
         }
     }
@@ -70,6 +74,7 @@ impl Motif {
             Self::Briarcrypt => in_local_units(svg, &slot, self, |svg| strongroom(svg, colours)),
             Self::HexwardMcp => in_local_units(svg, &slot, self, |svg| scrying_room(svg, colours)),
             Self::MaleficaMcp => in_local_units(svg, &slot, self, |svg| inquest(svg, colours)),
+            Self::Hallow => in_local_units(svg, &slot, self, |svg| threshold(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -743,4 +748,72 @@ fn inquest(svg: &mut String, colours: &Colours) {
             r##"<use href="#petal" transform="translate(-80 -92) rotate(80) scale(.75)"/>"##
         ),
     );
+}
+
+/// The threshold's candles: the foot's left corner, the width, and the height.
+const CANDLES: [((f64, f64), f64, f64); 7] = [
+    ((-86.0, -14.0), 10.0, 32.0),
+    ((-66.0, -14.0), 9.0, 20.0),
+    ((-26.0, -28.0), 12.0, 46.0),
+    ((-6.0, -28.0), 14.0, 64.0),
+    ((18.0, -28.0), 11.0, 34.0),
+    ((60.0, -14.0), 10.0, 26.0),
+    ((78.0, -14.0), 9.0, 16.0),
+];
+
+/// Hallow's motif, the threshold: an arched doorway on two stone steps under a crescent
+/// moon, with Bone candles on the steps, each lit with a flame and a glow in the accent
+/// colour.
+fn threshold(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent) = (colours.line, colours.ink, colours.accent);
+    crescent(svg, colours, (52.0, -176.0), 24.0);
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-44 -26 V-128 A44 44 0 0 1 44 -128 V-26" fill="{ink}" stroke="{line}" stroke-width="2" stroke-linejoin="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-96 0 V-14 H96 V0 Z M-74 -14 V-28 H74 V-14 Z" fill="{ink}" stroke="{line}" stroke-width="1.5" stroke-linejoin="round"/>"#
+        ),
+    );
+    for ((x, y), w, h) in CANDLES {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M{} {} h{} v{} h{} Z" fill="{line}"/>"#,
+                num(x),
+                num(y),
+                num(w),
+                num(-h),
+                num(-w)
+            ),
+        );
+        // The flame stands above the wick, with a faint glow around it.
+        let (cx, top) = (x + w / 2.0, y - h);
+        push_line(
+            svg,
+            format_args!(
+                r#"<circle cx="{}" cy="{}" r="7" fill="{accent}" opacity=".18"/>"#,
+                num(cx),
+                num(top - 7.0)
+            ),
+        );
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M{x} {tip} C{right} {mid} {right2} {base} {x} {base} C{left2} {base} {left} {mid} {x} {tip} Z" fill="{accent}"/>"#,
+                x = num(cx),
+                tip = num(top - 13.0),
+                mid = num(top - 7.0),
+                base = num(top - 2.0),
+                right = num(cx + 3.5),
+                right2 = num(cx + 3.0),
+                left = num(cx - 3.5),
+                left2 = num(cx - 3.0)
+            ),
+        );
+    }
 }
