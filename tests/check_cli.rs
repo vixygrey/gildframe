@@ -292,3 +292,37 @@ fn paint_json_round_trips_through_check() {
         String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #262b2a")
     );
 }
+
+#[test]
+fn paint_css_round_trips_through_check() {
+    let folder = Folder::new("paint-css");
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "css"])
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(status(&output), 0);
+    let painted = String::from_utf8(output.stdout).expect("UTF-8");
+    let file = folder.file("estate.css", &painted);
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "css", "--check"])
+        .arg(&file)
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(
+        status(&output),
+        0,
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let drifted = folder.file("drifted.css", &painted.replace("#262b2a", "#000000"));
+    let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
+        .args(["paint", "css", "--check"])
+        .arg(&drifted)
+        .output()
+        .expect("gildframe runs");
+    assert_eq!(status(&output), 1);
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("bg is #000000, the palette says #262b2a")
+    );
+}

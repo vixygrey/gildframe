@@ -49,9 +49,10 @@ pub enum Command {
 const PAINT_HELP: &str = "\
 Example: gildframe paint json > theme/palette.json
          gildframe paint json --check theme/palette.json
+         gildframe paint css > site/css/estate.css
 
-Keys are colour names in snake_case, unless the palette's `paint \"json\"` block renames
-them.
+Keys are colour names, in snake_case for json and as they are for css, unless the
+palette's `paint` block for the target renames them.
 
 Exit status: 0 when the file is printed or matches, 1 when --check finds drift, 2 for a
 usage error, an invalid palette, two colours with the same key, or a file --check can't
@@ -62,6 +63,8 @@ read.";
 pub enum TargetArg {
     /// `{"name": ..., "colors": {key: "#rrggbb"}}`, as Hallow's theme/palette.json.
     Json,
+    /// A stylesheet of one :root block of custom properties, as vixentec-site loads.
+    Css,
 }
 
 /// `gildframe paint`'s arguments.

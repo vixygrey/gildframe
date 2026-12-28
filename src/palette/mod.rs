@@ -21,7 +21,7 @@ pub struct Palette {
 }
 
 /// The paint targets a palette's `paint` node may name ([paint](../../docs/decisions/paint.md)).
-pub const PAINT_TARGETS: &[&str] = &["json"];
+pub const PAINT_TARGETS: &[&str] = &["json", "css"];
 
 /// A `paint` block: one target's renames of the palette's colours.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -190,10 +190,15 @@ impl Hex {
     }
 }
 
-/// A paint target's key: lowercase snake_case, a letter first, then letters, digits and
-/// single underscores, ending in a letter or digit (the paint decision).
-pub fn is_key(text: &str) -> bool {
-    Name::new(&text.replace('_', "-")).is_some() && !text.contains('-')
+/// A paint target's key (the paint decision): for `css`, a custom property name in lowercase
+/// kebab-case, as colour names are; for `json`, lowercase snake_case. Either is a letter
+/// first, then letters, digits and single separators, ending in a letter or digit.
+pub fn is_key(target: &str, text: &str) -> bool {
+    if target == "css" {
+        Name::new(text).is_some()
+    } else {
+        Name::new(&text.replace('_', "-")).is_some() && !text.contains('-')
+    }
 }
 
 /// Uppercase `#RRGGBB`; each brush writes the case its target expects.

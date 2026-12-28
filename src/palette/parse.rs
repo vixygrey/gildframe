@@ -386,13 +386,14 @@ impl Reader<'_> {
             let line = self.line(child.span().offset());
             let key = if arguments.len() == 1 {
                 self.string(arguments[0], "a key").and_then(|text| {
-                    if is_key(text) {
+                    if is_key(&label, text) {
                         Some(text.to_owned())
                     } else {
                         self.report(
                             arguments[0].span().offset(),
                             ProblemKind::InvalidKey {
                                 key: text.to_owned(),
+                                target: label.clone(),
                             },
                         );
                         None

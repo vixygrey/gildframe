@@ -191,6 +191,8 @@ pub enum ProblemKind {
     InvalidKey {
         /// The key.
         key: String,
+        /// The target whose block holds it, whose rule it breaks.
+        target: String,
     },
     /// The `petals` rule's numbers are out of order or below 1.
     PetalRange {
@@ -315,8 +317,16 @@ impl ProblemKind {
                 None,
                 "name one of the palette's colours, or add the colour".to_owned(),
             ),
-            Self::InvalidKey { key } => (
-                format!("`{key}` isn't a valid key"),
+            Self::InvalidKey { key, target } if target == "css" => (
+                format!("`{key}` isn't a valid `css` key"),
+                Some(
+                    "lowercase kebab-case: a letter, then letters, digits and single hyphens"
+                        .to_owned(),
+                ),
+                format!("rename it, for example `{}`", suggest(key)),
+            ),
+            Self::InvalidKey { key, target } => (
+                format!("`{key}` isn't a valid `{target}` key"),
                 Some(
                     "lowercase snake_case: a letter, then letters, digits and single underscores"
                         .to_owned(),
