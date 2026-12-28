@@ -337,7 +337,16 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         ),
     );
     if let Some(motif) = text.motif {
-        motif.draw(&mut svg, layout, &motif::Colours { line: moon });
+        motif.draw(
+            &mut svg,
+            layout,
+            &motif::Colours {
+                line: moon,
+                ink: colour("ground"),
+                accent: colour("accent"),
+                petal: colour("petal"),
+            },
+        );
     }
     for petal in &petals {
         let opacity = if petal.opacity < 1.0 {

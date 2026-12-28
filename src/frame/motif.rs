@@ -9,15 +9,22 @@ use crate::palette::Hex;
 /// A room's motif, named for the room's repository.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Motif {
+    /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch
+    /// across the moon.
+    Vixygrey,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
 }
 
 impl Motif {
+    /// Every motif in the catalogue.
+    pub const ALL: [Self; 2] = [Self::Vixygrey, Self::Gildframe];
+
     /// The motif's name, the room's repository name, as `--motif` takes it.
     pub fn name(self) -> &'static str {
         match self {
+            Self::Vixygrey => "vixygrey",
             Self::Gildframe => "gildframe",
         }
     }
@@ -25,6 +32,7 @@ impl Motif {
     /// How many of the piece's petals the motif draws itself, out of the palette's count.
     pub(super) fn petals(self) -> u32 {
         match self {
+            Self::Vixygrey => 0,
             Self::Gildframe => 1,
         }
     }
@@ -32,8 +40,10 @@ impl Motif {
     /// Draws the motif into `svg`, standing on the ground band in the moon's slot. A motif
     /// whose room has a moon draws it here; the placeholder's moon isn't drawn.
     pub(super) fn draw(self, svg: &mut String, layout: &Layout, colours: &Colours) {
+        let slot = Slot::of(layout);
         match self {
-            Self::Gildframe => portrait_frame(svg, &Slot::of(layout), colours, layout),
+            Self::Vixygrey => in_local_units(svg, &slot, self, |svg| front_gate(svg, colours)),
+            Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
 }
@@ -42,6 +52,12 @@ impl Motif {
 pub(super) struct Colours {
     /// Bone line-work, from the `moon` role.
     pub line: Hex,
+    /// Silhouettes, from the `ground` role.
+    pub ink: Hex,
+    /// Small glows, such as lit windows, from the `accent` role.
+    pub accent: Hex,
+    /// Blossoms, from the `petal` role.
+    pub petal: Hex,
 }
 
 /// The motif's slot: the moon's width, from the moon's top down to the ground band.
@@ -227,4 +243,230 @@ fn portrait_frame(svg: &mut String, slot: &Slot, colours: &Colours, layout: &Lay
             num(layout.petal_scale.0)
         ),
     );
+}
+
+/// Draws a motif in local units: the slot is `BASE_WIDTH` units wide at every size, the
+/// origin is the middle of the slot's foot on the ground band, and y grows downward, so
+/// everything standing above the ground has a negative y.
+fn in_local_units(svg: &mut String, slot: &Slot, motif: Motif, body: impl FnOnce(&mut String)) {
+    let k = slot.width() / BASE_WIDTH;
+    push_line(
+        svg,
+        format_args!(
+            r#"<g id="motif-{}" transform="translate({} {}) scale({})">"#,
+            motif.name(),
+            num(f64::midpoint(slot.left, slot.right)),
+            num(slot.bottom),
+            scale(k)
+        ),
+    );
+    body(svg);
+    push_line(svg, format_args!("</g>"));
+}
+
+/// A scale factor to four decimal places, so a motif keeps its proportions at every size.
+fn scale(k: f64) -> String {
+    let text = format!("{k:.4}");
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+/// A full moon with its halo, in the placeholder's `moon` gradient, solid to 0.7 of `r`.
+fn full_moon(svg: &mut String, cx: f64, cy: f64, r: f64) {
+    push_line(
+        svg,
+        format_args!(
+            r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
+            num(cx),
+            num(cy),
+            num(r)
+        ),
+    );
+}
+
+/// A blossom of five round petals around a Bone heart, `s` times its usual size. It is a
+/// blossom on a branch, not one of the piece's drifting petals.
+fn blossom(svg: &mut String, colours: &Colours, (x, y): (f64, f64), s: f64) {
+    let petal = colours.petal;
+    let mut circles = String::new();
+    for i in 0..5_u8 {
+        let angle = (f64::from(i) * 72.0 - 90.0).to_radians();
+        circles.push_str(&format!(
+            r#"<circle cx="{}" cy="{}" r="{}"/>"#,
+            num(x + angle.cos() * 3.4 * s),
+            num(y + angle.sin() * 3.4 * s),
+            num(3.0 * s)
+        ));
+    }
+    push_line(svg, format_args!(r#"<g fill="{petal}">{circles}</g>"#));
+    push_line(
+        svg,
+        format_args!(
+            r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#,
+            num(x),
+            num(y),
+            num(1.3 * s),
+            colours.line
+        ),
+    );
+}
+
+/// A fern frond `length` long rising from `(x, y)`, curling toward `side` (-1 left, 1
+/// right), tilted by `angle` degrees, with six pairs of leaflets that shorten toward its tip.
+fn frond(
+    svg: &mut String,
+    colours: &Colours,
+    (x, y): (f64, f64),
+    length: f64,
+    angle: f64,
+    side: f64,
+) {
+    // The stem is a quadratic curve from the base, through a control point, to the tip.
+    let (cx, cy) = (side * length * 0.15, -length * 0.55);
+    let (tx, ty) = (side * length * 0.45, -length);
+    let stem = format!("M0 0 Q{} {} {} {}", num(cx), num(cy), num(tx), num(ty));
+    let mut leaflets = String::new();
+    for i in 1..=6_u8 {
+        let t = f64::from(i) / 7.0;
+        let (px, py) = (
+            2.0 * t * (1.0 - t) * cx + t * t * tx,
+            2.0 * t * (1.0 - t) * cy + t * t * ty,
+        );
+        let l = 9.0 * (1.0 - t * 0.7);
+        leaflets.push_str(&format!(
+            "M{px} {py} l{} {} M{px} {py} l{} {}",
+            num(-l * 0.8),
+            num(-l * 0.5),
+            num(l * 0.8),
+            num(-l * 0.5),
+            px = num(px),
+            py = num(py)
+        ));
+    }
+    push_line(
+        svg,
+        format_args!(
+            r#"<g transform="translate({} {}) rotate({})" stroke="{}" fill="none" stroke-linecap="round">"#,
+            num(x),
+            num(y),
+            num(angle),
+            colours.ink
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(r#"<path d="{stem}" stroke-width="1.6"/>"#),
+    );
+    push_line(
+        svg,
+        format_args!(r#"<path d="{leaflets}" stroke-width="1.2"/>"#),
+    );
+    push_line(svg, format_args!("</g>"));
+}
+
+/// A lit window: an arch `w` wide and `h` tall, its sill at `(x, y)`, the left corner.
+fn lit_window(svg: &mut String, colours: &Colours, (x, y): (f64, f64), w: f64, h: f64) {
+    let r = w / 2.0;
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M{} {} h{} v{} a{} {} 0 0 0 {} 0 Z" fill="{}"/>"#,
+            num(x),
+            num(y),
+            num(w),
+            num(r - h),
+            num(r),
+            num(r),
+            num(-w),
+            colours.accent
+        ),
+    );
+}
+
+/// The front gate's manor, in Ink: the main house and its gables, the spired central tower
+/// and its spire, the two side towers, and the porch.
+const MANOR: [&str; 7] = [
+    "M-82 0 V-58 L-66 -84 L-50 -58 V-66 H-28 L0 -108 L28 -66 H46 V-74 L60 -100 L74 -74 V0 Z",
+    "M-7 -72 V-126 H13 V-72 Z",
+    "M-10 -126 L3 -186 L16 -126 Z",
+    "M-74 -58 V-90 L-66 -116 L-58 -90 V-58 Z",
+    "M54 -80 V-104 L60 -128 L66 -104 V-80 Z",
+    "M-40 0 V-14 H44 V0 Z",
+    "M1 -186 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 Z",
+];
+
+/// The iron cresting along the manor's roof ridges, in Ink.
+const CRESTING: &str = "M-24 -71 V-77 M-19 -78 V-84 M-14 -85 V-91 M-9 -92 V-98 M15 -92 V-98 M20 -85 V-91 M25 -78 V-84 M30 -71 V-77 M50 -82 V-87 M54 -89 V-94 M66 -89 V-94 M70 -82 V-87";
+
+/// The front gate's lit windows: the sill's left corner, the width and the height.
+const MANOR_WINDOWS: [((f64, f64), f64, f64); 8] = [
+    ((-1.0, -102.0), 8.0, 12.0),
+    ((-2.0, -44.0), 10.0, 19.0),
+    ((-42.0, -30.0), 7.0, 14.5),
+    ((38.0, -30.0), 7.0, 14.5),
+    ((-69.0, -44.0), 6.0, 12.0),
+    ((57.0, -50.0), 6.0, 12.0),
+    ((-30.0, -56.0), 6.0, 12.0),
+    ((30.0, -56.0), 6.0, 12.0),
+];
+
+/// The blossoming branch reaching in from the top right across the moon, and two twigs, in
+/// Ink: each path and its width.
+const BRANCH: [(&str, f64); 3] = [
+    (
+        "M101 -210 C80 -196 60 -200 36 -186 C20 -177 6 -176 -14 -186",
+        5.0,
+    ),
+    ("M62 -197 C56 -212 46 -218 36 -220", 2.5),
+    ("M28 -182 C24 -168 16 -160 6 -158", 2.5),
+];
+
+/// The blossoms on the branch: where each sits, and its size.
+const BRANCH_BLOSSOMS: [((f64, f64), f64); 5] = [
+    ((36.0, -220.0), 1.0),
+    ((-14.0, -186.0), 1.0),
+    ((6.0, -158.0), 1.0),
+    ((76.0, -200.0), 0.9),
+    ((50.0, -192.0), 0.8),
+];
+
+/// vixygrey's motif, the front gate: a gothic manor in Ink against a full moon, with a
+/// spired tower, iron cresting, lit windows and ferns at its foot, and a blossoming branch
+/// reaching across the moon from the top right.
+fn front_gate(svg: &mut String, colours: &Colours) {
+    let ink = colours.ink;
+    full_moon(svg, 18.0, -144.0, 80.0);
+    push_line(svg, format_args!(r#"<g fill="{ink}">"#));
+    for d in MANOR {
+        push_line(svg, format_args!(r#"<path d="{d}"/>"#));
+    }
+    push_line(svg, format_args!("</g>"));
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{CRESTING}" stroke="{ink}" stroke-width="1.3" stroke-linecap="round"/>"#
+        ),
+    );
+    for (sill, w, h) in MANOR_WINDOWS {
+        lit_window(svg, colours, sill, w, h);
+    }
+    for (base, length, angle, side) in [
+        ((-86.0, 0.0), 24.0, -6.0, -1.0),
+        ((-80.0, 0.0), 22.0, 4.0, 1.0),
+        ((78.0, 0.0), 28.0, 14.0, 1.0),
+        ((84.0, 0.0), 20.0, -6.0, -1.0),
+    ] {
+        frond(svg, colours, base, length, angle, side);
+    }
+    for (d, width) in BRANCH {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="{d}" stroke="{ink}" stroke-width="{}" fill="none" stroke-linecap="round"/>"#,
+                num(width)
+            ),
+        );
+    }
+    for (at, s) in BRANCH_BLOSSOMS {
+        blossom(svg, colours, at, s);
+    }
 }
