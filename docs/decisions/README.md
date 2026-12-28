@@ -15,6 +15,7 @@ Write a record only for a decision above the threshold that record sets: copy [_
 | [Room motifs](motifs.md) | frame | repo | Accepted |
 | [Painting theme files](paint.md) | paint | repo | Accepted |
 | [The palette format](palette-format.md) | palette | repo | Accepted |
+| [Releases](releases.md) | build | repo | Accepted |
 | [Rendering SVG to PNG](render.md) | render | repo | Accepted |
 
 <!-- /tend:topics -->
