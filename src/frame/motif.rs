@@ -30,6 +30,8 @@ pub enum Motif {
     Hedgewitch,
     /// Wyrdleaf, the library: an open book whose pages root into the ground, a Leaf thread linking two pages.
     Wyrdleaf,
+    /// Quickening, the nursery: a seedling in a clay pot on a windowsill under a crescent moon, a petal on the sill.
+    Quickening,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -56,6 +58,7 @@ impl Motif {
             Self::VixentecSite => "vixentec-site",
             Self::Hedgewitch => "hedgewitch",
             Self::Wyrdleaf => "wyrdleaf",
+            Self::Quickening => "quickening",
             Self::Gildframe => "gildframe",
         }
     }
@@ -72,6 +75,7 @@ impl Motif {
             Self::VixentecSite => 0,
             Self::Hedgewitch => 0,
             Self::Wyrdleaf => 0,
+            Self::Quickening => 1,
             Self::Gildframe => 1,
         }
     }
@@ -90,6 +94,7 @@ impl Motif {
             Self::VixentecSite => in_local_units(svg, &slot, self, |svg| parlour(svg, colours)),
             Self::Hedgewitch => in_local_units(svg, &slot, self, |svg| grounds(svg, colours)),
             Self::Wyrdleaf => in_local_units(svg, &slot, self, |svg| library(svg, colours)),
+            Self::Quickening => in_local_units(svg, &slot, self, |svg| nursery(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -997,6 +1002,64 @@ fn library(svg: &mut String, colours: &Colours) {
         svg,
         format_args!(
             r#"<g fill="{accent}"><circle cx="-46" cy="-94" r="2.6"/><circle cx="50" cy="-82" r="2.6"/></g>"#
+        ),
+    );
+}
+
+/// Quickening's motif, the nursery: an arched window with a crescent moon in one pane, a
+/// seedling in a clay pot on the sill, and one petal resting beside it.
+fn nursery(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent) = (colours.line, colours.ink, colours.accent);
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-76 -14 V-160 A76 56 0 0 1 76 -160 V-14" fill="none" stroke="{line}" stroke-width="2.2" stroke-linejoin="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M0 -14 V-216 M-76 -110 H76" stroke="{line}" stroke-width="1.6"/>"#
+        ),
+    );
+    crescent(svg, colours, (40.0, -168.0), 16.0);
+    // The sill, the pot and its rim, in Ink edged with Bone.
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-96 0 V-14 H96 V0 Z" fill="{ink}" stroke="{line}" stroke-width="1.5"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-20 -48 H20 L14 -14 H-14 Z" fill="{ink}" stroke="{line}" stroke-width="1.6" stroke-linejoin="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<rect x="-23" y="-54" width="46" height="7" rx="1.5" fill="{ink}" stroke="{line}" stroke-width="1.6"/>"#
+        ),
+    );
+    // The seedling: its stem, and two leaves in the accent colour.
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M0 -54 C-2 -68 2 -78 0 -92" fill="none" stroke="{line}" stroke-width="2" stroke-linecap="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M0 -84 C-6 -96 -22 -98 -26 -92 C-20 -84 -8 -82 0 -84 Z M0 -90 C6 -102 22 -104 26 -98 C20 -90 8 -88 0 -90 Z" fill="{accent}"/>"#
+        ),
+    );
+    // The petal on the sill, one of the piece's petals.
+    push_line(
+        svg,
+        format_args!(
+            r##"<use href="#petal" transform="translate(52 -18) rotate(78) scale(.75)"/>"##
         ),
     );
 }
