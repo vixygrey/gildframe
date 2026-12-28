@@ -20,8 +20,7 @@ All of them share one palette, one type system, and one voice, set in the estate
 ## Assets
 
 The artwork lives in `.assets/`.
-Today it is a placeholder Gildframe draws itself with `gildframe frame`: the sky, moon, ground and petals, with no motif ([frame](../docs/decisions/frame.md)).
-The motif above arrives with Gildframe's image-model self-portrait ([#11](https://github.com/vixygrey/gildframe/issues/11), after [#24](https://github.com/vixygrey/gildframe/issues/24) and [#25](https://github.com/vixygrey/gildframe/issues/25)).
+Gildframe draws it itself with `gildframe frame --motif gildframe`: the sky, ground and petals, with the empty frame above standing on the ground ([motifs](../docs/decisions/motifs.md)).
 
 | File | Size | Use |
 | --- | --- | --- |
@@ -32,10 +31,10 @@ The motif above arrives with Gildframe's image-model self-portrait ([#11](https:
 Redraw them, from the repository's root, with:
 
 ```sh
-gildframe frame --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." > .assets/gildframe-masthead.svg
-gildframe frame --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." --png > .assets/gildframe-masthead.png
-gildframe frame --size social --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." > .assets/gildframe-social-preview.svg
-gildframe frame --size social --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." --png > .assets/gildframe-social-preview.png
+gildframe frame --motif gildframe --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." > .assets/gildframe-masthead.svg
+gildframe frame --motif gildframe --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." --png > .assets/gildframe-masthead.png
+gildframe frame --size social --motif gildframe --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." > .assets/gildframe-social-preview.svg
+gildframe frame --size social --motif gildframe --name Gildframe --room "the gallery" --tagline "One palette, hung in every room." --png > .assets/gildframe-social-preview.png
 ```
 
 The palette, typography, and layout rules live only in the master guide.

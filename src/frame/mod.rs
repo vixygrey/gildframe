@@ -5,6 +5,7 @@
 //! text, and borrows no room's motif. The same input always gives the same SVG.
 
 mod metrics;
+mod motif;
 
 use std::fmt;
 use std::fmt::Write as _;
@@ -12,6 +13,7 @@ use std::fmt::Write as _;
 use crate::check::{Finding, check_svg};
 use crate::palette::Palette;
 use metrics::{SANS, SERIF, SERIF_ITALIC};
+pub use motif::Motif;
 
 /// What a masthead says.
 #[derive(Debug, Clone)]
@@ -26,6 +28,8 @@ pub struct Masthead<'a> {
     pub seed: Option<u64>,
     /// Which piece of art to draw.
     pub size: Size,
+    /// The room's motif; `None` draws the placeholder, which borrows none.
+    pub motif: Option<Motif>,
 }
 
 /// Why a masthead couldn't be drawn.
@@ -59,7 +63,7 @@ impl fmt::Display for Error {
                     .collect();
                 write!(
                     f,
-                    "the text runs into the moon or the outer 40 px: {}\n  shorten it",
+                    "the text runs into the moon or motif on the right, or the outer 40 px: {}\n  shorten it",
                     parts.join(", ")
                 )
             }
@@ -262,17 +266,25 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
         .rules()
         .petals
         .map_or(5, |p| p.min + random.below(p.max - p.min + 1));
-    let petals = place_petals(layout, &mut random, petal_count, measured.text_end());
+    let drifting = petal_count.saturating_sub(text.motif.map_or(0, Motif::petals));
+    let petals = place_petals(layout, &mut random, drifting, measured.text_end());
 
     let mut svg = String::new();
     header(
         &mut svg,
         layout,
         text,
-        &format!(
-            "Drawn by gildframe frame with the `{}` palette and seed {seed}.",
-            escape(palette.name().as_str())
-        ),
+        &match text.motif {
+            None => format!(
+                "Drawn by gildframe frame with the `{}` palette and seed {seed}.",
+                escape(palette.name().as_str())
+            ),
+            Some(motif) => format!(
+                "Drawn by gildframe frame with the `{}` motif, the `{}` palette and seed {seed}.",
+                motif.name(),
+                escape(palette.name().as_str())
+            ),
+        },
     );
     push_line(&mut svg, format_args!("<defs>"));
     push_line(
@@ -305,13 +317,15 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             layout.width, layout.height
         ),
     );
-    push_line(
-        &mut svg,
-        format_args!(
-            r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
-            layout.moon_x, layout.moon_y, layout.moon_r
-        ),
-    );
+    if text.motif.is_none() {
+        push_line(
+            &mut svg,
+            format_args!(
+                r#"<circle cx="{}" cy="{}" r="{}" fill="url(#moon)"/>"#,
+                layout.moon_x, layout.moon_y, layout.moon_r
+            ),
+        );
+    }
     push_line(
         &mut svg,
         format_args!(
@@ -322,6 +336,9 @@ pub fn masthead(palette: &Palette, text: &Masthead) -> Result<String, Error> {
             colour("ground")
         ),
     );
+    if let Some(motif) = text.motif {
+        motif.draw(&mut svg, layout, &motif::Colours { line: moon });
+    }
     for petal in &petals {
         let opacity = if petal.opacity < 1.0 {
             format!(r#" opacity="{}""#, num(petal.opacity))
@@ -403,7 +420,8 @@ fn colour(palette: &Palette, role: &str) -> crate::palette::Hex {
         .unwrap_or_else(|| unreachable!("role {role} was checked"))
 }
 
-/// Measures the text, refusing any line that reaches the moon or the outer 40 px.
+/// Measures the text, refusing any line that reaches the moon's slot, where a motif stands
+/// too, or the outer 40 px.
 fn measure(layout: &Layout, text: &Masthead) -> Result<Measured, Error> {
     let measured = Measured {
         name_end: layout.name.x + SERIF.width(text.name, layout.name.size, layout.name.spacing),

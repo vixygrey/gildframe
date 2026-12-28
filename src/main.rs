@@ -13,9 +13,9 @@ use std::process::ExitCode;
 use clap::Parser;
 use gildframe::check;
 use gildframe::cli::{
-    CheckArgs, Cli, Command, FrameArgs, PaintArgs, RenderArgs, SizeArg, TargetArg,
+    CheckArgs, Cli, Command, FrameArgs, MotifArg, PaintArgs, RenderArgs, SizeArg, TargetArg,
 };
-use gildframe::frame::{self, Masthead, Size};
+use gildframe::frame::{self, Masthead, Motif, Size};
 use gildframe::paint::{self, Target};
 use gildframe::palette::Palette;
 use gildframe::render;
@@ -165,6 +165,9 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
         tagline: &args.tagline,
         seed: args.seed,
         size: size(args.size),
+        motif: args.motif.map(|motif| match motif {
+            MotifArg::Gildframe => Motif::Gildframe,
+        }),
     };
     if args.png {
         if let Err(status) = png_allowed() {

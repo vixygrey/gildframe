@@ -8,6 +8,7 @@ fn gildframe() -> Masthead<'static> {
         tagline: "One palette, hung in every room.",
         seed: None,
         size: Size::Masthead,
+        motif: None,
     }
 }
 
@@ -107,6 +108,7 @@ fn text_is_escaped_and_titled() {
         tagline: "\"Quoted\" & 'single'",
         seed: Some(1),
         size: Size::Masthead,
+        motif: None,
     });
     assert!(svg.contains("<title id=\"title\">A&amp;B, the &lt;hall&gt;</title>"));
     assert!(svg.contains("&quot;Quoted&quot; &amp; &apos;single&apos;"));
@@ -194,4 +196,99 @@ fn a_palette_whose_art_fails_check_is_refused() {
     .unwrap_or_else(|error| panic!("{error}"));
     let error = masthead(&palette, &gildframe()).expect_err("unreadable tagline");
     assert!(matches!(error, Error::FailsCheck { .. }), "{error:?}");
+}
+
+fn with_motif(size: Size, seed: u64) -> Masthead<'static> {
+    Masthead {
+        seed: Some(seed),
+        size,
+        motif: Some(Motif::Gildframe),
+        ..gildframe()
+    }
+}
+
+#[test]
+fn a_motif_draws_the_same_svg_and_passes_check() {
+    for size in [Size::Masthead, Size::Social] {
+        assert_eq!(draw(&with_motif(size, 3)), draw(&with_motif(size, 3)));
+        for seed in 0..50 {
+            let svg = draw(&with_motif(size, seed));
+            let (findings, notes) =
+                check_svg(&Palette::estate(), &svg).unwrap_or_else(|(m, _)| panic!("{m}"));
+            assert_eq!(findings, [], "{size:?} seed {seed}:\n{svg}");
+            assert_eq!(notes, Vec::<String>::new(), "{size:?} seed {seed}");
+        }
+    }
+}
+
+#[test]
+fn a_motif_takes_the_moons_place_and_names_itself() {
+    let svg = draw(&with_motif(Size::Masthead, 1));
+    assert!(!svg.contains(r#"fill="url(#moon)""#), "{svg}");
+    assert!(svg.contains(r#"<g id="motif-gildframe""#), "{svg}");
+    assert!(
+        svg.contains("with the `gildframe` motif, the `estate` palette and seed 1"),
+        "{svg}"
+    );
+}
+
+#[test]
+fn the_motifs_petal_is_one_of_the_rules_petals() {
+    for seed in 0..100 {
+        let svg = draw(&with_motif(Size::Masthead, seed));
+        let petals = svg.matches(r##"href="#petal""##).count();
+        assert!((5..=6).contains(&petals), "seed {seed}: {petals} petals");
+    }
+}
+
+#[test]
+fn a_motif_stays_in_the_moons_slot_on_the_ground() {
+    for (size, layout) in [(Size::Masthead, &MASTHEAD), (Size::Social, &SOCIAL)] {
+        let svg = draw(&with_motif(size, 1));
+        let document = roxmltree::Document::parse(&svg).expect("well-formed XML");
+        let group = document
+            .descendants()
+            .find(|n| n.attribute("id") == Some("motif-gildframe"))
+            .expect("the motif's group");
+        let number = |node: roxmltree::Node, name: &str| -> f64 {
+            node.attribute(name)
+                .map_or(0.0, |v| v.parse().expect("a number"))
+        };
+        let (left, right) = (layout.moon_x - layout.moon_r, layout.moon_x + layout.moon_r);
+        let mut shapes = 0;
+        for node in group.children().filter(roxmltree::Node::is_element) {
+            let (x0, y0, x1, y1) = match node.tag_name().name() {
+                "rect" => {
+                    let (x, y) = (number(node, "x"), number(node, "y"));
+                    (x, y, x + number(node, "width"), y + number(node, "height"))
+                }
+                "circle" => {
+                    let (cx, cy, r) = (number(node, "cx"), number(node, "cy"), number(node, "r"));
+                    (cx - r, cy - r, cx + r, cy + r)
+                }
+                _ => continue,
+            };
+            shapes += 1;
+            assert!(x0 >= left && x1 <= right, "{size:?}: {node:?}");
+            assert!(
+                y0 >= MARGIN && y1 <= layout.ground_top,
+                "{size:?}: {node:?}"
+            );
+        }
+        assert!(shapes > 0, "{size:?}: the motif draws rects and circles");
+    }
+}
+
+#[test]
+fn text_that_reaches_the_motif_is_refused() {
+    let error = masthead(
+        &Palette::estate(),
+        &Masthead {
+            tagline: "A tagline far, far too long to fit between the start of the text block and the motif that stands on the right of the masthead",
+            ..with_motif(Size::Masthead, 1)
+        },
+    )
+    .expect_err("too long");
+    assert!(matches!(error, Error::TooLong { .. }), "{error:?}");
+    assert!(error.to_string().contains("moon or motif"), "{error}");
 }

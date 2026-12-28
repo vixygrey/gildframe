@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title">
-<!-- Drawn by gildframe frame with the `estate` palette and seed 4989805533409062534. -->
+<!-- Drawn by gildframe frame with the `gildframe` motif, the `estate` palette and seed 4989805533409062534. -->
 <title id="title">Gildframe, the gallery</title>
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060B"/><stop offset="1" stop-color="#3D0716"/></linearGradient>
@@ -7,14 +7,33 @@
 <path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#F4B6C2"/>
 </defs>
 <rect width="1280" height="640" fill="url(#sky)"/>
-<circle cx="1010" cy="290" r="160" fill="url(#moon)"/>
 <rect y="590" width="1280" height="50" fill="#0B0306"/>
+<g id="motif-gildframe" fill="none" stroke="#F6ECE4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="894.8" y="287.4" width="230.4" height="299.5" stroke-width="4.6"/>
+<rect x="908.5" y="301.1" width="203" height="272.1" stroke-width="2.3"/>
+<rect x="919.2" y="311.8" width="181.6" height="250.8" stroke-width="1.5"/>
+<circle cx="901.7" cy="294.3" r="4.6" stroke-width="1.5"/>
+<circle cx="1118.3" cy="294.3" r="4.6" stroke-width="1.5"/>
+<circle cx="901.7" cy="580.1" r="4.6" stroke-width="1.5"/>
+<circle cx="1118.3" cy="580.1" r="4.6" stroke-width="1.5"/>
+<path d="M901.7 428 L906.2 437.2 L901.7 446.3 L897.1 437.2 Z" stroke-width="1.5"/>
+<path d="M1118.3 428 L1122.9 437.2 L1118.3 446.3 L1113.8 437.2 Z" stroke-width="1.5"/>
+<path d="M973.4 287.4 C973.4 271.6 988.1 263.1 1010 263.1 C1031.9 263.1 1046.6 271.6 1046.6 287.4" stroke-width="3"/>
+<line x1="1010" y1="287.4" x2="982.6" y2="276.5" stroke-width="1.5"/>
+<line x1="1010" y1="287.4" x2="995.4" y2="266.7" stroke-width="1.5"/>
+<line x1="1010" y1="287.4" x2="1010" y2="263.1" stroke-width="1.5"/>
+<line x1="1010" y1="287.4" x2="1024.6" y2="266.7" stroke-width="1.5"/>
+<line x1="1010" y1="287.4" x2="1037.4" y2="276.5" stroke-width="1.5"/>
+<circle cx="1010" cy="258.5" r="3.8" stroke-width="1.5"/>
+<path d="M894.8 321 C881.1 311.8 879.6 290.5 888.7 281.3 C893.3 276.8 887.2 270.7 882.6 275.2" stroke-width="2.3"/>
+<path d="M1125.2 321 C1138.9 311.8 1140.4 290.5 1131.3 281.3 C1126.7 276.8 1132.8 270.7 1137.4 275.2" stroke-width="2.3"/>
+</g>
+<use href="#petal" transform="translate(1051.5 583.9) rotate(115) scale(1.8)"/>
 <use href="#petal" transform="translate(705.2 317.9) rotate(16.6) scale(1.9)" opacity="0.9"/>
 <use href="#petal" transform="translate(642.9 505) rotate(111.4) scale(2.3)"/>
 <use href="#petal" transform="translate(702.9 482.1) rotate(25.7) scale(1.8)"/>
 <use href="#petal" transform="translate(644.7 214.7) rotate(111.4) scale(2)"/>
 <use href="#petal" transform="translate(777 197.2) rotate(49.7) scale(2.2)" opacity="0.8"/>
-<use href="#petal" transform="translate(726.2 391) rotate(231.7) scale(2.4)" opacity="0.9"/>
 <text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" letter-spacing="3" fill="#F6ECE4">Gildframe</text>
 <text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" letter-spacing="4" fill="#F4B6C2">the gallery</text>
 <line x1="96" y1="395" x2="474.7" y2="395" stroke="#C2185B" stroke-width="3"/>
