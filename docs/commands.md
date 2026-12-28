@@ -95,6 +95,7 @@ The catalogue:
 
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 - **`wyrdleaf`**, the library: an open book in Ink edged with Bone, its pages ruled with faint lines, its lower edge rooting in Bone down into the ground band, and a Leaf thread arcing from one page to the other.
+- **`quickening`**, the nursery: an arched window in Bone line-work with a crescent moon in its upper pane, over a sill in Ink. A clay pot on the sill holds a seedling with two Leaf leaves, and a petal rests on the sill beside it; the petal is one of the piece's petals.
 
 ### Sizes and PNG
 

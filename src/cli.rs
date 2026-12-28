@@ -147,6 +147,8 @@ pub enum MotifArg {
     Hedgewitch,
     /// Wyrdleaf, the library: an open book rooted in the ground, a thread linking two pages.
     Wyrdleaf,
+    /// Quickening, the nursery: a seedling in a pot on a windowsill, a crescent moon, a petal.
+    Quickening,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
