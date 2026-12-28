@@ -94,6 +94,7 @@ The catalogue:
 - **`hedgewitch`**, the grounds: a rounded briar hedge in Ink with thorns along its crown, under a crescent moon, with a pair of shears in Bone resting open on top and one pressed blossom on its face.
 
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
+- **`wyrdleaf`**, the library: an open book in Ink edged with Bone, its pages ruled with faint lines, its lower edge rooting in Bone down into the ground band, and a Leaf thread arcing from one page to the other.
 
 ### Sizes and PNG
 

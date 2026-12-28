@@ -145,6 +145,8 @@ pub enum MotifArg {
     VixentecSite,
     /// Hedgewitch, the grounds: a briar hedge, shears resting on it, a crescent moon.
     Hedgewitch,
+    /// Wyrdleaf, the library: an open book rooted in the ground, a thread linking two pages.
+    Wyrdleaf,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
