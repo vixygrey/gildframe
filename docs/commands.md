@@ -59,13 +59,25 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 - **`gildframe frame --name NAME --room ROOM --tagline TAGLINE [--seed N] [--palette FILE]`** prints a 1200 by 300 SVG (the master guide's 4:1 masthead) to standard output.
   It never writes a file itself, so it can't overwrite one; people redirect it, for example to `.assets/<room>-masthead.svg`.
   `--size social` and `--png` are [below](#sizes-and-png).
-- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Crimson rule. There is no silhouette; a room's motif will be drawn in code, as [#73](https://github.com/vixygrey/gildframe/issues/73) decides ([art](decisions/art.md)).
+- **The placeholder borrows nothing.** It draws the palette's sky gradient, a Bone moon with its halo on the right, the Ink ground band, five or six drifting petals in the sky between the text and the moon, and the text with its Crimson rule. There is no silhouette; `--motif`, [below](#motifs), draws a room's motif.
 - **No glyph in the art.** The guide's typography lists the name, room title and tagline; an emoji renders in full colour, off the palette, and differently on every system. The glyph stays in the README title and the GitHub description.
 - **Colours come from roles**, so any palette with these roles can frame: `sky-top`, `sky-bottom`, `ground`, `moon`, `title`, `room-title`, `tagline`, `petal` and `accent`. A palette missing one is an error naming it. The petal count follows the palette's `petals` rule, or five without one.
 - **The seed comes from the name** unless `--seed N` gives one: each room gets its own stable arrangement, the same input always gives the same SVG, and the SVG records the seed it used. The random numbers come from a small generator in Gildframe, so a dependency update can never move a room's petals.
 - **Text widths come from the fonts' published metrics.** Liberation Sans and Liberation Serif are metric-compatible with Arial and Times, so their advance widths for printable ASCII are known exactly; any other character counts as the widest. The Crimson rule takes the tagline's width, and text that would reach the moon or the outer 40 px is an error that says how far over it is.
 - The output carries a `<title>` naming the room.
 - **`frame` checks its own drawing** with `gildframe check` against the palette it drew with, and refuses to print art that fails, listing the findings. Estate's colours pass; another palette's might not, for example a tagline colour too dark to read on its sky.
+
+### Motifs
+
+- **`gildframe frame --motif NAME`** draws a room's motif from the catalogue built into Gildframe, with the same text, sizes and `--png` as the placeholder ([motifs](decisions/motifs.md)). `NAME` is the room's repository name; `--help` lists the catalogue, and any other name is a usage error.
+- **Where it stands.** In the moon's slot, as wide as the moon, standing on the ground band on the right, clear of the outer 40 px. The placeholder's moon isn't drawn; a motif whose room has a moon draws its own. Text is measured against the same slot, so text that would reach the motif is refused, as it is for the moon.
+- **Colours come from roles**, the placeholder's and no others. Bone line-work uses the `moon` role.
+- **A petal the motif draws is one of the piece's petals**, so the palette's `petals` rule still holds for the whole piece.
+- **The SVG says which motif it drew**, in its comment, and draws it in a `<g id="motif-NAME">`.
+
+The catalogue:
+
+- **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 
 ### Sizes and PNG
 
@@ -83,6 +95,7 @@ With `--png`, also standard output on a terminal.
 - Text widths are exact for ASCII in the two faces; a name with other characters is measured as if each were the widest, so it may be refused when it would fit.
 - The SVG names Liberation Serif and Liberation Sans, so a viewer without them substitutes; READMEs use the PNG.
 - Changing the generator or the seed derivation would move every room's petals, so either change needs its decision record changed.
+- Changing a motif's drawing changes its room's committed art, which the room draws again to pick it up.
 
 ## `gildframe render`
 

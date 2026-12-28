@@ -1,4 +1,4 @@
-//! Gildframe's own art, the first `frame` painted (#8, #9, #11), is what `frame` draws today:
+//! Gildframe's own art, drawn by `frame` with its motif (#8, #9, #11, #73), is what `frame` draws today:
 //! if `frame`'s drawing changes, these fail until the committed files are redrawn with the
 //! commands in `.assets/BRAND.md`.
 
@@ -15,7 +15,7 @@ const TEXT: [&str; 6] = [
 
 fn frame(extra: &[&str]) -> Vec<u8> {
     let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
-        .arg("frame")
+        .args(["frame", "--motif", "gildframe"])
         .args(extra)
         .args(TEXT)
         .output()

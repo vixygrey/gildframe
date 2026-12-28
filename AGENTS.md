@@ -23,6 +23,7 @@ Gildframe is a Rust command-line tool that reads a colour palette and its usage 
 | `gildframe check`, what it judges, or `docs/check.schema.json` | [check](docs/decisions/check.md), and [commands.md](docs/commands.md#gildframe-check) for its rules |
 | Mastheads, banners or other art, or the bundled fonts | [art](docs/decisions/art.md) |
 | `gildframe frame`, the placeholder masthead, its seed, or text metrics | [frame](docs/decisions/frame.md), and [commands.md](docs/commands.md#gildframe-frame) for its rules |
+| `frame --motif`, a room's motif, or the motif catalogue | [motifs](docs/decisions/motifs.md), and [commands.md](docs/commands.md#motifs) for how each is drawn |
 | The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [frame](docs/decisions/frame.md) and [render](docs/decisions/render.md) |
 | Commits, branches, or pull requests | [CONTRIBUTING.md](CONTRIBUTING.md#version-control) |
 

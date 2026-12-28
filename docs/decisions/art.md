@@ -14,7 +14,7 @@ The cost is that art reaches only the detail code can draw.
 
 - Every masthead and banner is SVG that `gildframe frame` draws; `--png` or `gildframe render` turns it into PNG.
 - Gildframe has no image-model engine, prompt, or API key, and contacts no network service.
-- A room's motif is drawn in code, as #73 decides.
+- A room's motif is drawn in code, as [motifs](motifs.md) records.
 - `check` still judges raster art by colour, such as PNG rendered from that SVG, or art made elsewhere.
 
 ## Options considered

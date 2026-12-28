@@ -126,12 +126,22 @@ pub enum SizeArg {
     Social,
 }
 
+/// A room's motif, named for the room's repository.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum MotifArg {
+    /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
+    Gildframe,
+}
+
 const FRAME_HELP: &str = "\
 Example: gildframe frame --name Gildframe --room \"the gallery\" \\
            --tagline \"One palette, hung in every room.\" > .assets/gildframe-masthead.svg
 
 The same input always draws the same SVG. Every masthead passes gildframe check against
 its palette, or isn't printed.
+
+--motif NAME draws the room's motif on the right, in place of the moon; without it, frame
+draws a placeholder that borrows no room's motif.
 
 --size social draws the social preview; --png prints PNG at the master guide's sizes
 (2400 by 600, and 1280 by 640) with the bundled fonts, and never to a terminal.
@@ -166,6 +176,10 @@ pub struct FrameArgs {
     /// Print PNG instead of SVG (never to a terminal).
     #[arg(long)]
     pub png: bool,
+
+    /// Draw this room's motif, named for its repository, instead of the placeholder's moon.
+    #[arg(long, value_enum, value_name = "NAME")]
+    pub motif: Option<MotifArg>,
 
     /// Draw with the palette in this KDL file, instead of the built-in Estate palette.
     #[arg(long, value_name = "FILE")]
@@ -303,6 +317,30 @@ mod tests {
             panic!("expected frame");
         };
         assert_eq!((args.size, args.png), (SizeArg::Social, true));
+    }
+
+    #[test]
+    fn frame_takes_a_known_motif_and_refuses_others() {
+        let text = ["--name", "A", "--room", "b", "--tagline", "c"];
+        let cli = Cli::try_parse_from(
+            ["gildframe", "frame", "--motif", "gildframe"]
+                .into_iter()
+                .chain(text),
+        )
+        .expect("valid arguments");
+        let Command::Frame(args) = cli.command else {
+            panic!("expected frame");
+        };
+        assert_eq!(args.motif, Some(MotifArg::Gildframe));
+        let error = Cli::try_parse_from(
+            ["gildframe", "frame", "--motif", "nowhere"]
+                .into_iter()
+                .chain(text),
+        )
+        .expect_err("no such motif");
+        assert_eq!(error.kind(), ErrorKind::InvalidValue);
+        assert_eq!(error.exit_code(), 2);
+        assert!(error.to_string().contains("gildframe"), "{error}");
     }
 
     #[test]

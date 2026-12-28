@@ -12,6 +12,7 @@ Write a record only for a decision above the threshold that record sets: copy [_
 | [Checking art and themes](check.md) | check | repo | Accepted |
 | [The Estate palette](estate-palette.md) | palette | repo | Accepted |
 | [Framing mastheads and banners](frame.md) | frame | repo | Accepted |
+| [Room motifs](motifs.md) | frame | repo | Accepted |
 | [Painting theme files](paint.md) | paint | repo | Accepted |
 | [The palette format](palette-format.md) | palette | repo | Accepted |
 | [Rendering SVG to PNG](render.md) | render | repo | Accepted |

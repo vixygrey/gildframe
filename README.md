@@ -2,7 +2,7 @@
 <!-- MD033 and MD041 are off: the masthead and title are centered with HTML, which Markdown can't do, so the file starts with a <div>, not a heading. -->
 <div align="center">
 
-<img src=".assets/gildframe-masthead.png" alt="Gildframe, the gallery: a placeholder masthead Gildframe drew itself, with a full moon in a deep wine-red night sky, petals drifting between, and the tagline: One palette, hung in every room." width="100%" />
+<img src=".assets/gildframe-masthead.png" alt="Gildframe, the gallery: a masthead Gildframe drew itself, with an ornate empty portrait frame in pale line-work standing on dark ground in a deep wine-red night sky, a petal caught on its lower edge, more petals drifting, and the tagline: One palette, hung in every room." width="100%" />
 
 # 🖼️ Gildframe
 
@@ -84,12 +84,13 @@ gildframe frame --name Hedgewitch --room "the grounds" \
 ```
 
 The palette's rules are followed automatically: the night-sky gradient, crimson only in small accents, five or six drifting petals. Never a flurry.
-A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif: a room's own motif will be drawn in code too, as [#73](https://github.com/vixygrey/gildframe/issues/73) decides ([art](docs/decisions/art.md), [frame](docs/decisions/frame.md)).
+A placeholder draws the sky, a moon with its halo, the ground band, the petals and the text, and borrows no room's motif ([art](docs/decisions/art.md), [frame](docs/decisions/frame.md)).
 
 - **The same input draws the same SVG.** The petals' seed comes from the name; `--seed N` tries another arrangement.
 - **Every masthead passes `gildframe check`** against its palette, or isn't printed.
 - **Text that would reach the moon or the outer 40 px is refused**, saying by how much; widths come from Liberation's metrics.
 - The glyph isn't drawn: emoji are full-colour, off the palette, and look different on every system.
+- **`--motif NAME`** draws a room's motif, named for its repository, standing on the ground on the right in place of the moon. Gildframe's own, `gildframe`, is the empty portrait frame in this README's masthead; each other room's joins in a pull request of its own ([motifs](docs/decisions/motifs.md)).
 - **`--size social`** draws the social preview at 1280 × 640; the masthead, 1200 × 300, is the default.
 - **`--png`** prints PNG instead, at the master guide's sizes (the masthead at 2400 × 600, the social banner at 1280 × 640), rendered with the bundled fonts. PNG is never written to a terminal.
 
