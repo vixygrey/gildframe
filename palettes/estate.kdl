@@ -91,6 +91,48 @@ palette "estate" {
         key "tab_bar_background"      colour="grove"
     }
 
+    // Hallow's desktop palette for Noctalia: Leaf is the highlight, and the terminal matches
+    // the kitty block.
+    paint "noctalia" {
+        key "primary"                 colour="leaf"
+        key "on_primary"              colour="grove"
+        key "secondary"               colour="blossom"
+        key "on_secondary"            colour="grove"
+        key "tertiary"                colour="rose"
+        key "on_tertiary"             colour="grove"
+        key "error"                   colour="red"
+        key "on_error"                colour="grove"
+        key "surface"                 colour="grove"
+        key "on_surface"              colour="bone"
+        key "on_surface_variant"      colour="mist"
+        key "surface_container"       colour="panel"
+        key "outline_variant"         colour="selection"
+        key "hover"                   colour="moss"
+        key "on_hover"                colour="bone"
+        key "terminal.background"     colour="grove"
+        key "terminal.foreground"     colour="bone"
+        key "terminal.cursor"         colour="rose"
+        key "terminal.cursor_text"    colour="grove"
+        key "terminal.selection_bg"   colour="selection"
+        key "terminal.selection_fg"   colour="bone"
+        key "terminal.normal.black"   colour="panel-soft"
+        key "terminal.normal.red"     colour="red"
+        key "terminal.normal.green"   colour="leaf"
+        key "terminal.normal.yellow"  colour="yellow"
+        key "terminal.normal.blue"    colour="lilac"
+        key "terminal.normal.magenta" colour="rose"
+        key "terminal.normal.cyan"    colour="cyan"
+        key "terminal.normal.white"   colour="bone"
+        key "terminal.bright.black"   colour="comment"
+        key "terminal.bright.red"     colour="red"
+        key "terminal.bright.green"   colour="leaf"
+        key "terminal.bright.yellow"  colour="yellow"
+        key "terminal.bright.blue"    colour="lilac"
+        key "terminal.bright.magenta" colour="blossom"
+        key "terminal.bright.cyan"    colour="cyan"
+        key "terminal.bright.white"   colour="white"
+    }
+
     rules {
         background "gradient" from="shade" to="moss" direction="vertical"
         saturated only="leaf" use="small-accents"

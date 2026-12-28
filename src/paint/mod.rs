@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use crate::palette::Palette;
+use crate::palette::{NOCTALIA_KEYS, Palette};
 
 /// A paint target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,11 +19,20 @@ pub enum Target {
     Kitty,
     /// A `[palettes.NAME]` table of `key = "#rrggbb"`, which Hallow adds to its Starship layout.
     Starship,
+    /// A Noctalia palette in format 2, its dark variant only: the roles and terminal colours the
+    /// palette's `paint "noctalia"` block maps.
+    Noctalia,
 }
 
 impl Target {
     /// Every target, in the order `PAINT_TARGETS` names them.
-    pub const ALL: [Self; 4] = [Self::Json, Self::Css, Self::Kitty, Self::Starship];
+    pub const ALL: [Self; 5] = [
+        Self::Json,
+        Self::Css,
+        Self::Kitty,
+        Self::Starship,
+        Self::Noctalia,
+    ];
 
     /// The name a palette's `paint` node uses for the target.
     pub fn name(self) -> &'static str {
@@ -32,6 +41,7 @@ impl Target {
             Self::Css => "css",
             Self::Kitty => "kitty",
             Self::Starship => "starship",
+            Self::Noctalia => "noctalia",
         }
     }
 }
@@ -45,11 +55,15 @@ pub enum Error {
         key: String,
         colours: (String, String),
     },
-    /// The palette's `paint "kitty"` block is missing, or doesn't map all 16 terminal colours.
-    KittySlots {
+    /// The palette's `paint` block for a target that writes only what it maps is missing, or
+    /// leaves out settings the target needs: `color0` to `color15` for `kitty`, and every
+    /// role and terminal colour for `noctalia`.
+    Unmapped {
+        /// The target.
+        target: &'static str,
         /// The palette.
         palette: String,
-        /// The slots from `color0` to `color15` it doesn't map.
+        /// The settings it doesn't map.
         missing: Vec<String>,
     },
 }
@@ -65,11 +79,15 @@ impl fmt::Display for Error {
                 f,
                 "colours `{one}` and `{two}` would both be `{key}` in the {target} target\n  rename one of them in the palette's `paint \"{target}\"` block"
             ),
-            Self::KittySlots { palette, missing } => write!(
+            Self::Unmapped {
+                target,
+                palette,
+                missing,
+            } => write!(
                 f,
-                "the `{palette}` palette doesn't map kitty's {}, which a terminal needs\n  add a `key` for each to the palette's `paint \"kitty\"` block, such as `key \"{}\" colour=\"...\"`",
+                "the `{palette}` palette's `paint \"{target}\"` block doesn't map {}, which the {target} target needs\n  add a `key` for each to the block, such as `key \"{}\" colour=\"...\"`",
                 missing.join(", "),
-                missing.first().map_or("color0", String::as_str)
+                missing.first().map_or("", String::as_str)
             ),
         }
     }
@@ -84,6 +102,7 @@ pub fn paint(palette: &Palette, target: Target) -> Result<String, Error> {
         Target::Css => css(palette),
         Target::Kitty => kitty(palette),
         Target::Starship => starship(palette),
+        Target::Noctalia => noctalia(palette),
     }
 }
 
@@ -91,8 +110,13 @@ pub fn paint(palette: &Palette, target: Target) -> Result<String, Error> {
 /// maps, in the block's order; for the others, every colour, keyed by its rename or else its
 /// name: in snake_case for `json` and `starship`, as it is for `css`.
 fn keys(palette: &Palette, target: Target) -> Result<Vec<(String, String)>, Error> {
-    if target == Target::Kitty {
-        return kitty_settings(palette);
+    match target {
+        Target::Kitty => {
+            let slots: Vec<String> = (0..16).map(|n| format!("color{n}")).collect();
+            return mapped(palette, target, &slots);
+        }
+        Target::Noctalia => return mapped(palette, target, &NOCTALIA_KEYS),
+        Target::Json | Target::Css | Target::Starship => {}
     }
     let renames = palette.paint_block(target.name()).map(|b| &b.keys);
     let mut keys: Vec<(String, String)> = Vec::new();
@@ -104,7 +128,9 @@ fn keys(palette: &Palette, target: Target) -> Result<Vec<(String, String)>, Erro
             .map_or_else(
                 || match target {
                     Target::Css => name.to_owned(),
-                    Target::Json | Target::Kitty | Target::Starship => name.replace('-', "_"),
+                    Target::Json | Target::Kitty | Target::Starship | Target::Noctalia => {
+                        name.replace('-', "_")
+                    }
                 },
                 |(key, _)| key.clone(),
             );
@@ -151,18 +177,25 @@ fn css(palette: &Palette) -> Result<String, Error> {
     Ok(out)
 }
 
-/// The settings the palette's `paint "kitty"` block maps, in its order, refusing a block that
-/// leaves any of `color0` to `color15` unmapped.
-fn kitty_settings(palette: &Palette) -> Result<Vec<(String, String)>, Error> {
+/// The settings the palette's `paint` block for `target` maps, in the block's order, refusing a
+/// block that leaves any of `needed` unmapped.
+fn mapped<S: AsRef<str>>(
+    palette: &Palette,
+    target: Target,
+    needed: &[S],
+) -> Result<Vec<(String, String)>, Error> {
     let mapped = palette
-        .paint_block("kitty")
+        .paint_block(target.name())
         .map_or(&[][..], |b| &b.keys[..]);
-    let missing: Vec<String> = (0..16)
-        .map(|n| format!("color{n}"))
+    let missing: Vec<String> = needed
+        .iter()
+        .map(AsRef::as_ref)
         .filter(|slot| !mapped.iter().any(|(key, _)| key == slot))
+        .map(str::to_owned)
         .collect();
     if !missing.is_empty() {
-        return Err(Error::KittySlots {
+        return Err(Error::Unmapped {
+            target: target.name(),
             palette: palette.name().to_string(),
             missing,
         });
@@ -186,6 +219,51 @@ fn kitty(palette: &Palette) -> Result<String, Error> {
     for (setting, value) in &settings {
         out.push_str(&format!("{setting} {value}\n"));
     }
+    Ok(out)
+}
+
+fn noctalia(palette: &Palette) -> Result<String, Error> {
+    let values: BTreeMap<String, String> = keys(palette, Target::Noctalia)?.into_iter().collect();
+    // `keys` refused the palette unless every key is mapped. The file follows the format's
+    // order, not the block's, so it doesn't change when the block is reordered.
+    let value = |key: &str| values.get(key).map_or("", String::as_str);
+    let mut out = String::from("{\n  \"version\": 2,\n  \"dark\": {\n");
+    for key in NOCTALIA_KEYS.iter().filter(|key| !key.contains('.')) {
+        out.push_str(&format!("    \"{key}\": \"{}\",\n", value(key)));
+    }
+    out.push_str("    \"terminal\": {\n");
+    for key in [
+        "background",
+        "foreground",
+        "cursor",
+        "cursor_text",
+        "selection_bg",
+        "selection_fg",
+    ] {
+        out.push_str(&format!(
+            "      \"{key}\": \"{}\",\n",
+            value(&format!("terminal.{key}"))
+        ));
+    }
+    let colours = [
+        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+    ];
+    for group in ["normal", "bright"] {
+        out.push_str(&format!("      \"{group}\": {{\n"));
+        for (n, colour) in colours.iter().enumerate() {
+            let comma = if n + 1 < colours.len() { "," } else { "" };
+            out.push_str(&format!(
+                "        \"{colour}\": \"{}\"{comma}\n",
+                value(&format!("terminal.{group}.{colour}"))
+            ));
+        }
+        out.push_str(if group == "normal" {
+            "      },\n"
+        } else {
+            "      }\n"
+        });
+    }
+    out.push_str("    }\n  }\n}\n");
     Ok(out)
 }
 
@@ -257,6 +335,7 @@ pub fn check(palette: &Palette, target: Target, committed: &str) -> Result<Optio
         Target::Css => properties_in(committed),
         Target::Kitty => settings_in(committed),
         Target::Starship => table_in(committed),
+        Target::Noctalia => variant_in(committed),
     };
     let Some(found) = found else {
         return Ok(Some(Drift::Layout));
@@ -317,6 +396,36 @@ fn properties_in(text: &str) -> Option<BTreeMap<String, String>> {
             Some((key.trim().to_owned(), value.trim().to_owned()))
         })
         .collect()
+}
+
+/// A Noctalia palette's dark variant, every string in it by its path, such as `primary` or
+/// `terminal.normal.red`, if the file is JSON with a `dark` object of strings and objects.
+fn variant_in(text: &str) -> Option<BTreeMap<String, String>> {
+    fn walk(
+        prefix: &str,
+        value: &serde_json::Value,
+        out: &mut BTreeMap<String, String>,
+    ) -> Option<()> {
+        for (key, value) in value.as_object()? {
+            let path = if prefix.is_empty() {
+                key.clone()
+            } else {
+                format!("{prefix}.{key}")
+            };
+            match value {
+                serde_json::Value::String(text) => {
+                    out.insert(path, text.clone());
+                }
+                serde_json::Value::Object(_) => walk(&path, value, out)?,
+                _ => return None,
+            }
+        }
+        Some(())
+    }
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let mut out = BTreeMap::new();
+    walk("", value.get("dark")?, &mut out)?;
+    Some(out)
 }
 
 /// A kitty colours file's `SETTING #rrggbb` lines, skipping comments, if every other line is

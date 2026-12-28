@@ -551,3 +551,33 @@ fn only_kitty_lets_one_colour_fill_several_keys() {
         "{kind:?}"
     );
 }
+
+#[test]
+fn noctalia_keys_are_its_roles_and_terminal_colours() {
+    for good in [
+        "primary",
+        "on_surface_variant",
+        "terminal.cursor_text",
+        "terminal.bright.white",
+    ] {
+        assert!(is_key("noctalia", good), "{good}");
+    }
+    for bad in [
+        "mPrimary",
+        "terminal",
+        "terminal.normal",
+        "terminal.normal.orange",
+        "surface_variant",
+    ] {
+        assert!(!is_key("noctalia", bad), "{bad:?}");
+    }
+    let palette = Palette::parse(
+        &with("    paint \"noctalia\" {\n        key \"surface\" colour=\"wine\"\n        key \"terminal.background\" colour=\"wine\"\n    }"),
+        ORIGIN,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        palette.paint_block("noctalia").map(|b| b.keys.len()),
+        Some(2)
+    );
+}

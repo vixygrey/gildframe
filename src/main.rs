@@ -39,6 +39,7 @@ fn run_paint(args: &PaintArgs) -> ExitCode {
         TargetArg::Css => Target::Css,
         TargetArg::Kitty => Target::Kitty,
         TargetArg::Starship => Target::Starship,
+        TargetArg::Noctalia => Target::Noctalia,
     };
     let Some(path) = &args.check else {
         return match paint::paint(&palette, target) {

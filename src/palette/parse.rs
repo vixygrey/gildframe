@@ -429,7 +429,8 @@ impl Reader<'_> {
                 );
             } else if let Some(&first_line) = colour_lines
                 .get(colour.as_str())
-                .filter(|_| label != "kitty")
+                // kitty and Noctalia map settings, and one colour may fill several.
+                .filter(|_| label != "kitty" && label != "noctalia")
             {
                 self.report(
                     child.span().offset(),

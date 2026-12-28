@@ -1,5 +1,5 @@
 use super::*;
-use crate::palette::PAINT_TARGETS;
+use crate::palette::{NOCTALIA_KEYS, PAINT_TARGETS};
 
 #[test]
 fn targets_match_the_palette_format() {
@@ -233,7 +233,7 @@ fn kitty_needs_all_sixteen_terminal_colours() {
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let error = paint(&palette, Target::Kitty).expect_err("fifteen slots unmapped");
-    let Error::KittySlots { missing, .. } = &error else {
+    let Error::Unmapped { missing, .. } = &error else {
         panic!("{error:?}");
     };
     assert_eq!(missing.len(), 15);
@@ -250,7 +250,7 @@ fn kitty_needs_all_sixteen_terminal_colours() {
     .unwrap_or_else(|e| panic!("{e}"));
     assert!(matches!(
         paint(&bare, Target::Kitty),
-        Err(Error::KittySlots { ref missing, .. }) if missing.len() == 16
+        Err(Error::Unmapped { ref missing, .. }) if missing.len() == 16
     ));
 }
 
@@ -305,4 +305,113 @@ fn kitty_and_starship_check_says_what_drifts() {
             "{target:?}"
         );
     }
+}
+
+#[test]
+fn estate_as_noctalia_is_a_format_2_palette() {
+    let noctalia = paint(&Palette::estate(), Target::Noctalia).unwrap_or_else(|e| panic!("{e}"));
+    let value: serde_json::Value = serde_json::from_str(&noctalia).expect("valid JSON");
+    assert_eq!(value["version"], 2);
+    assert!(value.get("light").is_none(), "the dark variant only");
+    let dark = variant_in(&noctalia).expect("a dark variant");
+    assert_eq!(dark.len(), NOCTALIA_KEYS.len());
+    for (key, colour) in [
+        ("primary", "#a8e88f"),
+        ("on_primary", "#262b2a"),
+        ("surface", "#262b2a"),
+        ("on_surface", "#f8f8f2"),
+        ("hover", "#41504a"),
+        ("terminal.background", "#262b2a"),
+        ("terminal.normal.green", "#a8e88f"),
+        ("terminal.bright.magenta", "#ffc2ec"),
+        ("terminal.bright.white", "#ffffff"),
+    ] {
+        assert_eq!(dark.get(key).map(String::as_str), Some(colour), "{key}");
+    }
+    // The terminal matches the kitty block's colours, slot by slot.
+    let kitty = paint(&Palette::estate(), Target::Kitty).unwrap_or_else(|e| panic!("{e}"));
+    let kitty = settings_in(&kitty).expect("kitty settings");
+    let names = [
+        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+    ];
+    for (n, name) in names.iter().enumerate() {
+        assert_eq!(
+            dark.get(&format!("terminal.normal.{name}")),
+            kitty.get(&format!("color{n}")),
+            "{name}"
+        );
+        assert_eq!(
+            dark.get(&format!("terminal.bright.{name}")),
+            kitty.get(&format!("color{}", n + 8)),
+            "bright {name}"
+        );
+    }
+}
+
+#[test]
+fn noctalia_needs_every_role_and_terminal_colour_in_the_formats_order() {
+    let bare = Palette::parse(
+        "palette \"p\" {\n    colour \"night\" \"#000000\" role=\"a\"\n    paint \"noctalia\" {\n        key \"primary\" colour=\"night\"\n    }\n}\n",
+        "p.kdl",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let error = paint(&bare, Target::Noctalia).expect_err("36 unmapped");
+    let Error::Unmapped {
+        target, missing, ..
+    } = &error
+    else {
+        panic!("{error:?}");
+    };
+    assert_eq!(*target, "noctalia");
+    assert_eq!(missing.len(), 36);
+    assert_eq!(missing[0], "on_primary");
+    assert!(
+        error
+            .to_string()
+            .contains("which the noctalia target needs"),
+        "{error}"
+    );
+
+    // Reordering the block doesn't change the file.
+    let source = crate::palette::ESTATE_SOURCE;
+    let start = source
+        .find("paint \"noctalia\" {")
+        .expect("a noctalia block");
+    let end = start + source[start..].find("\n    }\n").expect("its end");
+    let block = &source[start..end];
+    let mut lines: Vec<&str> = block.lines().skip(1).collect();
+    lines.reverse();
+    let reordered = source.replace(
+        block,
+        &format!("paint \"noctalia\" {{\n{}", lines.join("\n")),
+    );
+    let reordered = Palette::parse(&reordered, "estate.kdl").unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        paint(&reordered, Target::Noctalia),
+        paint(&Palette::estate(), Target::Noctalia)
+    );
+}
+
+#[test]
+fn noctalia_check_says_which_role_drifted() {
+    let palette = Palette::estate();
+    let painted = paint(&palette, Target::Noctalia).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(check(&palette, Target::Noctalia, &painted), Ok(None));
+    let drifted = painted.replace("\"primary\": \"#a8e88f\"", "\"primary\": \"#b9b2ff\"");
+    assert_eq!(
+        check(&palette, Target::Noctalia, &drifted),
+        Ok(Some(Drift::Colours {
+            added: vec![],
+            removed: vec![],
+            changed: vec![(
+                "primary".to_owned(),
+                "#b9b2ff".to_owned(),
+                "#a8e88f".to_owned()
+            )],
+        }))
+    );
+    assert_eq!(
+        check(&palette, Target::Noctalia, &painted.replace("  ", "\t")),
+        Ok(Some(Drift::Layout))
+    );
 }
