@@ -25,6 +25,7 @@ Gildframe is a Rust command-line tool that reads a colour palette and its usage 
 | `gildframe frame`, the placeholder masthead, its seed, or text metrics | [frame](docs/decisions/frame.md), and [commands.md](docs/commands.md#gildframe-frame) for its rules |
 | `frame --motif`, a room's motif, or the motif catalogue | [motifs](docs/decisions/motifs.md), and [commands.md](docs/commands.md#motifs) for how each is drawn |
 | The social banner, PNG output, `gildframe render`, or the bundled fonts in `fonts/` | [frame](docs/decisions/frame.md) and [render](docs/decisions/render.md) |
+| The release workflow, release archives, or the README's Planting section | [releases](docs/decisions/releases.md) |
 | Commits, branches, or pull requests | [CONTRIBUTING.md](CONTRIBUTING.md#version-control) |
 
 Add a row whenever a decision record governs a specific area of the code.

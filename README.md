@@ -153,7 +153,10 @@ Each brush documents any other status it uses as it joins.
 
 ## Planting
 
-Not yet published. When it is: static Linux (x86-64, arm64) binaries, Homebrew, and `cargo install gildframe`. No curl-pipe-to-shell installer.
+Download the archive for your machine from the [latest release](https://github.com/vixygrey/gildframe/releases/latest): `gildframe-vX.Y.Z-x86_64-unknown-linux-musl.tar.gz` or `gildframe-vX.Y.Z-aarch64-unknown-linux-musl.tar.gz`, each a static binary that runs on any Linux.
+Check it against the release's `SHA256SUMS` with `sha256sum --check --ignore-missing SHA256SUMS`, and its provenance with `gh attestation verify ARCHIVE --repo vixygrey/gildframe`, then put `gildframe` on your `PATH`.
+
+macOS binaries, Homebrew, and `cargo install gildframe` aren't published yet. No curl-pipe-to-shell installer.
 
 ## Contributing
 
