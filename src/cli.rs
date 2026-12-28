@@ -51,14 +51,17 @@ Example: gildframe paint json > theme/palette.json
          gildframe paint json --check theme/palette.json
          gildframe paint css > site/css/estate.css
          gildframe paint kitty > kitty/estate.conf
+         gildframe paint noctalia > noctalia/palettes/Estate.json
 
 Keys are colour names, in snake_case for json and starship and as they are for css, unless
 the palette's `paint` block for the target renames them. kitty writes the settings its
-`paint \"kitty\"` block maps, which must include color0 to color15.
+`paint \"kitty\"` block maps, which must include color0 to color15; noctalia writes every
+role and terminal colour of Noctalia's palette, which its `paint \"noctalia\"` block maps.
 
 Exit status: 0 when the file is printed or matches, 1 when --check finds drift, 2 for a
 usage error, an invalid palette, two colours with the same key, a kitty block missing any
-of color0 to color15, or a file --check can't read.";
+of color0 to color15, a noctalia block missing a role or terminal colour, or a file --check
+can't read.";
 
 /// A paint target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -71,6 +74,8 @@ pub enum TargetArg {
     Kitty,
     /// A [palettes.NAME] table, as Hallow adds to its Starship layout.
     Starship,
+    /// A Noctalia palette in format 2, its dark variant, as Hallow's desktop selects.
+    Noctalia,
 }
 
 /// `gildframe paint`'s arguments.

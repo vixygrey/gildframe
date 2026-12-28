@@ -328,9 +328,9 @@ fn paint_css_round_trips_through_check() {
 }
 
 #[test]
-fn paint_kitty_and_starship_round_trip_through_check() {
+fn paint_kitty_starship_and_noctalia_round_trip_through_check() {
     let folder = Folder::new("paint-kitty-starship");
-    for target in ["kitty", "starship"] {
+    for target in ["kitty", "starship", "noctalia"] {
         let output = Command::new(env!("CARGO_BIN_EXE_gildframe"))
             .args(["paint", target])
             .output()

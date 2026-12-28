@@ -333,6 +333,14 @@ impl ProblemKind {
                 ),
                 "use a setting from the list in docs/commands.md, or remove the key".to_owned(),
             ),
+            Self::InvalidKey { key, target } if target == "noctalia" => (
+                format!("`{key}` isn't a role or terminal colour of Noctalia's palette"),
+                Some(
+                    "a role such as `primary` or `on_surface`, or a terminal colour such as `terminal.background` or `terminal.normal.red`"
+                        .to_owned(),
+                ),
+                "use a key from the list in docs/commands.md, or remove the key".to_owned(),
+            ),
             Self::InvalidKey { key, target } => (
                 format!("`{key}` isn't a valid `{target}` key"),
                 Some(

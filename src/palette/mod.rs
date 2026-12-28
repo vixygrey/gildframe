@@ -21,7 +21,7 @@ pub struct Palette {
 }
 
 /// The paint targets a palette's `paint` node may name ([paint](../../docs/decisions/paint.md)).
-pub const PAINT_TARGETS: &[&str] = &["json", "css", "kitty", "starship"];
+pub const PAINT_TARGETS: &[&str] = &["json", "css", "kitty", "starship", "noctalia"];
 
 /// A `paint` block: one target's renames of the palette's colours.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -230,14 +230,58 @@ pub fn is_kitty_setting(text: &str) -> bool {
         })
 }
 
+/// The roles and terminal colours of a Noctalia palette in format 2, in the format's order, by
+/// their path in a variant: every one a `paint "noctalia"` block must map.
+pub const NOCTALIA_KEYS: [&str; 37] = [
+    "primary",
+    "on_primary",
+    "secondary",
+    "on_secondary",
+    "tertiary",
+    "on_tertiary",
+    "error",
+    "on_error",
+    "surface",
+    "on_surface",
+    "on_surface_variant",
+    "surface_container",
+    "outline_variant",
+    "hover",
+    "on_hover",
+    "terminal.background",
+    "terminal.foreground",
+    "terminal.cursor",
+    "terminal.cursor_text",
+    "terminal.selection_bg",
+    "terminal.selection_fg",
+    "terminal.normal.black",
+    "terminal.normal.red",
+    "terminal.normal.green",
+    "terminal.normal.yellow",
+    "terminal.normal.blue",
+    "terminal.normal.magenta",
+    "terminal.normal.cyan",
+    "terminal.normal.white",
+    "terminal.bright.black",
+    "terminal.bright.red",
+    "terminal.bright.green",
+    "terminal.bright.yellow",
+    "terminal.bright.blue",
+    "terminal.bright.magenta",
+    "terminal.bright.cyan",
+    "terminal.bright.white",
+];
+
 /// A paint target's key (the paint decision): for `css`, a custom property name in lowercase
-/// kebab-case, as colour names are; for `kitty`, one of kitty's colour settings; for `json`
+/// kebab-case, as colour names are; for `kitty`, one of kitty's colour settings; for
+/// `noctalia`, one of `NOCTALIA_KEYS`; for `json`
 /// and `starship`, lowercase snake_case. A case is a letter first, then letters, digits and
 /// single separators, ending in a letter or digit.
 pub fn is_key(target: &str, text: &str) -> bool {
     match target {
         "css" => Name::new(text).is_some(),
         "kitty" => is_kitty_setting(text),
+        "noctalia" => NOCTALIA_KEYS.contains(&text),
         _ => Name::new(&text.replace('_', "-")).is_some() && !text.contains('-'),
     }
 }
