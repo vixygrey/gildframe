@@ -168,6 +168,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
         motif: args.motif.map(|motif| match motif {
             MotifArg::Vixygrey => Motif::Vixygrey,
             MotifArg::Wychhollow => Motif::Wychhollow,
+            MotifArg::Briarcrypt => Motif::Briarcrypt,
             MotifArg::Gildframe => Motif::Gildframe,
         }),
     };

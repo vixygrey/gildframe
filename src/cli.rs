@@ -133,6 +133,8 @@ pub enum MotifArg {
     Vixygrey,
     /// Wychhollow, the manor: a gabled manor with two spired towers under a full moon.
     Wychhollow,
+    /// Briarcrypt, the strongroom: a briar-wrapped iron door with a glowing keyhole.
+    Briarcrypt,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
