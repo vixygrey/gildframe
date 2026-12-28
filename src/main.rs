@@ -174,6 +174,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
             MotifArg::Hallow => Motif::Hallow,
             MotifArg::VixentecSite => Motif::VixentecSite,
             MotifArg::Hedgewitch => Motif::Hedgewitch,
+            MotifArg::Wyrdleaf => Motif::Wyrdleaf,
             MotifArg::Gildframe => Motif::Gildframe,
         }),
     };

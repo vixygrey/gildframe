@@ -28,6 +28,8 @@ pub enum Motif {
     VixentecSite,
     /// Hedgewitch, the grounds: a briar hedge under a crescent moon, shears resting on it, one pressed blossom.
     Hedgewitch,
+    /// Wyrdleaf, the library: an open book whose pages root into the ground, a Leaf thread linking two pages.
+    Wyrdleaf,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -53,6 +55,7 @@ impl Motif {
             Self::Hallow => "hallow",
             Self::VixentecSite => "vixentec-site",
             Self::Hedgewitch => "hedgewitch",
+            Self::Wyrdleaf => "wyrdleaf",
             Self::Gildframe => "gildframe",
         }
     }
@@ -68,6 +71,7 @@ impl Motif {
             Self::Hallow => 0,
             Self::VixentecSite => 0,
             Self::Hedgewitch => 0,
+            Self::Wyrdleaf => 0,
             Self::Gildframe => 1,
         }
     }
@@ -85,6 +89,7 @@ impl Motif {
             Self::Hallow => in_local_units(svg, &slot, self, |svg| threshold(svg, colours)),
             Self::VixentecSite => in_local_units(svg, &slot, self, |svg| parlour(svg, colours)),
             Self::Hedgewitch => in_local_units(svg, &slot, self, |svg| grounds(svg, colours)),
+            Self::Wyrdleaf => in_local_units(svg, &slot, self, |svg| library(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -924,4 +929,74 @@ fn grounds(svg: &mut String, colours: &Colours) {
     push_line(svg, format_args!(r#"<path d="M0 0 L10 -5 M0 0 L10 6"/>"#));
     push_line(svg, format_args!("</g>"));
     blossom(svg, colours, (40.0, -40.0), 1.6);
+}
+
+/// The library's roots, from the book's lower edge down into the ground band.
+const ROOTS: [&str; 9] = [
+    "M0 -40 C-4 -26 4 -16 -2 0 C-6 10 -2 18 -8 26",
+    "M-2 0 C-12 6 -20 6 -28 14",
+    "M-44 -44 C-40 -30 -52 -20 -50 -8 C-48 2 -58 10 -66 20",
+    "M-50 -8 C-60 -10 -68 -6 -74 0",
+    "M-84 -38 C-90 -26 -86 -14 -96 -4 C-100 2 -104 8 -104 16",
+    "M44 -42 C38 -30 50 -18 46 -6 C42 4 52 12 60 22",
+    "M46 -6 C56 -8 64 -4 70 4",
+    "M84 -36 C92 -24 86 -10 96 0 C100 6 98 14 102 20",
+    "M20 -42 C22 -28 14 -20 16 -8",
+];
+
+/// The library's open book: its left and right pages, meeting at the spine.
+const PAGES: [&str; 2] = [
+    "M0 -40 C-30 -52 -66 -50 -96 -36 V-128 C-66 -142 -30 -142 0 -128 Z",
+    "M0 -40 C30 -52 66 -50 96 -36 V-128 C66 -142 30 -142 0 -128 Z",
+];
+
+/// Wyrdleaf's motif, the library: an open book whose pages root into the ground, with a
+/// thread in the accent colour linking two pages.
+fn library(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent) = (colours.line, colours.ink, colours.accent);
+    paths(
+        svg,
+        format_args!(r#"fill="none" stroke="{line}" stroke-width="1.8" stroke-linecap="round""#),
+        &ROOTS,
+    );
+    paths(
+        svg,
+        format_args!(r#"fill="{ink}" stroke="{line}" stroke-width="2" stroke-linejoin="round""#),
+        &PAGES,
+    );
+    // Six faint lines of text on each page.
+    let mut lines = String::new();
+    for i in 0..6_u8 {
+        let y = f64::from(i) * 12.0;
+        lines.push_str(&format!(
+            "M-84 {} C-62 {} -32 {} -12 {} M12 {} C32 {} 62 {} 84 {} ",
+            num(y - 114.0),
+            num(y - 124.0),
+            num(y - 124.0),
+            num(y - 116.0),
+            num(y - 116.0),
+            num(y - 124.0),
+            num(y - 124.0),
+            num(y - 114.0)
+        ));
+    }
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{}" fill="none" stroke="{line}" stroke-width=".9" opacity=".55"/>"#,
+            lines.trim_end()
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-46 -94 C-30 -150 30 -156 50 -82" fill="none" stroke="{accent}" stroke-width="1.8" stroke-linecap="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<g fill="{accent}"><circle cx="-46" cy="-94" r="2.6"/><circle cx="50" cy="-82" r="2.6"/></g>"#
+        ),
+    );
 }
