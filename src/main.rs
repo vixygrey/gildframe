@@ -169,6 +169,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
             MotifArg::Vixygrey => Motif::Vixygrey,
             MotifArg::Wychhollow => Motif::Wychhollow,
             MotifArg::Briarcrypt => Motif::Briarcrypt,
+            MotifArg::HexwardMcp => Motif::HexwardMcp,
             MotifArg::Gildframe => Motif::Gildframe,
         }),
     };

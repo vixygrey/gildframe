@@ -135,6 +135,8 @@ pub enum MotifArg {
     Wychhollow,
     /// Briarcrypt, the strongroom: a briar-wrapped iron door with a glowing keyhole.
     Briarcrypt,
+    /// Hexward, the scrying room: a unicursal hexagram in a hexagon, a crescent at its heart.
+    HexwardMcp,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }

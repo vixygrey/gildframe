@@ -18,6 +18,8 @@ pub enum Motif {
     Wychhollow,
     /// Briarcrypt, the strongroom: a briar-wrapped iron door with a glowing keyhole.
     Briarcrypt,
+    /// Hexward, the scrying room: a unicursal hexagram sigil in a hexagon, a crescent at its heart.
+    HexwardMcp,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -38,6 +40,7 @@ impl Motif {
             Self::Vixygrey => "vixygrey",
             Self::Wychhollow => "wychhollow",
             Self::Briarcrypt => "briarcrypt",
+            Self::HexwardMcp => "hexward-mcp",
             Self::Gildframe => "gildframe",
         }
     }
@@ -48,6 +51,7 @@ impl Motif {
             Self::Vixygrey => 0,
             Self::Wychhollow => 0,
             Self::Briarcrypt => 0,
+            Self::HexwardMcp => 0,
             Self::Gildframe => 1,
         }
     }
@@ -60,6 +64,7 @@ impl Motif {
             Self::Vixygrey => in_local_units(svg, &slot, self, |svg| front_gate(svg, colours)),
             Self::Wychhollow => in_local_units(svg, &slot, self, |svg| manor(svg, colours)),
             Self::Briarcrypt => in_local_units(svg, &slot, self, |svg| strongroom(svg, colours)),
+            Self::HexwardMcp => in_local_units(svg, &slot, self, |svg| scrying_room(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -632,4 +637,67 @@ fn strongroom(svg: &mut String, colours: &Colours) {
             ),
         );
     }
+}
+/// A crescent moon in Bone, lit on its right, `r` in radius.
+fn crescent(svg: &mut String, colours: &Colours, (cx, cy): (f64, f64), r: f64) {
+    let inner = r * 1.25;
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M{x} {top} A{r} {r} 0 1 1 {x} {bottom} A{inner} {inner} 0 0 0 {x} {top} Z" fill="{}"/>"#,
+            colours.line,
+            x = num(cx),
+            top = num(cy - r),
+            bottom = num(cy + r),
+            r = num(r),
+            inner = num(inner)
+        ),
+    );
+}
+
+/// The scrying room's sigil: the hexagon's centre, its radius, and the hexagram's.
+const SIGIL_CENTRE: f64 = -89.0;
+const HEXAGON_RADIUS: f64 = 88.0;
+const HEXAGRAM_RADIUS: f64 = 70.0;
+
+/// A point `r` from the sigil's centre, `degrees` clockwise from straight up.
+fn sigil_point(r: f64, degrees: f64) -> String {
+    let angle = (degrees - 90.0).to_radians();
+    format!(
+        "{} {}",
+        num(angle.cos() * r),
+        num(SIGIL_CENTRE + angle.sin() * r)
+    )
+}
+
+/// Hexward's motif, the scrying room: a unicursal hexagram glowing in the accent colour
+/// inside a hexagon, standing on its lower point, with a Bone crescent at its heart.
+fn scrying_room(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent) = (colours.line, colours.ink, colours.accent);
+    let hexagon: Vec<String> = (0..6_u8)
+        .map(|i| sigil_point(HEXAGON_RADIUS, f64::from(i) * 60.0))
+        .collect();
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M{} Z" fill="{ink}" stroke="{line}" stroke-width="2.5" stroke-linejoin="round"/>"#,
+            hexagon.join(" L")
+        ),
+    );
+    // One line through the six points: top, lower right, upper left, bottom, upper right,
+    // lower left, and back to the top.
+    let hexagram: Vec<String> = [0.0, 120.0, 300.0, 180.0, 60.0, 240.0]
+        .into_iter()
+        .map(|degrees| sigil_point(HEXAGRAM_RADIUS, degrees))
+        .collect();
+    let hexagram = hexagram.join(" L");
+    for (width, opacity) in [("7", r#" opacity=".18""#), ("2.2", "")] {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M{hexagram} Z" fill="none" stroke="{accent}" stroke-width="{width}" stroke-linejoin="round"{opacity}/>"#
+            ),
+        );
+    }
+    crescent(svg, colours, (-3.0, SIGIL_CENTRE), 11.0);
 }
