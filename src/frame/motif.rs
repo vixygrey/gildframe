@@ -3,6 +3,8 @@
 //! Each motif stands on the ground band in the slot on the right where the placeholder
 //! draws its moon, in place of that moon, and is drawn only from palette roles.
 
+use std::fmt;
+
 use super::{Layout, num, push_line};
 use crate::palette::Hex;
 
@@ -12,6 +14,8 @@ pub enum Motif {
     /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch
     /// across the moon.
     Vixygrey,
+    /// Wychhollow, the manor: a gabled manor with two spired towers under a full moon.
+    Wychhollow,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -19,12 +23,13 @@ pub enum Motif {
 
 impl Motif {
     /// Every motif in the catalogue.
-    pub const ALL: [Self; 2] = [Self::Vixygrey, Self::Gildframe];
+    pub const ALL: [Self; 3] = [Self::Vixygrey, Self::Wychhollow, Self::Gildframe];
 
     /// The motif's name, the room's repository name, as `--motif` takes it.
     pub fn name(self) -> &'static str {
         match self {
             Self::Vixygrey => "vixygrey",
+            Self::Wychhollow => "wychhollow",
             Self::Gildframe => "gildframe",
         }
     }
@@ -33,6 +38,7 @@ impl Motif {
     pub(super) fn petals(self) -> u32 {
         match self {
             Self::Vixygrey => 0,
+            Self::Wychhollow => 0,
             Self::Gildframe => 1,
         }
     }
@@ -43,6 +49,7 @@ impl Motif {
         let slot = Slot::of(layout);
         match self {
             Self::Vixygrey => in_local_units(svg, &slot, self, |svg| front_gate(svg, colours)),
+            Self::Wychhollow => in_local_units(svg, &slot, self, |svg| manor(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -264,6 +271,15 @@ fn in_local_units(svg: &mut String, slot: &Slot, motif: Motif, body: impl FnOnce
     push_line(svg, format_args!("</g>"));
 }
 
+/// A group of paths sharing their paint: `attributes` go on the group, each `d` on a path.
+fn paths(svg: &mut String, attributes: fmt::Arguments, ds: &[&str]) {
+    push_line(svg, format_args!("<g {attributes}>"));
+    for d in ds {
+        push_line(svg, format_args!(r#"<path d="{d}"/>"#));
+    }
+    push_line(svg, format_args!("</g>"));
+}
+
 /// A scale factor to four decimal places, so a motif keeps its proportions at every size.
 fn scale(k: f64) -> String {
     let text = format!("{k:.4}");
@@ -468,5 +484,40 @@ fn front_gate(svg: &mut String, colours: &Colours) {
     }
     for (at, s) in BRANCH_BLOSSOMS {
         blossom(svg, colours, at, s);
+    }
+}
+
+/// Wychhollow's manor, in Ink: the house with its central gable, the two spired towers, and
+/// the chimneys.
+const WYCHHOLLOW: [&str; 4] = [
+    "M-62 0 V-78 H-30 L0 -122 L30 -78 H62 V0 Z",
+    "M-80 0 V-112 L-67 -152 L-54 -112 V0 Z",
+    "M54 0 V-112 L67 -152 L80 -112 V0 Z",
+    "M-46 -78 V-92 H-38 V-78 Z M38 -78 V-96 H46 V-78 Z",
+];
+
+/// Wychhollow's lit arched windows: the sill's left corner, the width and the height.
+const WYCHHOLLOW_WINDOWS: [((f64, f64), f64, f64); 5] = [
+    ((-32.0, -40.0), 8.0, 16.0),
+    ((-4.0, -40.0), 8.0, 16.0),
+    ((24.0, -40.0), 8.0, 16.0),
+    ((-70.0, -80.0), 6.0, 13.0),
+    ((64.0, -80.0), 6.0, 13.0),
+];
+
+/// Wychhollow's motif, the manor: a gabled manor in Ink with two spired towers under a full
+/// moon, a round lit window in its gable and lit arched windows below.
+fn manor(svg: &mut String, colours: &Colours) {
+    full_moon(svg, 0.0, -150.0, 76.0);
+    paths(svg, format_args!(r#"fill="{}""#, colours.ink), &WYCHHOLLOW);
+    push_line(
+        svg,
+        format_args!(
+            r#"<circle cx="0" cy="-96" r="5" fill="{}"/>"#,
+            colours.accent
+        ),
+    );
+    for (sill, w, h) in WYCHHOLLOW_WINDOWS {
+        lit_window(svg, colours, sill, w, h);
     }
 }
