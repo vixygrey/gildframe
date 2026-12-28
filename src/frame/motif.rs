@@ -16,6 +16,8 @@ pub enum Motif {
     Vixygrey,
     /// Wychhollow, the manor: a gabled manor with two spired towers under a full moon.
     Wychhollow,
+    /// Briarcrypt, the strongroom: a briar-wrapped iron door with a glowing keyhole.
+    Briarcrypt,
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
@@ -23,13 +25,19 @@ pub enum Motif {
 
 impl Motif {
     /// Every motif in the catalogue.
-    pub const ALL: [Self; 3] = [Self::Vixygrey, Self::Wychhollow, Self::Gildframe];
+    pub const ALL: [Self; 4] = [
+        Self::Vixygrey,
+        Self::Wychhollow,
+        Self::Briarcrypt,
+        Self::Gildframe,
+    ];
 
     /// The motif's name, the room's repository name, as `--motif` takes it.
     pub fn name(self) -> &'static str {
         match self {
             Self::Vixygrey => "vixygrey",
             Self::Wychhollow => "wychhollow",
+            Self::Briarcrypt => "briarcrypt",
             Self::Gildframe => "gildframe",
         }
     }
@@ -39,6 +47,7 @@ impl Motif {
         match self {
             Self::Vixygrey => 0,
             Self::Wychhollow => 0,
+            Self::Briarcrypt => 0,
             Self::Gildframe => 1,
         }
     }
@@ -50,6 +59,7 @@ impl Motif {
         match self {
             Self::Vixygrey => in_local_units(svg, &slot, self, |svg| front_gate(svg, colours)),
             Self::Wychhollow => in_local_units(svg, &slot, self, |svg| manor(svg, colours)),
+            Self::Briarcrypt => in_local_units(svg, &slot, self, |svg| strongroom(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
         }
     }
@@ -519,5 +529,107 @@ fn manor(svg: &mut String, colours: &Colours) {
     );
     for (sill, w, h) in WYCHHOLLOW_WINDOWS {
         lit_window(svg, colours, sill, w, h);
+    }
+}
+
+/// The strongroom's door: its stone arch and its iron leaf, in Ink edged with Bone.
+const DOOR: [(&str, f64); 2] = [
+    ("M-62 0 V-112 A62 62 0 0 1 62 -112 V0", 2.5),
+    ("M-48 0 V-110 A48 48 0 0 1 48 -110 V0 Z", 2.0),
+];
+
+/// The briars climbing each side of the door and over its arch.
+const BRIARS: &str = "M-74 0 C-58 -20 -76 -40 -60 -62 C-46 -82 -74 -100 -60 -126 C-50 -146 -36 -162 -12 -172 C8 -180 22 -170 30 -164 M74 0 C60 -24 78 -46 62 -70 C50 -88 72 -108 60 -132 C56 -142 50 -150 44 -156";
+
+/// Thorns on the briars: where each sits, and the way it points, in degrees.
+const THORNS: [(f64, f64, f64); 10] = [
+    (-66.0, -18.0, -120.0),
+    (-64.0, -50.0, 60.0),
+    (-66.0, -92.0, -110.0),
+    (-56.0, -138.0, 50.0),
+    (-30.0, -166.0, -30.0),
+    (4.0, -176.0, 10.0),
+    (66.0, -30.0, 110.0),
+    (66.0, -80.0, -60.0),
+    (64.0, -118.0, 120.0),
+    (52.0, -146.0, 70.0),
+];
+
+/// Leaves on the briars: where each sits, and the way it points, in degrees.
+const BRIAR_LEAVES: [(f64, f64, f64); 5] = [
+    (-62.0, -64.0, -160.0),
+    (-50.0, -150.0, -60.0),
+    (20.0, -170.0, 20.0),
+    (62.0, -96.0, -20.0),
+    (68.0, -48.0, 10.0),
+];
+
+/// Briarcrypt's motif, the strongroom: an arched iron door with planks, riveted straps and
+/// a keyhole glowing in the accent colour, wrapped in thorned briars.
+fn strongroom(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent) = (colours.line, colours.ink, colours.accent);
+    for (d, width) in DOOR {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="{d}" fill="{ink}" stroke="{line}" stroke-width="{}" stroke-linejoin="round"/>"#,
+                num(width)
+            ),
+        );
+    }
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-24 -2 V-150 M0 -2 V-158 M24 -2 V-150" stroke="{line}" stroke-width=".8" opacity=".5"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(r#"<path d="M-48 -126 H48 M-48 -28 H48" stroke="{line}" stroke-width="3"/>"#),
+    );
+    let mut rivets = String::new();
+    for x in [-40, -16, 16, 40] {
+        for y in [-126, -28] {
+            rivets.push_str(&format!(r#"<circle cx="{x}" cy="{y}" r="1.8"/>"#));
+        }
+    }
+    push_line(svg, format_args!(r#"<g fill="{line}">{rivets}</g>"#));
+    push_line(
+        svg,
+        format_args!(r#"<circle cx="0" cy="-72" r="16" fill="{accent}" opacity=".18"/>"#),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M0 -80 a6 6 0 0 1 3.5 10.9 L6 -58 H-6 L-3.5 -69.1 A6 6 0 0 1 0 -80 Z" fill="{accent}"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{BRIARS}" fill="none" stroke="{line}" stroke-width="2.2" stroke-linecap="round"/>"#
+        ),
+    );
+    for (x, y, angle) in THORNS {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M-2.4 0 L0 -7 L2.4 0 Z" transform="translate({} {}) rotate({})" fill="{line}"/>"#,
+                num(x),
+                num(y),
+                num(angle)
+            ),
+        );
+    }
+    for (x, y, angle) in BRIAR_LEAVES {
+        push_line(
+            svg,
+            format_args!(
+                r#"<path d="M0 0 C3 -5 9 -6 13 -3 C9 0 3 1 0 0 Z" transform="translate({} {}) rotate({})" fill="{ink}" stroke="{line}"/>"#,
+                num(x),
+                num(y),
+                num(angle)
+            ),
+        );
     }
 }
