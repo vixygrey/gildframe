@@ -131,6 +131,8 @@ pub enum SizeArg {
 pub enum MotifArg {
     /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch.
     Vixygrey,
+    /// Wychhollow, the manor: a gabled manor with two spired towers under a full moon.
+    Wychhollow,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }
