@@ -198,84 +198,101 @@ fn a_palette_whose_art_fails_check_is_refused() {
     assert!(matches!(error, Error::FailsCheck { .. }), "{error:?}");
 }
 
-fn with_motif(size: Size, seed: u64) -> Masthead<'static> {
+fn with_motif(motif: Motif, size: Size, seed: u64) -> Masthead<'static> {
     Masthead {
         seed: Some(seed),
         size,
-        motif: Some(Motif::Gildframe),
+        motif: Some(motif),
         ..gildframe()
     }
 }
 
 #[test]
-fn a_motif_draws_the_same_svg_and_passes_check() {
-    for size in [Size::Masthead, Size::Social] {
-        assert_eq!(draw(&with_motif(size, 3)), draw(&with_motif(size, 3)));
-        for seed in 0..50 {
-            let svg = draw(&with_motif(size, seed));
-            let (findings, notes) =
-                check_svg(&Palette::estate(), &svg).unwrap_or_else(|(m, _)| panic!("{m}"));
-            assert_eq!(findings, [], "{size:?} seed {seed}:\n{svg}");
-            assert_eq!(notes, Vec::<String>::new(), "{size:?} seed {seed}");
+fn every_motif_draws_the_same_svg_and_passes_check() {
+    for motif in Motif::ALL {
+        for size in [Size::Masthead, Size::Social] {
+            assert_eq!(
+                draw(&with_motif(motif, size, 3)),
+                draw(&with_motif(motif, size, 3))
+            );
+            for seed in 0..50 {
+                let svg = draw(&with_motif(motif, size, seed));
+                let (findings, notes) =
+                    check_svg(&Palette::estate(), &svg).unwrap_or_else(|(m, _)| panic!("{m}"));
+                assert_eq!(findings, [], "{motif:?} {size:?} seed {seed}:\n{svg}");
+                assert_eq!(
+                    notes,
+                    Vec::<String>::new(),
+                    "{motif:?} {size:?} seed {seed}"
+                );
+            }
         }
     }
 }
 
 #[test]
 fn a_motif_takes_the_moons_place_and_names_itself() {
-    let svg = draw(&with_motif(Size::Masthead, 1));
-    assert!(!svg.contains(r#"fill="url(#moon)""#), "{svg}");
-    assert!(svg.contains(r#"<g id="motif-gildframe""#), "{svg}");
-    assert!(
-        svg.contains("with the `gildframe` motif, the `estate` palette and seed 1"),
-        "{svg}"
-    );
+    for motif in Motif::ALL {
+        let svg = draw(&with_motif(motif, Size::Masthead, 1));
+        let name = motif.name();
+        assert!(
+            !svg.contains(r#"<circle cx="1000" cy="150" r="105" fill="url(#moon)"/>"#),
+            "{svg}"
+        );
+        assert!(svg.contains(&format!(r#"<g id="motif-{name}""#)), "{svg}");
+        assert!(
+            svg.contains(&format!(
+                "with the `{name}` motif, the `estate` palette and seed 1"
+            )),
+            "{svg}"
+        );
+    }
 }
 
 #[test]
-fn the_motifs_petal_is_one_of_the_rules_petals() {
-    for seed in 0..100 {
-        let svg = draw(&with_motif(Size::Masthead, seed));
-        let petals = svg.matches(r##"href="#petal""##).count();
-        assert!((5..=6).contains(&petals), "seed {seed}: {petals} petals");
+fn a_motifs_petals_are_among_the_rules_petals() {
+    for motif in Motif::ALL {
+        for seed in 0..100 {
+            let svg = draw(&with_motif(motif, Size::Masthead, seed));
+            let petals = svg.matches(r##"href="#petal""##).count();
+            assert!(
+                (5..=6).contains(&petals),
+                "{motif:?} seed {seed}: {petals} petals"
+            );
+        }
     }
 }
 
 #[test]
 fn a_motif_stays_in_the_moons_slot_on_the_ground() {
-    for (size, layout) in [(Size::Masthead, &MASTHEAD), (Size::Social, &SOCIAL)] {
-        let svg = draw(&with_motif(size, 1));
-        let document = roxmltree::Document::parse(&svg).expect("well-formed XML");
-        let group = document
-            .descendants()
-            .find(|n| n.attribute("id") == Some("motif-gildframe"))
-            .expect("the motif's group");
-        let number = |node: roxmltree::Node, name: &str| -> f64 {
-            node.attribute(name)
-                .map_or(0.0, |v| v.parse().expect("a number"))
-        };
-        let (left, right) = (layout.moon_x - layout.moon_r, layout.moon_x + layout.moon_r);
-        let mut shapes = 0;
-        for node in group.children().filter(roxmltree::Node::is_element) {
-            let (x0, y0, x1, y1) = match node.tag_name().name() {
-                "rect" => {
-                    let (x, y) = (number(node, "x"), number(node, "y"));
-                    (x, y, x + number(node, "width"), y + number(node, "height"))
-                }
-                "circle" => {
-                    let (cx, cy, r) = (number(node, "cx"), number(node, "cy"), number(node, "r"));
-                    (cx - r, cy - r, cx + r, cy + r)
-                }
-                _ => continue,
-            };
-            shapes += 1;
-            assert!(x0 >= left && x1 <= right, "{size:?}: {node:?}");
+    for motif in Motif::ALL {
+        for (size, layout) in [(Size::Masthead, &MASTHEAD), (Size::Social, &SOCIAL)] {
+            let svg = draw(&with_motif(motif, size, 1));
+            let tree = resvg::usvg::Tree::from_str(
+                &svg,
+                &resvg::usvg::Options::default(),
+                &resvg::usvg::Resolvers::default(),
+            )
+            .unwrap_or_else(|error| panic!("{error}"));
+            let id = format!("motif-{}", motif.name());
+            let bounds = tree
+                .node_by_id(&id)
+                .unwrap_or_else(|| panic!("{motif:?} draws a {id} group"))
+                .abs_stroke_bounding_box()
+                .unwrap_or_else(|| panic!("{motif:?} draws something"));
+            let (left, right) = (layout.moon_x - layout.moon_r, layout.moon_x + layout.moon_r);
+            let at = format!("{motif:?} {size:?}: {bounds:?}");
+            // Shapes are drawn to a tenth of a pixel, so allow that much.
+            let slack = 0.5;
+            assert!(f64::from(bounds.left()) >= left - slack, "{at}");
+            assert!(f64::from(bounds.right()) <= right + slack, "{at}");
+            assert!(f64::from(bounds.top()) >= MARGIN, "{at}");
+            assert!(f64::from(bounds.bottom()) <= layout.height, "{at}");
             assert!(
-                y0 >= MARGIN && y1 <= layout.ground_top,
-                "{size:?}: {node:?}"
+                f64::from(bounds.bottom()) >= layout.ground_top - 1.0,
+                "{at}: stands on the ground, within a pixel of it"
             );
         }
-        assert!(shapes > 0, "{size:?}: the motif draws rects and circles");
     }
 }
 
@@ -285,7 +302,7 @@ fn text_that_reaches_the_motif_is_refused() {
         &Palette::estate(),
         &Masthead {
             tagline: "A tagline far, far too long to fit between the start of the text block and the motif that stands on the right of the masthead",
-            ..with_motif(Size::Masthead, 1)
+            ..with_motif(Motif::Gildframe, Size::Masthead, 1)
         },
     )
     .expect_err("too long");

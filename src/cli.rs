@@ -129,6 +129,8 @@ pub enum SizeArg {
 /// A room's motif, named for the room's repository.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum MotifArg {
+    /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch.
+    Vixygrey,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
 }

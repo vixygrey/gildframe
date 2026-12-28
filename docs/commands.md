@@ -71,12 +71,14 @@ Every SVG given to `check` is judged as art under these rules; icons such as fav
 
 - **`gildframe frame --motif NAME`** draws a room's motif from the catalogue built into Gildframe, with the same text, sizes and `--png` as the placeholder ([motifs](decisions/motifs.md)). `NAME` is the room's repository name; `--help` lists the catalogue, and any other name is a usage error.
 - **Where it stands.** In the moon's slot, as wide as the moon, standing on the ground band on the right, clear of the outer 40 px. The placeholder's moon isn't drawn; a motif whose room has a moon draws its own. Text is measured against the same slot, so text that would reach the motif is refused, as it is for the moon.
-- **Colours come from roles**, the placeholder's and no others. Bone line-work uses the `moon` role.
+- **Colours come from roles**, the placeholder's and no others. Bone line-work uses the `moon` role, Ink silhouettes the `ground` role, small glows such as lit windows the `accent` role, and blossoms on a branch the `petal` role. A blossom is drawn, not a marked petal, so it isn't one of the piece's petals.
+- **Motifs are drawn in local units**, 210 to the slot's width with the origin on the ground at the slot's middle, and scaled to the size, so a motif keeps its proportions at both sizes.
 - **A petal the motif draws is one of the piece's petals**, so the palette's `petals` rule still holds for the whole piece.
 - **The SVG says which motif it drew**, in its comment, and draws it in a `<g id="motif-NAME">`.
 
 The catalogue:
 
+- **`vixygrey`**, the front gate: a gothic manor in Ink against a full moon, with a spired central tower, two side towers, iron cresting on its ridges, eight lit windows, a porch, and ferns at its foot. A blossoming branch reaches across the moon from the top right, with five blossoms.
 - **`gildframe`**, the gallery: an ornate empty portrait frame in Bone line-work, 0.72 of the slot wide and 1.3 times as tall as it is wide, standing on the ground. It has three borders, a rosette in each corner, a lozenge on each side, a leaf curling from each top corner, a shell crest with five ribs and a finial, and a petal caught on its lower edge.
 
 ### Sizes and PNG
