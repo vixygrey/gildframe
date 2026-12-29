@@ -443,6 +443,7 @@ fn every_glow_is_blurred_in_the_accent_colour() {
         Motif::Briarcrypt,
         Motif::HexwardMcp,
         Motif::Hallow,
+        Motif::Muniment,
     ] {
         let svg = draw(&Masthead {
             motif: Some(motif),

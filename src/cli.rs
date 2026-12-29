@@ -165,6 +165,8 @@ pub enum MotifArg {
     Quickening,
     /// Gildframe, the gallery: an ornate empty portrait frame, a petal caught on its edge.
     Gildframe,
+    /// Muniment, the muniment room: a charter hanging from a rod, a Leaf wax seal at its foot.
+    Muniment,
 }
 
 const FRAME_HELP: &str = "\

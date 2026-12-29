@@ -35,15 +35,19 @@ pub enum Motif {
     /// Gildframe, the gallery: an ornate empty portrait frame in Bone line-work, with a
     /// petal caught on its lower edge.
     Gildframe,
+    /// Muniment, the muniment room: a charter hanging from a rod on a stand, a Leaf wax seal
+    /// at its foot, a petal caught on its rolled top.
+    Muniment,
 }
 
 impl Motif {
     /// Every motif in the catalogue.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Vixygrey,
         Self::Wychhollow,
         Self::Briarcrypt,
         Self::Gildframe,
+        Self::Muniment,
     ];
 
     /// The motif's name, the room's repository name, as `--motif` takes it.
@@ -60,6 +64,7 @@ impl Motif {
             Self::Wyrdleaf => "wyrdleaf",
             Self::Quickening => "quickening",
             Self::Gildframe => "gildframe",
+            Self::Muniment => "muniment",
         }
     }
 
@@ -77,6 +82,7 @@ impl Motif {
             Self::Wyrdleaf => 0,
             Self::Quickening => 1,
             Self::Gildframe => 1,
+            Self::Muniment => 1,
         }
     }
 
@@ -96,6 +102,7 @@ impl Motif {
             Self::Wyrdleaf => in_local_units(svg, &slot, self, |svg| library(svg, colours)),
             Self::Quickening => in_local_units(svg, &slot, self, |svg| nursery(svg, colours)),
             Self::Gildframe => portrait_frame(svg, &slot, colours, layout),
+            Self::Muniment => in_local_units(svg, &slot, self, |svg| muniment_room(svg, colours)),
         }
     }
 }
@@ -1068,6 +1075,98 @@ fn nursery(svg: &mut String, colours: &Colours) {
         svg,
         format_args!(
             r##"<use href="#petal" transform="translate(52 -18) rotate(78) scale(.75)"/>"##
+        ),
+    );
+}
+
+/// The muniment room's stand, in Bone: two slender posts on splayed feet, and the rod across
+/// their tops that the charter hangs from.
+const STAND: &str = "M-74 0 V-196 M74 0 V-196 M-86 0 L-74 -10 L-62 0 M62 0 L74 -10 L86 0";
+
+/// The charter, in Ink: its sheet hanging from the roll, the lower edge waving.
+const CHARTER: &str = "M-48 -190 H48 V-66 C36 -58 20 -62 4 -66 C-14 -70 -32 -66 -48 -58 Z";
+
+/// Muniment's motif, the muniment room: a charter in Ink edged with Bone, ruled with faint
+/// lines, hanging partly unrolled from a Bone rod on a slender stand. A wax seal in the accent
+/// colour hangs from its foot on a ribbon, and one petal is caught on its rolled top.
+fn muniment_room(svg: &mut String, colours: &Colours) {
+    let (line, ink, accent, petal) = (colours.line, colours.ink, colours.accent, colours.petal);
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{STAND}" fill="none" stroke="{line}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-84 -196 H84" stroke="{line}" stroke-width="3" stroke-linecap="round"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<g fill="{line}"><circle cx="-87" cy="-196" r="3.6"/><circle cx="87" cy="-196" r="3.6"/></g>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{CHARTER}" fill="{ink}" stroke="{line}" stroke-width="2" stroke-linejoin="round"/>"#
+        ),
+    );
+    // The roll over the rod, with the curl of each end.
+    push_line(
+        svg,
+        format_args!(
+            r#"<rect x="-56" y="-204" width="112" height="15" rx="7.5" fill="{ink}" stroke="{line}" stroke-width="1.8"/>"#
+        ),
+    );
+    push_line(
+        svg,
+        format_args!(
+            r#"<g fill="none" stroke="{line}" stroke-width="1.2"><circle cx="-48.5" cy="-196.5" r="3.5"/><circle cx="48.5" cy="-196.5" r="3.5"/></g>"#
+        ),
+    );
+    // Nine faint ruled lines, the last one short.
+    let mut rules = String::new();
+    for i in 0..9_u8 {
+        let y = -176.0 + f64::from(i) * 11.0;
+        let end = if i == 8 { 6.0 } else { 36.0 };
+        rules.push_str(&format!("M-36 {} H{} ", num(y), num(end)));
+    }
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="{}" fill="none" stroke="{line}" stroke-width=".9" opacity=".55"/>"#,
+            rules.trim_end()
+        ),
+    );
+    // The ribbon from the charter's foot to the seal, and its two tails below it.
+    push_line(
+        svg,
+        format_args!(
+            r#"<path d="M-3 -66 C-8 -54 -10 -46 -7 -36 M3 -66 C8 -54 10 -46 7 -36 M-5 -19 L-12 -4 M5 -19 L12 -4" fill="none" stroke="{petal}" stroke-width="2.4" stroke-linecap="round"/>"#
+        ),
+    );
+    // The wax seal, glowing, and the ring pressed into it.
+    for glow in [GLOW, ""] {
+        push_line(
+            svg,
+            format_args!(r#"<circle cx="0" cy="-27" r="11" fill="{accent}"{glow}/>"#),
+        );
+    }
+    push_line(
+        svg,
+        format_args!(
+            r#"<circle cx="0" cy="-27" r="6.5" fill="none" stroke="{ink}" stroke-width="1.2" opacity=".5"/>"#
+        ),
+    );
+    // The petal caught on the roll, one of the piece's petals.
+    push_line(
+        svg,
+        format_args!(
+            r##"<use href="#petal" transform="translate(36 -206) rotate(-24) scale(.75)"/>"##
         ),
     );
 }
