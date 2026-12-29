@@ -8,9 +8,24 @@ use std::fmt;
 use super::{Layout, num, push_line};
 use crate::palette::Hex;
 
-/// A room's motif, named for the room's repository.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Motif {
+/// Declares [`Motif`] and [`Motif::ALL`] from one list, so every motif in the catalogue
+/// is in `ALL` and the tests that loop over it check every motif (#107).
+macro_rules! catalogue {
+    ($($(#[$meta:meta])* $motif:ident,)+) => {
+        /// A room's motif, named for the room's repository.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum Motif {
+            $($(#[$meta])* $motif,)+
+        }
+
+        impl Motif {
+            /// Every motif in the catalogue, in the order it is declared.
+            pub const ALL: [Self; [$(Self::$motif),+].len()] = [$(Self::$motif),+];
+        }
+    };
+}
+
+catalogue! {
     /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch
     /// across the moon.
     Vixygrey,
@@ -41,15 +56,6 @@ pub enum Motif {
 }
 
 impl Motif {
-    /// Every motif in the catalogue.
-    pub const ALL: [Self; 5] = [
-        Self::Vixygrey,
-        Self::Wychhollow,
-        Self::Briarcrypt,
-        Self::Gildframe,
-        Self::Muniment,
-    ];
-
     /// The motif's name, the room's repository name, as `--motif` takes it.
     pub fn name(self) -> &'static str {
         match self {
