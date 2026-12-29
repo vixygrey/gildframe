@@ -8,9 +8,24 @@ use std::fmt;
 use super::{Layout, num, push_line};
 use crate::palette::Hex;
 
-/// A room's motif, named for the room's repository.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Motif {
+/// Declares [`Motif`] and [`Motif::ALL`] from one list, so every motif in the catalogue
+/// is in `ALL` and the tests that loop over it check every motif (#107).
+macro_rules! catalogue {
+    ($($(#[$meta:meta])* $motif:ident,)+) => {
+        /// A room's motif, named for the room's repository.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum Motif {
+            $($(#[$meta])* $motif,)+
+        }
+
+        impl Motif {
+            /// Every motif in the catalogue, in the order it is declared.
+            pub const ALL: [Self; [$(Self::$motif),+].len()] = [$(Self::$motif),+];
+        }
+    };
+}
+
+catalogue! {
     /// vixygrey, the front gate: a gothic manor against a full moon, a blossoming branch
     /// across the moon.
     Vixygrey,
@@ -41,15 +56,6 @@ pub enum Motif {
 }
 
 impl Motif {
-    /// Every motif in the catalogue.
-    pub const ALL: [Self; 5] = [
-        Self::Vixygrey,
-        Self::Wychhollow,
-        Self::Briarcrypt,
-        Self::Gildframe,
-        Self::Muniment,
-    ];
-
     /// The motif's name, the room's repository name, as `--motif` takes it.
     pub fn name(self) -> &'static str {
         match self {
@@ -864,6 +870,13 @@ const PARLOUR_BRANCH: [(&str, f64); 4] = [
     ("M-20 -104 C-6 -96 2 -82 2 -68", 3.0),
 ];
 
+/// The parlour's trunk, in Ink: it rises from the ground band at the slot's left, flaring at
+/// its foot, and the branch grows from its top, so the motif stands on the ground.
+const PARLOUR_TRUNK: [(&str, f64); 1] = [("M-80 0 C-80 -24 -70 -46 -46 -67", 9.0)];
+
+/// The flare of the parlour's trunk where it meets the ground.
+const PARLOUR_ROOTS: &str = "M-94 0 C-87 -3 -85 -9 -85 -16 H-75 C-75 -9 -73 -3 -66 0 Z";
+
 /// The blossoms on the parlour's branch: where each sits, and its size.
 const PARLOUR_BLOSSOMS: [((f64, f64), f64); 7] = [
     ((26.0, -216.0), 1.2),
@@ -875,10 +888,15 @@ const PARLOUR_BLOSSOMS: [((f64, f64), f64); 7] = [
     ((-24.0, -96.0), 1.0),
 ];
 
-/// vixentec-site's motif, the parlour: a full moon behind a blossoming branch in Ink.
+/// vixentec-site's motif, the parlour: a full moon behind a blossoming branch in Ink, which
+/// grows from a trunk standing on the ground.
 fn parlour(svg: &mut String, colours: &Colours) {
     full_moon(svg, 20.0, -126.0, 85.0);
-    for (d, width) in PARLOUR_BRANCH {
+    push_line(
+        svg,
+        format_args!(r#"<path d="{PARLOUR_ROOTS}" fill="{}"/>"#, colours.ink),
+    );
+    for (d, width) in PARLOUR_TRUNK.into_iter().chain(PARLOUR_BRANCH) {
         push_line(
             svg,
             format_args!(

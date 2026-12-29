@@ -94,7 +94,7 @@ The catalogue:
 
 - **`hallow`**, the threshold: an arched doorway in Ink edged with Bone, on two stone steps, under a crescent moon. Seven Bone candles of different heights stand on the steps, each with a Leaf flame and its glow.
 
-- **`vixentec-site`**, the parlour: a large full moon behind a blossoming branch in Ink, which reaches in from the top right and down across the moon, with three twigs and seven blossoms, after the hero art on vixentec.com.
+- **`vixentec-site`**, the parlour: a large full moon behind a blossoming branch in Ink, which grows from a trunk rising off the ground at the slot's left, flared at its foot, and reaches up across the moon to the top right, with three twigs and seven blossoms, after the hero art on vixentec.com.
 
 - **`hedgewitch`**, the grounds: a rounded briar hedge in Ink with thorns along its crown, under a crescent moon, with a pair of shears in Bone resting open on top and one pressed blossom on its face.
 

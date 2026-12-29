@@ -231,6 +231,18 @@ fn every_motif_draws_the_same_svg_and_passes_check() {
 }
 
 #[test]
+fn every_motif_in_the_catalogue_can_be_named_on_the_command_line() {
+    use clap::ValueEnum;
+    let named: Vec<String> = crate::cli::MotifArg::value_variants()
+        .iter()
+        .filter_map(|arg| arg.to_possible_value())
+        .map(|value| value.get_name().to_owned())
+        .collect();
+    let catalogue: Vec<&str> = Motif::ALL.iter().map(|motif| motif.name()).collect();
+    assert_eq!(named, catalogue);
+}
+
+#[test]
 fn a_motif_takes_the_moons_place_and_names_itself() {
     for motif in Motif::ALL {
         let svg = draw(&with_motif(motif, Size::Masthead, 1));
