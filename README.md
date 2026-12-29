@@ -18,7 +18,8 @@ The estate's gallery is lined with portraits, all in the same gilt frames, all p
 
 Gildframe keeps that likeness across everything you make. You describe your palette **once**, in a single KDL file, with names, roles and rules. Gildframe paints it into every room: your terminal, your shell, your window manager, your TUIs, your game's theme and every repository's masthead. When something drifts, it notices.
 
-> **Status: early development.** `gildframe check`, `frame`, `render`, and `paint` for `json`, `css`, `kitty`, `starship` and `noctalia` work; more paint targets join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> **Status: released.** `gildframe check`, `frame`, `render`, and `paint` for `json`, `css`, `kitty`, `starship` and `noctalia` work; more paint targets join as they are built, in the order tracked in [#29](https://github.com/vixygrey/gildframe/issues/29).
+> Releases carry static Linux binaries; macOS binaries, Homebrew, and `cargo install gildframe` aren't published yet: see [Planting](#planting).
 > This README is the sketch; the issues are the canvases.
 
 ## The palette

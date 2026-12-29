@@ -7,7 +7,7 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 
 Gildframe is a Rust command-line tool that reads a colour palette and its usage rules from one KDL file, and writes matching theme files for terminals, shells, desktops, editors, and games, along with repository mastheads and banners. It also checks existing themes and artwork against the palette, including contrast.
 
-**Current status: early development.** The [README](README.md) says what works and what doesn't yet.
+**Current status: released.** The [README](README.md) says what works and what doesn't yet.
 
 ## Read before you change anything
 
