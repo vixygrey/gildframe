@@ -104,6 +104,8 @@ The catalogue:
 
 - **`quickening`**, the nursery: an arched window in Bone line-work with a crescent moon in its upper pane, over a sill in Ink. A clay pot on the sill holds a seedling with two Leaf leaves, and a petal rests on the sill beside it; the petal is one of the piece's petals.
 
+- **`muniment`**, the muniment room: a charter in Ink edged with Bone, ruled with nine faint lines, hanging partly unrolled from a Bone rod on a slender stand of two posts on splayed feet. A wax seal in Leaf, glowing, hangs from its foot on a Blossom ribbon, and a petal is caught on its rolled top; the petal is one of the piece's petals.
+
 ### Sizes and PNG
 
 - **`gildframe frame --size masthead|social`.** `masthead` (1200 × 300) stays the default, so existing commands and committed mastheads don't change; `social` draws the same layout at 1280 × 640, with the text, moon and petals scaled to it.

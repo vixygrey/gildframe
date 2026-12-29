@@ -181,6 +181,7 @@ fn run_frame(args: &FrameArgs) -> ExitCode {
             MotifArg::Wyrdleaf => Motif::Wyrdleaf,
             MotifArg::Quickening => Motif::Quickening,
             MotifArg::Gildframe => Motif::Gildframe,
+            MotifArg::Muniment => Motif::Muniment,
         }),
     };
     if args.png {
