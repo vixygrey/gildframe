@@ -731,7 +731,7 @@ fn layer_defs(
     push_line(
         svg,
         format_args!(
-            r#"<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="{grain_seed}"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="specks"/><feFlood flood-color="{moon}"/><feComposite in2="specks" operator="in"/></filter>"#
+            r#"<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="{grain_seed}"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="noise"/><feComponentTransfer in="noise" result="specks"><feFuncA type="discrete" tableValues="0 .5 1"/></feComponentTransfer><feFlood flood-color="{moon}"/><feComposite in2="specks" operator="in"/></filter>"#
         ),
     );
     // The mist fades in from its top and from its left edge, so it has no hard edge.

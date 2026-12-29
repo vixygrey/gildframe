@@ -19,3 +19,9 @@ zune-jpeg = "0.5.15"
 [dev-dependencies]
 jsonschema = { version = "0.67.0", default-features = false }
 ttf-parser = "0.25.1"
+
+# Rendering PNG in debug builds is slow enough that the tests drawing every motif's PNG take
+# minutes; dependencies are optimised in every build, and Gildframe's own code stays unoptimised
+# for debugging.
+[profile.dev.package."*"]
+opt-level = 3

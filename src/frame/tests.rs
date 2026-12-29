@@ -476,3 +476,28 @@ fn every_glow_is_blurred_in_the_accent_colour() {
         );
     }
 }
+
+/// Rooms commit the PNG as `frame --png` draws it, and some refuse files over 1 MB in their
+/// hooks (#112), so every motif's masthead and social preview stay under it.
+#[test]
+fn every_motifs_png_is_under_a_megabyte() {
+    const LIMIT: usize = 1024 * 1024;
+    for motif in Motif::ALL {
+        for size in [Size::Masthead, Size::Social] {
+            let bytes = png(
+                &Palette::estate(),
+                &Masthead {
+                    motif: Some(motif),
+                    size,
+                    ..gildframe()
+                },
+            )
+            .unwrap_or_else(|error| panic!("{error}"));
+            assert!(
+                bytes.len() < LIMIT,
+                "{motif:?} at {size:?}: {} bytes",
+                bytes.len()
+            );
+        }
+    }
+}
